@@ -1,6 +1,6 @@
 # Shared cases
 
-Each file is one case: what a program calls, what the library then sends, what the API answers, and what the program gets. Every language runs all of them with a small stand-in for the API that it writes itself. The TypeScript one is in `typescript/test`.
+Each file is one case: what a program calls, what the library then sends, what the API answers, and what the program gets. Every language runs all of them with a small stand-in for the API that it writes itself. The TypeScript one is in `typescript/test`, and the Python one in `python/tests`.
 
 ```json
 {

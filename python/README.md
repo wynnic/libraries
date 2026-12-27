@@ -1,0 +1,99 @@
+# placeholder
+
+Wynncraft's territories, guilds, worlds, items and more, now and in the past, for Python 3.11 and newer. It asks our API, reads our data files and brings no other packages. This is not an official Wynncraft project. It is not released yet, and the name is a placeholder. Later you install it with `pip install placeholder`.
+
+```python
+from placeholder import Client
+
+api = Client()
+gear = api.files.gear()
+for territory in api.territories.now()["data"]:
+    guild = territory["guild"]
+    print(f"{territory['name']}: {guild['name'] if guild else 'nobody'}")
+```
+
+```text
+Ragni: Aequitas
+```
+
+You need no key. Answers are dictionaries that look like the JSON in the docs, and your editor knows their fields. The types have names too, in `live` and for the data files in `data`, such as `data.Gear`. A time that you give is a `datetime`, or a text such as `2026-12-25T18:00:00Z`. Make one client and use it everywhere, also from several threads. It keeps answers in memory for as long as the API says, so you can call it as often as you like, and everybody who asks gets the same object: copy it before you change one. At a limit it waits as long as the API says, up to 60 seconds in all for one call, and other calls go on. It tries again up to two times after a lost connection, and new fields and values in the API cause no error. Data from Wynnpool and Wynntils comes with a `source`: whom to credit, and the licence.
+
+## Methods
+
+| Method | What you get | Address |
+|---|---|---|
+| `territories.now()` | Who holds each territory | `/territories/v1` |
+| `territories.at(time)` | Who held each one at a moment | `/territories/v1?at=` |
+| `territories.changes(from_=, to=, territory=, guild=)` | Captures, newest first. In pages | `/territories/v1/changes` |
+| `territories.changes_since(place, territory=, guild=)` | One page of what came after a place | `/territories/v1/changes?since=` |
+| `guilds.find(prefix=, name=)` | A list, because several guilds can fit | `/guilds/v1` |
+| `guilds.get(uuid)` | One guild with its earlier names | `/guilds/v1/{uuid}` |
+| `guilds.days(uuid)` | Its totals for each day. In pages | `/guilds/v1/{uuid}/days` |
+| `guilds.on_day(day)` | The totals of all guilds on one day | `/guilds/v1/days/{day}` |
+| `worlds.now()` | Worlds with their age and players | `/worlds/v1` |
+| `worlds.hours(from_=, to=, world=)` | Players in each hour. In pages | `/worlds/v1/hours` |
+| `worlds.runs(world=)` | When each world was seen. In pages | `/worlds/v1/runs` |
+| `world_events.all()` | World events and their next starts | `/world-events/v1` |
+| `annihilation.next()` | When Prelude to Annihilation starts | `/annihilation/v1` |
+| `weights.all()` | How much each bonus of an item counts | `/weights/v1` |
+| `guild_colors.all()` | Colours on the map of Wynntils | `/guild-colors/v1` |
+| `adverts.all()` | What players sell and buy now. In pages | `/adverts/v1` |
+| `months.all()` | Finished months and their files | `/months/v1` |
+| `months.file("2026-12", 1, "changes.csv.gz")` | One file as text, unpacked and checked | data: `/months/v1/{month}/{revision}/{file}` |
+
+## Data files
+
+| Methods | Address |
+|---|---|
+| `files.gear()`, `files.tools()`, `files.ingredients()`, `files.materials()`, `files.recipes()`, `files.sets()`, `files.tomes()`, `files.charms()`, `files.major_ids()`, `files.bonuses()`, `files.attack_speeds()`, `files.history()`, `files.history_before_wynn2()` | `/items/v1/{version}/`, the last two without a version |
+| `files.abilities()`, `files.archetypes()`, `files.aspects()` | `/abilities/v1/{version}/` |
+| `files.markers()`, `files.gathering_nodes()`, `files.world_events()`, `files.time_trials()`, `files.camps()`, `files.raids()`, `files.territories()` | `/map/v1/{version}/` |
+| `files.mount_food()`, `files.mount_colours()`, `files.shiny_stats()`, `files.seaskipper_destinations()` | `/wynntils/v1/{version}/` |
+| `files.item_sources()`, `files.lootrun_tasks()` (not for commercial use, CC BY-NC-SA 4.0) | `/noncommercial/v1/{version}/` |
+| `files.loot_pools()`, `files.changelog("items")`, `files.corrections()` | `/loot/v1/{version}/pools.json`, `/{dataset}/v1/{version}/changelog.json`, `/corrections.json` |
+
+Each method gives a whole file. It is fetched once for each version, and compared with the SHA-256 in the manifest. `Client(folder="wynncraft-data")` keeps files there too, for when the address is down or after a restart. `files.gear(version="2.2.7_5-13e00303")` gives one fixed version. An older one has no SHA-256 to compare with. Neither have `history`, `history_before_wynn2` and `corrections`.
+
+**Results in pages** can be read in one loop, which loads the next page when it needs it. With `limit` you get at most that many in all. `pages()` gives whole pages, which also say which times were recorded:
+
+```python
+from placeholder import Client
+
+territories = Client().territories
+for change in territories.changes(limit=3):
+    print(change["territory"], change["at"])
+for page in territories.changes().pages():
+    print(len(page["data"]), page["recorded"])
+```
+
+**To miss no capture,** save your place. This program prints what is new each time you start it:
+
+```python
+from pathlib import Path
+from placeholder import Client
+
+api, saved = Client(), Path("place.txt")
+place = saved.read_text() if saved.exists() else "latest"
+while True:
+    new = api.territories.changes_since(place)
+    for change in new["data"]:
+        print(change["at"], change["territory"])
+    saved.write_text(place := new["next"])
+    if not new["data"]:
+        break
+```
+
+## Errors and settings
+
+An `ApiError` is an answer that says no, with `type`, `status`, `detail`, `request_id`, and `seconds` if you should wait. `LimitError` is the kind for a limit. A `NoAnswerError` means that nothing readable came back.
+
+```python
+from placeholder import ApiError, Client
+
+try:
+    Client(program="my-bot/1.0", longest_wait=5, timeout=10).guilds.on_day("2026-12-01")
+except ApiError as error:
+    print(error.type, error.detail)
+```
+
+`longest_wait` and `timeout` are in seconds. With `longest_wait=0` it never waits, and with `more_tries=0` it never asks again. `data_address` and `api_address` change where requests go. A proxy in `HTTPS_PROXY` is used. Each request names the library, its version and your `program`. A `key` goes only to our API and is never in an error.

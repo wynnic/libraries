@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from write_async import async_client
+
 HERE = Path(__file__).parents[1]
 DESCRIPTIONS = HERE.parent / "descriptions"
 Description = dict[str, Any]
@@ -51,6 +53,7 @@ def all_types() -> dict[Path, str]:
     return {
         package / "live.py": written("api.json", read("api.json"), read("answer-names.json")),
         package / "data.py": written("data.json", named, {}),
+        package / "_async_client.py": async_client(),
     }
 
 

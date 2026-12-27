@@ -40,60 +40,60 @@ You need no key. Answers are dictionaries that look like the JSON in the docs, a
 | `adverts.all()` | What players sell and buy now. In pages | `/adverts/v1` |
 | `months.all()` | Finished months and their files | `/months/v1` |
 | `months.file("2026-12", 1, "changes.csv.gz")` | One file as text, unpacked and checked | data: `/months/v1/{month}/{revision}/{file}` |
+| `files.gear()`, `files.tools()`, `files.ingredients()`, `files.materials()`, `files.recipes()`, `files.sets()`, `files.tomes()`, `files.charms()`, `files.major_ids()`, `files.bonuses()`, `files.attack_speeds()`, `files.history()`, `files.history_before_wynn2()` | Items and what belongs to them | `/items/v1/{version}/`, the last two without a version |
+| `files.abilities()`, `files.archetypes()`, `files.aspects()` | Abilities, archetypes and aspects | `/abilities/v1/{version}/` |
+| `files.markers()`, `files.gathering_nodes()`, `files.world_events()`, `files.time_trials()`, `files.camps()`, `files.raids()`, `files.territories()` | What is on the map | `/map/v1/{version}/` |
+| `files.mount_food()`, `files.mount_colours()`, `files.shiny_stats()`, `files.seaskipper_destinations()` | From Wynntils | `/wynntils/v1/{version}/` |
+| `files.item_sources()`, `files.lootrun_tasks()` (not for commercial use, CC BY-NC-SA 4.0) | Where items come from, and lootrun tasks | `/noncommercial/v1/{version}/` |
+| `files.loot_pools()`, `files.changelog("items")`, `files.corrections()` | Loot, and what changed in the files | `/loot/v1/{version}/pools.json`, `/{dataset}/v1/{version}/changelog.json`, `/corrections.json` |
 
-## Data files
+Each method of `files` gives a whole file. It is fetched once for each version, and compared with the SHA-256 in the manifest. `Client(folder="wynncraft-data")` keeps files there too, for when the address is down or after a restart. `files.gear(version="2.2.7_5-13e00303")` gives one fixed version. An older one has no SHA-256 to compare with. Neither have `history`, `history_before_wynn2` and `corrections`.
 
-| Methods | Address |
-|---|---|
-| `files.gear()`, `files.tools()`, `files.ingredients()`, `files.materials()`, `files.recipes()`, `files.sets()`, `files.tomes()`, `files.charms()`, `files.major_ids()`, `files.bonuses()`, `files.attack_speeds()`, `files.history()`, `files.history_before_wynn2()` | `/items/v1/{version}/`, the last two without a version |
-| `files.abilities()`, `files.archetypes()`, `files.aspects()` | `/abilities/v1/{version}/` |
-| `files.markers()`, `files.gathering_nodes()`, `files.world_events()`, `files.time_trials()`, `files.camps()`, `files.raids()`, `files.territories()` | `/map/v1/{version}/` |
-| `files.mount_food()`, `files.mount_colours()`, `files.shiny_stats()`, `files.seaskipper_destinations()` | `/wynntils/v1/{version}/` |
-| `files.item_sources()`, `files.lootrun_tasks()` (not for commercial use, CC BY-NC-SA 4.0) | `/noncommercial/v1/{version}/` |
-| `files.loot_pools()`, `files.changelog("items")`, `files.corrections()` | `/loot/v1/{version}/pools.json`, `/{dataset}/v1/{version}/changelog.json`, `/corrections.json` |
-
-Each method gives a whole file. It is fetched once for each version, and compared with the SHA-256 in the manifest. `Client(folder="wynncraft-data")` keeps files there too, for when the address is down or after a restart. `files.gear(version="2.2.7_5-13e00303")` gives one fixed version. An older one has no SHA-256 to compare with. Neither have `history`, `history_before_wynn2` and `corrections`.
-
-**Results in pages** can be read in one loop, which loads the next page when it needs it. With `limit` you get at most that many in all. `pages()` gives whole pages, which also say which times were recorded:
-
-```python
-from placeholder import Client
-
-territories = Client().territories
-for change in territories.changes(limit=3):
-    print(change["territory"], change["at"])
-for page in territories.changes().pages():
-    print(len(page["data"]), page["recorded"])
-```
-
-**To miss no capture,** save your place. This program prints what is new each time you start it:
+**Results in pages** can be read in one loop, such as `for change in api.territories.changes(limit=3)`. It loads the next page when it needs it, and with `limit` you get at most that many in all. `changes().pages()` gives whole pages, which also say which times were recorded. **To miss no capture,** save your place. This program prints what is new each time you start it:
 
 ```python
 from pathlib import Path
 from placeholder import Client
 
-api, saved = Client(), Path("place.txt")
-place = saved.read_text() if saved.exists() else "latest"
-while True:
-    new = api.territories.changes_since(place)
+api, saved, more = Client(), Path("place.txt"), True
+while more:
+    new = api.territories.changes_since(saved.read_text() if saved.exists() else "latest")
     for change in new["data"]:
         print(change["at"], change["territory"])
-    saved.write_text(place := new["next"])
-    if not new["data"]:
-        break
+    saved.write_text(new["next"])
+    more = bool(new["data"])
 ```
+
+## Bots and other programs with async
+
+`AsyncClient` has the same methods with `await`. While a call waits, your bot and its other calls go on. This one uses [discord.py](https://discordpy.readthedocs.io):
+
+```python
+import discord
+from placeholder import ApiError, AsyncClient, NoAnswerError
+
+class Bot(discord.Client):
+    async def setup_hook(self) -> None:
+        await commands.sync()
+
+api, bot = AsyncClient(program="my-bot/1.0", longest_wait=5), Bot(intents=discord.Intents.default())
+commands = discord.app_commands.CommandTree(bot)
+
+@commands.command(description="Which guilds have this prefix?")
+async def guild(interaction: discord.Interaction, prefix: str) -> None:
+    await interaction.response.defer()
+    try:
+        found = ", ".join(guild["name"] for guild in await api.guilds.find(prefix=prefix)) or "None"
+    except (ApiError, NoAnswerError) as error:
+        found = str(error)
+    await interaction.followup.send(found)
+
+bot.run("the token of your bot")
+```
+
+Read pages with `async for`. `async for page in api.territories.changes_since(place)` gives every later page too, without an end: save the `next` of each. A call that you cancel ends at once, and `await api.close()` or `async with` ends all of them.
 
 ## Errors and settings
 
 An `ApiError` is an answer that says no, with `type`, `status`, `detail`, `request_id`, and `seconds` if you should wait. `LimitError` is the kind for a limit. A `NoAnswerError` means that nothing readable came back.
-
-```python
-from placeholder import ApiError, Client
-
-try:
-    Client(program="my-bot/1.0", longest_wait=5, timeout=10).guilds.on_day("2026-12-01")
-except ApiError as error:
-    print(error.type, error.detail)
-```
-
 `longest_wait` and `timeout` are in seconds. With `longest_wait=0` it never waits, and with `more_tries=0` it never asks again. `data_address` and `api_address` change where requests go. A proxy in `HTTPS_PROXY` is used. Each request names the library, its version and your `program`. A `key` goes only to our API and is never in an error.

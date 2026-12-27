@@ -1,8 +1,10 @@
 """Territories, guilds, worlds and more of Wynncraft, now and in the past. Not official."""
 
 from . import data, live
+from ._async_client import AsyncClient
+from ._background import AsyncPages
 from ._client import Client
 from ._errors import ApiError, LimitError, NoAnswerError
 from ._pages import Pages
 
-__all__ = ["ApiError", "Client", "LimitError", "NoAnswerError", "Pages", "data", "live"]
+__all__ = ["ApiError", "AsyncClient", "AsyncPages", "Client", "LimitError", "NoAnswerError", "Pages", "data", "live"]

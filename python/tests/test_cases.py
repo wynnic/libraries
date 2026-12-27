@@ -1,5 +1,6 @@
 """Runs the shared cases. The rules are in cases/README.md."""
 
+import asyncio
 import json
 import re
 import tempfile
@@ -10,10 +11,11 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from itertools import islice
 from pathlib import Path
+from threading import Thread
 from typing import Any
 from unittest import mock
 
-from placeholder import ApiError, Client, LimitError, NoAnswerError, Pages
+from placeholder import ApiError, AsyncClient, AsyncPages, Client, LimitError, NoAnswerError, Pages
 from stand_in import StandIn
 
 TESTS = Path(__file__).parent
@@ -33,6 +35,7 @@ def in_python(settings: dict[str, Any]) -> dict[str, Any]:
 
 class SharedCases(unittest.TestCase):
     maxDiff = None
+    client: type[Client] | type[AsyncClient] = Client
 
     def run_case(self, text: str) -> None:
         check_known(json.loads(text))
@@ -52,8 +55,8 @@ class SharedCases(unittest.TestCase):
             self.addCleanup(folder.cleanup)
             settings["folder"] = folder.name
 
-        def start() -> Client:
-            return Client(**settings, api_address=server.addresses["api"], data_address=server.addresses["data"])
+        def start() -> Client | AsyncClient:
+            return self.client(**settings, api_address=server.addresses["api"], data_address=server.addresses["data"])
 
         if case.get("refused"):
             with self.assertRaises(ValueError) as refused:
@@ -97,13 +100,43 @@ class SharedCases(unittest.TestCase):
         named = {name: value for one in call["with"] if isinstance(one, dict) for name, value in in_python(one).items()}
         result = getattr(getattr(self.api, python_name(subject)), python_name(method))(*values, **named)
         if not isinstance(result, Pages):
-            return result
+            return self.awaited(result, call)
         return list(islice(result.pages() if call.get("byPage") else result, call.get("take")))
+
+    def awaited(self, result: Any, _: dict[str, Any]) -> Any:
+        return result
 
     def check_safe(self, printed: str) -> None:
         for secret in (self.key and self.key.strip(), "authorization", LIBRARY):
             if secret:
                 self.assertNotIn(secret.lower(), printed.lower(), "The error shows the key or the headers")
+
+
+class SharedCasesAsync(SharedCases):
+    """The same cases, with every call in one event loop."""
+
+    client = AsyncClient
+
+    def setUp(self) -> None:
+        self.loop = asyncio.new_event_loop()
+        thread = Thread(target=self.loop.run_forever)
+        thread.start()
+        self.addCleanup(self.loop.close)
+        self.addCleanup(thread.join)
+        self.addCleanup(self.loop.call_soon_threadsafe, self.loop.stop)
+
+    def awaited(self, result: Any, call: dict[str, Any]) -> Any:
+        async def read() -> Any:
+            if not isinstance(result, AsyncPages):
+                return await result
+            read: list[Any] = []
+            async for one in result.pages() if call.get("byPage") else result:
+                read.append(one)
+                if len(read) == call.get("take"):
+                    break
+            return read
+
+        return asyncio.run_coroutine_threadsafe(read(), self.loop).result()
 
 
 def everything_in(error: BaseException | None) -> str:

@@ -11,6 +11,7 @@ from placeholder import Client
 
 TESTS = Path(__file__).parent
 SOURCE = TESTS.parent / "src"
+WITHOUT_DISCORD = TESTS / "without_discord"
 README = (TESTS.parent / "README.md").read_text("utf-8")
 EXAMPLES = re.findall(r"```python\n(.+?)```(?:\n\n```text\n(.+?)```)?", README, re.DOTALL)
 
@@ -18,6 +19,7 @@ EXAMPLES = re.findall(r"```python\n(.+?)```(?:\n\n```text\n(.+?)```)?", README, 
 class ReadmeTest(unittest.TestCase):
     def test_it_has_examples_and_fewer_than_100_lines(self) -> None:
         self.assertTrue(EXAMPLES)
+        self.assertTrue(any("AsyncClient(" in code for code, _ in EXAMPLES))
         self.assertLess(len(README.splitlines()), 100)
 
     def test_the_examples_have_the_right_types_and_output(self) -> None:
@@ -30,11 +32,14 @@ class ReadmeTest(unittest.TestCase):
                 self.run_in(folder, *program)
                 # Run again, because one example goes on where it stopped.
                 printed = self.run_in(folder, *program)
-                if output:
+                if "import discord" in code:
+                    self.assertEqual(printed, "Aequitas, Another Guild\n")
+                elif output:
                     self.assertEqual(printed, output)
 
     def run_in(self, folder: str, *options: str) -> str:
-        done = subprocess.run([sys.executable, *options], cwd=folder, env=os.environ | {"PYTHONPATH": str(SOURCE)}, capture_output=True, encoding="utf-8")
+        paths = {"PYTHONPATH": os.pathsep.join(map(str, (SOURCE, WITHOUT_DISCORD))), "MYPYPATH": str(WITHOUT_DISCORD)}
+        done = subprocess.run([sys.executable, *options], cwd=folder, env=os.environ | paths, capture_output=True, encoding="utf-8")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         return done.stdout
 

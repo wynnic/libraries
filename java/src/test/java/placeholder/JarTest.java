@@ -1,0 +1,26 @@
+package placeholder;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.jar.JarFile;
+import org.junit.jupiter.api.Test;
+
+class JarTest {
+    @Test
+    void theJarHasWhatTheGameNeedsToPickOneOfSeveral() throws IOException {
+        try (var jar = new JarFile(System.getProperty("jar"))) {
+            var text = new String(jar.getInputStream(jar.getEntry("fabric.mod.json")).readAllBytes(), StandardCharsets.UTF_8);
+            var mod = JsonParser.parseString(text).getAsJsonObject();
+            assertEquals("placeholder", mod.get("id").getAsString());
+            assertEquals(About.LIBRARY, "placeholder-java/" + mod.get("version").getAsString());
+            assertEquals("placeholder", jar.getManifest().getMainAttributes().getValue("Automatic-Module-Name"));
+            assertNotNull(jar.getEntry("META-INF/LICENSE"));
+            assertTrue(jar.stream().filter((entry) -> entry.getName().endsWith(".class")).allMatch((entry) -> entry.getName().startsWith("placeholder/")));
+        }
+    }
+}

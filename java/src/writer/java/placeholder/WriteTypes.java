@@ -19,12 +19,16 @@ import javax.lang.model.SourceVersion;
 /** Writes one record for each object in the API's description, and for each answer. */
 final class WriteTypes {
     static final Path LIVE = Path.of("src/main/java/placeholder/Live.java");
+    static final Path DATA = Path.of("src/main/java/placeholder/Data.java");
     private static final Path DESCRIPTIONS = Path.of("../descriptions");
     private static final String REFERENCE = "#/components/schemas/";
 
     /** These say more about a value, but don't change its type. */
     private static final Set<String> REMARKS =
-            Set.of("description", "example", "default", "format", "pattern", "minLength", "minimum", "maximum", "exclusiveMinimum");
+            Set.of("description", "example", "default", "format", "pattern", "minLength", "minimum", "maximum", "exclusiveMinimum", "minItems");
+
+    /** What Java doesn't allow as a name of a field gets this one in code, and keeps its own in the JSON. */
+    private static final Map<String, String> OTHER_NAMES = Map.of("class", "playerClass");
 
     /**
      * An object inside another one has no name in the description. It gets that of the outer one with that of its field, without the "s" of a list:
@@ -42,26 +46,69 @@ final class WriteTypes {
             Map.entry("AllGuildsDay.raidsReadAt", "TimesByRaid"),
             Map.entry("AdvertWithPlayer.item", "AdvertItem"),
             Map.entry("AdvertWithPlayer.rolls", "AdvertRoll"),
-            Map.entry("AdvertWithPlayer.player", "AdvertPlayer"));
+            Map.entry("AdvertWithPlayer.player", "AdvertPlayer"),
+            Map.entry("ItemSet.bonuses", "ItemSetBonus"),
+            Map.entry("Changelog.files", "ChangelogFile"),
+            Map.entry("ChangelogFile.changed", "ChangedField"),
+            Map.entry("HistoryChange.fields", "ChangedField"));
+
+    private static final String ANY_VALUE =
+            "As in the JSON: a {@code String}, {@code Long}, {@code Double}, {@code Boolean}, {@code List} or {@code Map}.";
 
     private final Map<String, String> records = new LinkedHashMap<>();
+    private final boolean anyValues;
 
-    private WriteTypes() {}
+    private WriteTypes(boolean anyValues) {
+        this.anyValues = anyValues;
+    }
 
     public static void main(String[] arguments) throws IOException {
         Files.writeString(LIVE, liveTypes());
+        Files.writeString(DATA, dataTypes());
     }
 
     static String liveTypes() throws IOException {
-        return typesOf(read("api.json"), read("answer-names.json"));
+        return classOf("Live", "api.json", "What the API answers. Times and days are text, as the API writes them. What can be missing is null.",
+                typesOf(read("api.json"), read("answer-names.json"), false));
+    }
+
+    /** Every type of the data files has a name in their description, so its answers are left out. */
+    static String dataTypes() throws IOException {
+        var description = read("data.json");
+        description.add("paths", new JsonObject());
+        return classOf("Data", "data.json", "What the data files have. Times are text, as the files write them. What can be missing is null.",
+                typesOf(description, new JsonObject(), true));
+    }
+
+    private static String classOf(String name, String from, String about, String records) {
+        return """
+                package placeholder;
+
+                %simport java.util.List;
+                import java.util.Map;
+
+                // Written by "./gradlew types" from descriptions/%s. Don't change it by hand.
+
+                /**
+                 * %s
+                 * A new field can come with any version, so read these records, but don't make or take apart your own.
+                 */
+                public final class %s {
+                    private %s() {}
+
+                %s}
+                """.formatted(records.contains("@SerializedName") ? "import com.google.gson.annotations.SerializedName;\n" : "", from, about, name, name, records);
     }
 
     private static JsonObject read(String file) throws IOException {
         return JsonParser.parseString(Files.readString(DESCRIPTIONS.resolve(file))).getAsJsonObject();
     }
 
-    /** `answerNames` names the answers that the description doesn't. */
-    static String typesOf(JsonObject description, JsonObject answerNames) {
+    /**
+     * `answerNames` names the answers that the description doesn't. With `anyValues`, a value that can have several types,
+     * or of which the schema says nothing, is an Object, as the data files mean it.
+     */
+    static String typesOf(JsonObject description, JsonObject answerNames, boolean anyValues) {
         var types = new LinkedHashMap<String, JsonObject>();
         description.getAsJsonObject("components").getAsJsonObject("schemas").asMap().forEach((name, schema) -> types.put(name, schema.getAsJsonObject()));
         for (var path : description.getAsJsonObject("paths").asMap().values()) {
@@ -75,25 +122,9 @@ final class WriteTypes {
             }
         }
 
-        var writer = new WriteTypes();
+        var writer = new WriteTypes(anyValues);
         types.forEach((name, schema) -> writer.typeOf(schema, name, name));
-        return """
-                package placeholder;
-
-                import java.util.List;
-                import java.util.Map;
-
-                // Written by "./gradlew types" from descriptions/api.json. Don't change it by hand.
-
-                /**
-                 * What the API answers. Times and days are text, as the API writes them. What can be missing is null.
-                 * A new field can come with any version, so read these records, but don't make or take apart your own.
-                 */
-                public final class Live {
-                    private Live() {}
-
-                %s}
-                """.formatted(String.join("\n", writer.records.values()));
+        return String.join("\n", writer.records.values());
     }
 
     private static JsonObject answerOf(JsonObject operation) {
@@ -105,6 +136,7 @@ final class WriteTypes {
 
     /** `where` is for the message when we have to stop, `name` for an object that has no name yet. */
     private String typeOf(JsonObject schema, String where, String name) {
+        if (anyValues && isAnything(schema)) return "Object";
         if (schema.has("$ref")) {
             allowOnly(schema, where, "$ref");
             var reference = schema.get("$ref").getAsString();
@@ -156,9 +188,14 @@ final class WriteTypes {
 
     private String typeOrNull(List<JsonObject> options, String where, String name) {
         var others = options.stream().filter((option) -> !isNull(option)).toList();
+        if (others.size() > 1 && anyValues) return "Object";
         if (others.size() != 1) throw new IllegalArgumentException(where + ": Java has no type for one of several");
         var type = typeOf(others.get(0), where, name);
         return others.size() < options.size() ? boxed(type) : type;
+    }
+
+    private static boolean isAnything(JsonObject schema) {
+        return Set.of("description").containsAll(schema.keySet());
     }
 
     private static boolean isNull(JsonObject schema) {
@@ -189,15 +226,20 @@ final class WriteTypes {
         var fields = new ArrayList<String>();
         schema.getAsJsonObject("properties").asMap().forEach((field, value) -> {
             var place = name + "." + field;
-            if (!SourceVersion.isName(field)) throw new IllegalArgumentException(place + ": Java doesn't allow this name");
+            var nameInCode = OTHER_NAMES.getOrDefault(field, field);
+            if (!SourceVersion.isName(nameInCode)) throw new IllegalArgumentException(place + ": Java doesn't allow this name");
             var inner = INNER_NAMES.getOrDefault(place, name + field.substring(0, 1).toUpperCase() + field.substring(1));
             var type = typeOf(value.getAsJsonObject(), place, inner);
-            fields.add("            " + (required.contains(field) ? type : boxed(type)) + " " + field);
+            fields.add("            " + (nameInCode.equals(field) ? "" : "@SerializedName(\"" + field + "\") ") + (required.contains(field) ? type : boxed(type)) + " " + nameInCode);
             var text = explanationOf(value.getAsJsonObject());
             if ((!required.contains(field) || canBeNull(value.getAsJsonObject())) && !text.toLowerCase().contains("null")) text = (text + " Can be null.").trim();
-            if (!text.isEmpty()) explained.add("     * @param " + field + " " + text + "\n");
+            if (type.equals("Object")) text = (text + " " + ANY_VALUE).trim();
+            if (!text.isEmpty()) explained.add("     * @param " + nameInCode + " " + text + "\n");
         });
 
+        // The explanation of an inner object is with the field that has it.
+        var about = where.equals(name) ? explanationOf(schema) : "";
+        if (!about.isEmpty()) explained.add(0, "     * " + about + "\n" + (explained.isEmpty() ? "" : "     *\n"));
         var comment = explained.isEmpty() ? "" : "    /**\n" + String.join("", explained) + "     */\n";
         var written = comment + "    public record " + name + "(\n" + String.join(",\n", fields) + ") {}\n";
         var before = records.put(name, written);

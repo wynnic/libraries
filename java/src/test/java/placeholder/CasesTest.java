@@ -29,10 +29,10 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.BiFunction;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
+import org.junit.jupiter.api.io.TempDir;
 
 /** Runs the shared cases. Their rules are in cases/README.md. */
 class CasesTest {
@@ -40,19 +40,37 @@ class CasesTest {
     private static final String LIBRARY = System.getProperty("library");
     private static final Gson GSON = new GsonBuilder().serializeNulls().create();
 
-    private static final Map<String, BiFunction<Client, JsonArray, CompletableFuture<?>>> METHODS = Map.of(
-            "territories.now", (api, with) -> api.territories().now(),
-            "territories.at", (api, with) -> api.territories().at(Instant.parse(with.get(0).getAsString())),
-            "guilds.find", (api, with) -> api.guilds().find(searchIn(with.get(0).getAsJsonObject())),
-            "guilds.get", (api, with) -> api.guilds().get(with.get(0).getAsString()),
-            "guilds.onDay", (api, with) -> api.guilds().onDay(with.get(0).getAsString()));
+    private interface Method {
+        Object call(Client api, List<JsonElement> with);
+    }
 
-    private static final Set<String> NOT_BUILT_YET = Set.of(
-            "territories.changes", "territories.changesSince", "guilds.days", "worlds.now", "worlds.hours", "worlds.runs", "worldEvents.all",
-            "annihilation.next", "weights.all", "guildColors.all", "adverts.all", "months.all", "months.file");
+    /** Each gives a CompletableFuture, or Pages. */
+    private static final Map<String, Method> METHODS = Map.ofEntries(
+            Map.entry("territories.now", (api, with) -> api.territories().now()),
+            Map.entry("territories.at", (api, with) -> api.territories().at(Instant.parse(with.get(0).getAsString()))),
+            Map.entry("territories.changes", (api, with) -> inPages(api.territories().changes(changesIn(optionsAt(0, with))), optionsAt(0, with))),
+            Map.entry("territories.changesSince", (api, with) -> api.territories().changesSince(with.get(0).getAsString(), sinceIn(optionsAt(1, with)))),
+            Map.entry("guilds.find", (api, with) -> api.guilds().find(searchIn(with.get(0).getAsJsonObject()))),
+            Map.entry("guilds.get", (api, with) -> api.guilds().get(with.get(0).getAsString())),
+            Map.entry("guilds.days", (api, with) -> inPages(api.guilds().days(with.get(0).getAsString()), optionsAt(1, with))),
+            Map.entry("guilds.onDay", (api, with) -> api.guilds().onDay(with.get(0).getAsString())),
+            Map.entry("worlds.now", (api, with) -> api.worlds().now()),
+            Map.entry("worlds.hours", (api, with) -> inPages(api.worlds().hours(hoursIn(optionsAt(0, with))), optionsAt(0, with))),
+            Map.entry("worlds.runs", (api, with) -> inPages(runsIn(api, optionsAt(0, with)), optionsAt(0, with))),
+            Map.entry("worldEvents.all", (api, with) -> api.worldEvents().all()),
+            Map.entry("annihilation.next", (api, with) -> api.annihilation().next()),
+            Map.entry("weights.all", (api, with) -> api.weights().all()),
+            Map.entry("guildColors.all", (api, with) -> api.guildColors().all()),
+            Map.entry("adverts.all", (api, with) -> inPages(api.adverts().all(), optionsAt(0, with))),
+            Map.entry("months.all", (api, with) -> api.months().all()),
+            Map.entry("months.file", (api, with) -> api.months().file(with.get(0).getAsString(), with.get(1).getAsInt(), with.get(2).getAsString())),
+            Map.entry("files.gear", (api, with) -> with.isEmpty() ? api.files().gear() : api.files().gear(versionIn(optionsAt(0, with)))));
 
     private static final Map<String, Class<? extends Exception>> ERRORS =
             Map.of("api", ApiException.class, "limit", LimitException.class, "no-answer", NoAnswerException.class);
+
+    @TempDir
+    static Path folders;
 
     @TestFactory
     Stream<DynamicTest> cases() throws IOException {
@@ -66,9 +84,7 @@ class CasesTest {
                     var reason = one.has("notIn") ? one.getAsJsonObject("notIn").get("java") : null;
                     assumeTrue(reason == null, () -> reason.getAsString());
                     assertFalse(one.has("in"), "Java only runs as an ordinary program");
-                    var missing = callsIn(one).map((call) -> call.get("call").getAsString()).filter(NOT_BUILT_YET::contains).findFirst();
-                    assumeTrue(missing.isEmpty(), () -> "Not built yet in Java: " + missing.get());
-                    run(text);
+                    run(text, Files.createTempDirectory(folders, "case-"));
                 }));
             }
         }
@@ -76,16 +92,16 @@ class CasesTest {
         return tests.stream();
     }
 
-    private static void run(String text) throws Exception {
+    private static void run(String text, Path folder) throws Exception {
         try (var server = new StandIn()) {
-            var filled = text.replace("{library}", LIBRARY).replace("{api}", server.api).replace("{elsewhere}", server.elsewhere);
+            var filled = text.replace("{library}", LIBRARY).replace("{api}", server.api).replace("{data}", server.data).replace("{elsewhere}", server.elsewhere);
             var one = JsonParser.parseString(filled).getAsJsonObject();
             var client = one.has("client") ? one.getAsJsonObject("client") : new JsonObject();
             var key = client.has("key") ? client.get("key").getAsString() : null;
             var clock = new AtomicReference<>(Instant.now());
 
             if (one.has("refused")) {
-                assertSafe(assertThrows(IllegalArgumentException.class, () -> new Client(settingsIn(client), clock::get)), key);
+                assertSafe(assertThrows(IllegalArgumentException.class, () -> new Client(settingsIn(client, folder), clock::get)), key);
                 return;
             }
             List<StandIn.Request> requests = one.has("requests")
@@ -93,13 +109,13 @@ class CasesTest {
                     : List.of();
             server.expect(requests);
 
-            var api = new Client(settingsIn(client).apiAddress(server.api), clock::get);
+            var api = new Client(settingsIn(client, folder).apiAddress(server.api).dataAddress(server.data), clock::get);
             for (var step : one.getAsJsonArray("calls")) {
                 if (step.isJsonObject() && step.getAsJsonObject().has("pass")) {
                     var seconds = step.getAsJsonObject().get("pass").getAsLong();
                     clock.updateAndGet((now) -> now.plusSeconds(seconds));
                 } else if (step.isJsonObject() && step.getAsJsonObject().has("restart")) {
-                    api = new Client(settingsIn(client).apiAddress(server.api), clock::get);
+                    api = new Client(settingsIn(client, folder).apiAddress(server.api).dataAddress(server.data), clock::get);
                 } else {
                     callAll(api, atOnce(step), key);
                 }
@@ -121,7 +137,7 @@ class CasesTest {
         var started = new ArrayList<Runnable>();
         for (var call : calls) {
             var name = call.get("call").getAsString();
-            var result = METHODS.get(name).apply(api, call.getAsJsonArray("with"));
+            var result = resultOf(METHODS.get(name).call(api, call.getAsJsonArray("with").asList()), call);
             var seconds = new AtomicReference<Double>();
             var outcome = result.handle((answer, error) -> {
                 seconds.set((System.nanoTime() - from) / 1e9);
@@ -133,6 +149,19 @@ class CasesTest {
             });
         }
         started.forEach(Runnable::run);
+    }
+
+    private static CompletableFuture<?> resultOf(Object given, JsonObject call) {
+        var take = call.has("take") ? call.get("take").getAsInt() : 0;
+        var byPage = call.has("byPage") && call.get("byPage").getAsBoolean();
+        if (!(given instanceof Pages<?, ?> pages)) {
+            assertTrue(take == 0 && !byPage, "This call has no pages");
+            return assertInstanceOf(CompletableFuture.class, given);
+        }
+        if (take == 0 && !byPage) return pages.toList();
+        var taken = new ArrayList<Object>();
+        if (byPage) return pages.forEachPage(taken::add).thenApply((nothing) -> taken);
+        return pages.forEachWhile((one) -> taken.add(one) && taken.size() < take).thenApply((nothing) -> taken);
     }
 
     private static void check(JsonObject call, Object outcome, String key) {
@@ -188,12 +217,14 @@ class CasesTest {
         assertFalse(everything.contains("authorization") || everything.contains(LIBRARY.toLowerCase()), "The error shows the headers");
     }
 
-    private static Settings settingsIn(JsonObject client) {
+    private static Settings settingsIn(JsonObject client, Path folder) {
         var settings = new Settings();
         if (client.has("key")) settings.key(client.get("key").getAsString());
         if (client.has("program")) settings.program(client.get("program").getAsString());
         if (client.has("longestWait")) settings.longestWait(secondsIn(client.get("longestWait")));
         if (client.has("timeout")) settings.timeout(secondsIn(client.get("timeout")));
+        if (client.has("moreTries")) settings.moreTries(client.get("moreTries").getAsInt());
+        if (client.has("folder")) settings.folder(folder);
         return settings;
     }
 
@@ -209,6 +240,54 @@ class CasesTest {
         return search;
     }
 
+    private static ChangeSearch changesIn(JsonObject by) {
+        allowOnly(by, "from", "to", "territory", "guild", "limit", "after");
+        var search = new ChangeSearch();
+        if (by.has("from")) search.from(Instant.parse(by.get("from").getAsString()));
+        if (by.has("to")) search.to(Instant.parse(by.get("to").getAsString()));
+        if (by.has("territory")) search.territory(by.get("territory").getAsString());
+        if (by.has("guild")) search.guild(by.get("guild").getAsString());
+        return search;
+    }
+
+    private static SinceSearch sinceIn(JsonObject by) {
+        allowOnly(by, "territory", "guild", "limit");
+        var search = new SinceSearch();
+        if (by.has("territory")) search.territory(by.get("territory").getAsString());
+        if (by.has("guild")) search.guild(by.get("guild").getAsString());
+        if (by.has("limit")) search.limit(by.get("limit").getAsInt());
+        return search;
+    }
+
+    private static HourSearch hoursIn(JsonObject by) {
+        allowOnly(by, "from", "to", "world", "limit", "after");
+        var search = new HourSearch();
+        if (by.has("from")) search.from(Instant.parse(by.get("from").getAsString()));
+        if (by.has("to")) search.to(Instant.parse(by.get("to").getAsString()));
+        if (by.has("world")) search.world(by.get("world").getAsString());
+        return search;
+    }
+
+    private static Pages<Live.WorldRun, Live.WorldRunPage> runsIn(Client api, JsonObject by) {
+        allowOnly(by, "world", "limit", "after");
+        return by.has("world") ? api.worlds().runs(by.get("world").getAsString()) : api.worlds().runs();
+    }
+
+    private static String versionIn(JsonObject options) {
+        allowOnly(options, "version");
+        return options.get("version").getAsString();
+    }
+
+    private static <Item, Page> Pages<Item, Page> inPages(Pages<Item, Page> pages, JsonObject options) {
+        allowOnly(options, "from", "to", "territory", "guild", "world", "limit", "after");
+        if (options.has("limit")) pages = pages.limit(options.get("limit").getAsLong());
+        return options.has("after") ? pages.after(options.get("after").getAsString()) : pages;
+    }
+
+    private static JsonObject optionsAt(int place, List<JsonElement> with) {
+        return with.size() > place ? with.get(place).getAsJsonObject() : new JsonObject();
+    }
+
     private static Map<String, String> orEmpty(Map<String, String> some) {
         return some == null ? Map.of() : new TreeMap<>(some);
     }
@@ -218,19 +297,14 @@ class CasesTest {
         return step.getAsJsonArray().asList().stream().map(JsonElement::getAsJsonObject).toList();
     }
 
-    private static Stream<JsonObject> callsIn(JsonObject one) {
-        if (!one.has("calls")) return Stream.empty();
-        return one.getAsJsonArray("calls").asList().stream().flatMap((step) -> atOnce(step).stream()).filter((step) -> !step.has("pass") && !step.has("restart"));
-    }
-
     /** A case with a part that this runner doesn't know must not pass by accident. */
     private static void allowOnlyKnown(JsonObject one) {
         allowOnly(one, "about", "in", "notIn", "client", "refused", "requests", "calls");
-        if (one.has("client")) allowOnly(one.getAsJsonObject("client"), "key", "program", "longestWait", "timeout");
+        if (one.has("client")) allowOnly(one.getAsJsonObject("client"), "key", "program", "longestWait", "timeout", "moreTries", "folder");
         for (var element : one.has("requests") ? one.getAsJsonArray("requests") : new JsonArray()) {
             var request = element.getAsJsonObject();
             allowOnly(request, "to", "path", "query", "headers", "after", "answer");
-            if (request.has("to")) assertTrue(Set.of("api", "elsewhere").contains(request.get("to").getAsString()));
+            if (request.has("to")) assertTrue(Set.of("api", "data", "elsewhere").contains(request.get("to").getAsString()));
             allowOnly(request.getAsJsonObject("answer"), "status", "headers", "body", "text", "base64", "delay", "drop");
         }
         for (var element : one.has("calls") ? one.getAsJsonArray("calls") : new JsonArray()) {
@@ -240,7 +314,7 @@ class CasesTest {
                 else {
                     allowOnly(step, "call", "with", "gives", "fails", "within", "take", "byPage");
                     var name = step.get("call").getAsString();
-                    assertTrue(METHODS.containsKey(name) || NOT_BUILT_YET.contains(name), "This runner doesn't know the call " + name);
+                    assertTrue(METHODS.containsKey(name), "This runner doesn't know the call " + name);
                     assertTrue(step.has("gives") != step.has("fails"), "A call either gives something or fails");
                     if (step.has("fails")) allowOnly(step.getAsJsonObject("fails"), "error", "type", "status", "detail", "requestId", "seconds");
                 }

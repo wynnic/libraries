@@ -32,9 +32,23 @@ tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.addAll(listOf("-Xlint:all,-serial", "-Werror"))
 }
 
+tasks.processResources {
+    val version = version.toString()
+    inputs.property("version", version)
+    filesMatching("fabric.mod.json") { expand("version" to version) }
+}
+
+tasks.jar {
+    manifest.attributes("Automatic-Module-Name" to "placeholder")
+    from("../LICENSE") { into("META-INF") }
+}
+
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     systemProperty("library", "${project.name}-java/$version")
+    dependsOn(tasks.jar)
+    systemProperty("jar", tasks.jar.get().archiveFile.get().asFile.path)
+    inputs.file("README.md")
     inputs.dir("../cases")
     inputs.dir("../descriptions")
     inputs.dir("src/main/java")

@@ -19,7 +19,7 @@ import java.util.TreeMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Listens at two addresses and answers the first request with the first answer, and so on. */
+/** Listens at three addresses and answers the first request with the first answer, and so on. */
 final class StandIn implements AutoCloseable {
     record Answer(Integer status, Map<String, String> headers, JsonObject body, String text, String base64, Double delay, Boolean drop) {}
 
@@ -33,14 +33,17 @@ final class StandIn implements AutoCloseable {
 
     final List<Came> came = new ArrayList<>();
     final String api;
+    final String data;
     final String elsewhere;
     private final ExecutorService threads = Executors.newCachedThreadPool();
     private final List<HttpServer> servers = new ArrayList<>();
     private List<Request> expected = List.of();
+    private boolean likeTheCases;
     private long last = System.nanoTime();
 
     StandIn() throws IOException {
         api = listen("api");
+        data = listen("data");
         elsewhere = listen("elsewhere");
     }
 
@@ -51,6 +54,12 @@ final class StandIn implements AutoCloseable {
     /** Gives the same answer to every request. */
     void always(Answer answer) {
         expected = Collections.nCopies(1000, new Request(null, "", null, null, null, answer));
+    }
+
+    /** Answers whatever the shared cases have an answer for. */
+    void answerFrom(List<Request> cases) {
+        expected = cases;
+        likeTheCases = true;
     }
 
     static Answer answer(int status, Map<String, String> headers, String text) {
@@ -73,7 +82,11 @@ final class StandIn implements AutoCloseable {
     }
 
     private synchronized Answer next(String to, HttpExchange exchange) {
-        var next = came.size() < expected.size() ? expected.get(came.size()) : null;
+        var address = exchange.getRequestURI();
+        var query = queryIn(address.getRawQuery());
+        var next = likeTheCases
+                ? expected.stream().filter((one) -> address.getRawPath().equals(one.path) && query.equals(one.query == null ? Map.of() : one.query)).findFirst().orElse(null)
+                : came.size() < expected.size() ? expected.get(came.size()) : null;
         var headers = new TreeMap<String, String>();
         if (next != null && next.headers != null) {
             for (var name : next.headers.keySet()) {
@@ -82,8 +95,7 @@ final class StandIn implements AutoCloseable {
             }
         }
         var now = System.nanoTime();
-        var address = exchange.getRequestURI();
-        came.add(new Came(to, address.getRawPath(), queryIn(address.getRawQuery()), headers, (now - last) / 1e9));
+        came.add(new Came(to, address.getRawPath(), query, headers, (now - last) / 1e9));
         last = now;
         return next == null ? answer(500, null, "The case has no answer for this request.") : next.answer;
     }

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "placeholder",
+  "version": "${version}",
+  "name": "placeholder",
+  "license": "MIT"
+}

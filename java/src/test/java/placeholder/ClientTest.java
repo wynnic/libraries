@@ -1,13 +1,17 @@
 package placeholder;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.net.ProxySelector;
@@ -25,6 +29,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.GZIPOutputStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -144,6 +149,52 @@ class ClientTest {
     }
 
     @Test
+    void anErrorNamesOnlyTheHost() {
+        server.always(StandIn.answer(200, null, "<!doctype html>"));
+        var error = assertThrows(CompletionException.class, () -> clientHere().guilds().get("only-for-this-test").join());
+        var printed = new StringWriter();
+        error.printStackTrace(new PrintWriter(printed));
+        assertTrue(printed.toString().contains("from 127.0.0.1"), printed::toString);
+        assertFalse(printed.toString().contains("only-for-this-test"), printed::toString);
+    }
+
+    @Test
+    void keptPagesAreNotReadOnTheThreadOfTheCaller() {
+        server.always(StandIn.answer(200, KEPT, "{\"data\":[{\"id\":\"1\"}],\"next\":null}"));
+        var changes = clientHere().territories().changes();
+        changes.toList().join();
+        var reader = new AtomicReference<Thread>();
+        changes.forEach((change) -> reader.set(Thread.currentThread())).join();
+        assertNotEquals(Thread.currentThread(), reader.get());
+        assertEquals(1, server.came.size());
+    }
+
+    @Test
+    void noFurtherPageIsAskedForAfterYouCancelOrThrow() throws Exception {
+        server.always(StandIn.answer(200, null, "{\"data\":[{\"id\":\"1\"}],\"next\":\"1\"}"));
+        var reading = new CompletableFuture<CompletableFuture<Void>>();
+        var cancelled = new CompletableFuture<Void>();
+        reading.complete(clientHere().territories().changes().forEach((change) -> {
+            reading.join().cancel(true);
+            cancelled.complete(null);
+        }));
+        cancelled.join();
+        Thread.sleep(200);
+        assertEquals(1, server.came.size());
+
+        var mine = new IllegalStateException("mine");
+        var error = new CompletableFuture<Throwable>();
+        clientHere().territories().changes().forEach((change) -> { throw mine; }).whenComplete((nothing, failure) -> error.complete(failure));
+        assertSame(mine, error.join());
+        assertEquals(2, server.came.size());
+    }
+
+    @Test
+    void aLimitBelowOneIsRefused() {
+        assertThrows(IllegalArgumentException.class, () -> clientHere().adverts().all().limit(0));
+    }
+
+    @Test
     void redirectsThatNeverEndAreAnError() {
         server.always(StandIn.answer(307, Map.of("Location", "/again"), ""));
         var error = assertThrows(CompletionException.class, () -> clientHere().guilds().get("one").join());
@@ -151,12 +202,14 @@ class ClientTest {
     }
 
     @Test
-    void aTimeBelowZeroOrOverAnHourIsRefused() {
+    void aTimeOrNumberOfTriesOutOfRangeIsRefused() {
         for (var settings : List.of(
                 new Settings().longestWait(Duration.ofSeconds(-1)),
                 new Settings().longestWait(Duration.ofHours(2)),
                 new Settings().timeout(Duration.ZERO),
-                new Settings().timeout(Duration.ofHours(2)))) {
+                new Settings().timeout(Duration.ofHours(2)),
+                new Settings().moreTries(-1),
+                new Settings().moreTries(3))) {
             assertThrows(IllegalArgumentException.class, () -> new Client(settings));
         }
     }

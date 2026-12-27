@@ -2,7 +2,7 @@
 
 Libraries for our API and data files, in TypeScript, Java and Python. Not released yet, and the name is a placeholder. This is not an official Wynncraft project.
 
-TypeScript is the first one, and [its README](typescript/README.md) shows how to use it. Java can read territories and guilds so far.
+TypeScript and Java can read all open data. [The README for TypeScript](typescript/README.md) and [the one for Java](java/README.md) show how.
 
 ```ts
 import { Client } from 'placeholder'
@@ -44,7 +44,7 @@ For Java you need a JDK, 17 or newer.
 ```sh
 cd java
 ./gradlew check    # types and tests, with the oldest and the newest Gson
-./gradlew types    # writes Live.java again after a change in descriptions
+./gradlew types    # writes Live.java and Data.java again after a change in descriptions
 ```
 
-**The placeholder name** is in `typescript/package.json`, its lock file, `typescript/src/about.ts`, and the examples in the READMEs. `about.ts` also has the address of the API. For Java it is in `java/settings.gradle.kts`, `About.java` and the name of the package, which is also in `java/build.gradle.kts`, `WriteTypes.java` and the folders. In `cases`, keys start with `platform_`, which will change too.
+**The placeholder name** is in `typescript/package.json`, its lock file, `typescript/src/about.ts`, and the examples in the READMEs. `about.ts` also has the addresses of the API and of the data files. For Java it is in `java/settings.gradle.kts`, `About.java`, `fabric.mod.json` and the name of the package, which is also in `java/build.gradle.kts`, `WriteTypes.java` and the folders. In `cases`, keys start with `platform_`, which will change too.

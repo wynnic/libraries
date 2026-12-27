@@ -1,5 +1,5 @@
 {
-  "about": "With a folder, the file is given when the data address does not answer, also after a restart.",
+  "about": "With a folder, the file is given when the data address is down, also after a restart.",
   "client": {
     "folder": true
   },
@@ -38,42 +38,48 @@
       "path": "/items/v1/manifest.json",
       "to": "data",
       "answer": {
-        "drop": true
+        "status": 503,
+        "text": ""
       }
     },
     {
       "path": "/items/v1/manifest.json",
       "to": "data",
       "answer": {
-        "drop": true
+        "status": 503,
+        "text": ""
       }
     },
     {
       "path": "/items/v1/manifest.json",
       "to": "data",
       "answer": {
-        "drop": true
+        "status": 503,
+        "text": ""
       }
     },
     {
       "path": "/items/v1/manifest.json",
       "to": "data",
       "answer": {
-        "drop": true
+        "status": 503,
+        "text": ""
       }
     },
     {
       "path": "/items/v1/manifest.json",
       "to": "data",
       "answer": {
-        "drop": true
+        "status": 503,
+        "text": ""
       }
     },
     {
       "path": "/items/v1/manifest.json",
       "to": "data",
       "answer": {
-        "drop": true
+        "status": 503,
+        "text": ""
       }
     }
   ],

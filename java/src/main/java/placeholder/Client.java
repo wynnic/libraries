@@ -17,6 +17,14 @@ import java.time.InstantSource;
 public final class Client {
     private final Territories territories;
     private final Guilds guilds;
+    private final Worlds worlds;
+    private final WorldEvents worldEvents;
+    private final Annihilation annihilation;
+    private final Weights weights;
+    private final GuildColors guildColors;
+    private final Adverts adverts;
+    private final Months months;
+    private final DataFiles files;
 
     public Client() {
         this(new Settings());
@@ -27,9 +35,18 @@ public final class Client {
     }
 
     Client(Settings settings, InstantSource clock) {
-        var asker = new Asker(settings, clock);
+        var asker = Asker.ofApi(settings, clock);
+        var data = Asker.ofData(settings, clock);
         territories = new Territories(asker);
         guilds = new Guilds(asker);
+        worlds = new Worlds(asker);
+        worldEvents = new WorldEvents(asker);
+        annihilation = new Annihilation(asker);
+        weights = new Weights(asker);
+        guildColors = new GuildColors(asker);
+        adverts = new Adverts(asker);
+        months = new Months(asker, data);
+        files = new DataFiles(data, new Folder(settings.folder), clock);
     }
 
     public Territories territories() {
@@ -38,5 +55,37 @@ public final class Client {
 
     public Guilds guilds() {
         return guilds;
+    }
+
+    public Worlds worlds() {
+        return worlds;
+    }
+
+    public WorldEvents worldEvents() {
+        return worldEvents;
+    }
+
+    public Annihilation annihilation() {
+        return annihilation;
+    }
+
+    public Weights weights() {
+        return weights;
+    }
+
+    public GuildColors guildColors() {
+        return guildColors;
+    }
+
+    public Adverts adverts() {
+        return adverts;
+    }
+
+    public Months months() {
+        return months;
+    }
+
+    public DataFiles files() {
+        return files;
     }
 }

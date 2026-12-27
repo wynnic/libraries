@@ -35,42 +35,48 @@
       "path": "/items/v1/manifest.json",
       "to": "data",
       "answer": {
-        "drop": true
+        "status": 503,
+        "text": ""
       }
     },
     {
       "path": "/items/v1/manifest.json",
       "to": "data",
       "answer": {
-        "drop": true
+        "status": 503,
+        "text": ""
       }
     },
     {
       "path": "/items/v1/manifest.json",
       "to": "data",
       "answer": {
-        "drop": true
+        "status": 503,
+        "text": ""
       }
     },
     {
       "path": "/items/v1/manifest.json",
       "to": "data",
       "answer": {
-        "drop": true
+        "status": 503,
+        "text": ""
       }
     },
     {
       "path": "/items/v1/manifest.json",
       "to": "data",
       "answer": {
-        "drop": true
+        "status": 503,
+        "text": ""
       }
     },
     {
       "path": "/items/v1/manifest.json",
       "to": "data",
       "answer": {
-        "drop": true
+        "status": 503,
+        "text": ""
       }
     }
   ],
@@ -103,7 +109,8 @@
       "call": "files.gear",
       "with": [],
       "fails": {
-        "error": "no-answer"
+        "error": "api",
+        "status": 503
       }
     }
   ]

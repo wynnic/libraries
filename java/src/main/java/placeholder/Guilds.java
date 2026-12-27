@@ -5,6 +5,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
 public final class Guilds {
+    private static final Pages.Kind<Live.GuildDay, Live.GuildDayPage> DAYS =
+            new Pages.Kind<>(Live.GuildDayPage.class, Live.GuildDayPage::data, Live.GuildDayPage::next, 1000);
+
     private final Asker asker;
 
     Guilds(Asker asker) {
@@ -19,6 +22,11 @@ public final class Guilds {
     /** One guild, with the names it had before. */
     public CompletableFuture<Live.GuildWithNames> get(String uuid) {
         return asker.get("/guilds/v1/" + Asker.encoded(uuid), Live.GuildAnswer.class, Live.GuildAnswer::data);
+    }
+
+    /** A guild's totals for each day, newest first. Subtract two days to know what it gained. */
+    public Pages<Live.GuildDay, Live.GuildDayPage> days(String uuid) {
+        return new Pages<>(asker, DAYS, "/guilds/v1/" + Asker.encoded(uuid) + "/days");
     }
 
     /** The totals of all guilds on one day in UTC, such as {@code 2026-12-26}. A day that we didn't record is an {@link ApiException} with the type {@code /errors#day-not-recorded}. */

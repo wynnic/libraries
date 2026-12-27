@@ -10,4 +10,4 @@ const requestsIn = (text: string): ExpectedRequest[] => JSON.parse(text).request
 /** Every request in the cases that gets an ordinary answer. */
 export const answered = caseFiles
   .flatMap(({ text }) => requestsIn(text))
-  .filter(({ to = 'api', answer }) => to === 'api' && !answer.drop && (answer.status ?? 200) === 200)
+  .filter(({ to, answer }) => to !== 'elsewhere' && !answer.drop && (answer.status ?? 200) === 200)

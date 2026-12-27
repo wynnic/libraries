@@ -26,7 +26,7 @@ api.guilds().find(new GuildSearch().prefix("Aeq")).thenAccept(guilds -> System.o
 | `typescript` | The library for TypeScript and JavaScript |
 | `java` | The library for Java 17 and newer. It needs Gson 2.10.1 or newer, and no call holds up the thread that makes it |
 | `cases` | [Shared cases](cases/README.md) that every language is tested with |
-| `descriptions` | A copy of the API's description, from which the types are written. `answer-names.json` names the answers that have no name in it yet |
+| `descriptions` | Copies of the descriptions of the API and of the data files (`data.json`), from which the types are written. `answer-names.json` names the answers that have no name in it yet |
 
 ## Work on it
 
@@ -36,7 +36,7 @@ You need Node.js 26.
 cd typescript
 npm ci
 npm run check    # types, tests and build
-npm run types    # writes src/live-types.ts again after a change in descriptions
+npm run types    # writes the types in src again after a change in descriptions
 ```
 
 For Java you need a JDK, 17 or newer.

@@ -1,8 +1,10 @@
+import { DATA_ADDRESS } from './about.ts'
+import { sha256, textOf } from './bytes.ts'
+import { Files } from './files.ts'
 import type {
   Advert, AdvertPage, AllGuildsDay, AnnihilationAnswer, GuildAnswer, GuildColorList, GuildDay, GuildDayPage, GuildDetails, GuildList, GuildWithNames,
   Month, MonthList, TerritoryChange, TerritoryChangePage, TerritoryMap, WeightList, WorldEventList, WorldHour, WorldHourPage, WorldList, WorldRun, WorldRunPage,
 } from './live-types.ts'
-import { packedOrText, textOf } from './month-file.ts'
 import { Pages, type Some } from './pages.ts'
 import { requests, type Get, type Settings } from './request.ts'
 
@@ -36,6 +38,7 @@ export class Client {
   readonly guildColors: GuildColors
   readonly adverts: Adverts
   readonly months: Months
+  readonly files: Files
 
   constructor(settings: Settings = {}) {
     const get = requests(settings)
@@ -47,7 +50,9 @@ export class Client {
     this.weights = new Weights(get)
     this.guildColors = new GuildColors(get)
     this.adverts = new Adverts(get)
-    this.months = new Months(get)
+    // The files of a month never change, and their address has no limit. The key is only for the API.
+    this.months = new Months(get, requests({ ...settings, key: undefined, apiAddress: settings.dataAddress ?? DATA_ADDRESS }))
+    this.files = new Files(settings)
   }
 }
 
@@ -177,16 +182,29 @@ class Adverts {
 
 class Months {
   readonly #get: Get
-  constructor(get: Get) { this.#get = get }
+  readonly #data: Get
+  constructor(get: Get, data: Get) {
+    this.#get = get
+    this.#data = data
+  }
 
   /** Every finished month with the names of its files, newest first. */
   async all(): Promise<Month[]> {
     return (await this.#get<MonthList>('/months/v1')).data
   }
 
-  /** One file of a month as text, already unpacked: CSV, or JSON if its name ends with that. For example `file('2026-12', 1, 'changes.csv.gz')`. */
+  /**
+   * One file of a month as text, already unpacked: CSV, or JSON if its name ends with that. For example `file('2026-12', 1, 'changes.csv.gz')`.
+   * It is compared with the SHA-256 in the manifest of the month.
+   */
   async file(month: string, revision: number, name: string): Promise<string> {
-    const path = [month, revision, name].map(encodeURIComponent).join('/')
-    return textOf(name, await this.#get(`/months/v1/${path}`, {}, (body) => packedOrText(name, body)))
+    const folder = `/months/v1/${encodeURIComponent(month)}/${revision}`
+    const isManifest = name === 'manifest.json'
+    const listed = isManifest ? undefined : (await this.#data<Month>(`${folder}/manifest.json`)).files.find(({ path }) => path.endsWith(`/${name}`))
+    const bytes = await this.#data(`${folder}/${encodeURIComponent(name)}`, {}, async (body) => {
+      if (!isManifest && (await sha256(body)) !== listed?.sha256) throw new Error(`${name} doesn't match its SHA-256`)
+      return body
+    })
+    return textOf(name, bytes)
   }
 }

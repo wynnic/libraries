@@ -2,19 +2,11 @@
   "about": "A month that has no files yet.",
   "requests": [
     {
-      "path": "/months/v1/2030-01/1/changes.csv.gz",
+      "to": "data",
+      "path": "/months/v1/2030-01/1/manifest.json",
       "answer": {
         "status": 404,
-        "headers": {
-          "Content-Type": "application/problem+json"
-        },
-        "body": {
-          "type": "/errors#unknown-file",
-          "title": "We don't have this file",
-          "status": 404,
-          "detail": "We don't have this month, or not this revision of it. `/months/v1` lists what there is.",
-          "requestId": "only-for-this-case"
-        }
+        "text": ""
       }
     }
   ],
@@ -28,10 +20,7 @@
       ],
       "fails": {
         "error": "api",
-        "type": "/errors#unknown-file",
         "status": 404,
-        "detail": "We don't have this month, or not this revision of it. `/months/v1` lists what there is.",
-        "requestId": "only-for-this-case",
         "seconds": null
       }
     }

@@ -1,13 +1,12 @@
 # placeholder
 
-Wynncraft's territories, guilds, worlds and more, now and in the past, for TypeScript and JavaScript. It asks our API and brings no other packages. This is not an official Wynncraft project.
-
-It is not released yet, and the name is a placeholder. Later you install it with `npm install placeholder`.
+Wynncraft's territories, guilds, worlds, items and more, now and in the past, for TypeScript and JavaScript. It asks our API, reads our data files and brings no other packages. This is not an official Wynncraft project. It is not released yet, and the name is a placeholder. Later you install it with `npm install placeholder`.
 
 ```ts
-import { Client } from 'placeholder'
+import { Client, type data } from 'placeholder'
 
 const api = new Client()
+const gear: data.Gear[] = await api.files.gear()
 const map = await api.territories.now()
 for (const { name, guild } of map.data) console.log(`${name}: ${guild?.name ?? 'nobody'}`)
 ```
@@ -16,12 +15,7 @@ for (const { name, guild } of map.data) console.log(`${name}: ${guild?.name ?? '
 Ragni: Aequitas
 ```
 
-You need no key. Make one client and use it everywhere. You can call it as often as you like:
-
-- It keeps answers in memory for as long as the API says, and then only asks whether something changed. Everybody who asks gets the same object, so make a copy before you change one.
-- It waits at a limit for as long as the API says, up to 60 seconds in all for one call.
-- It tries again up to two times after a lost connection or when the API is down for a moment.
-- New fields and values in the API cause no error, so your program goes on working.
+You need no key. Make one client and use it everywhere. It keeps answers in memory for as long as the API says, so you can call it as often as you like, and everybody who asks gets the same object: copy it before you change one. At a limit it waits as long as the API says, up to 60 seconds in all for one call. It tries again up to two times after a lost connection, and new fields and values in the API cause no error. Data from Wynnpool and Wynntils comes with a `source`: whom to credit, and the licence.
 
 ## Methods
 
@@ -44,9 +38,22 @@ You need no key. Make one client and use it everywhere. You can call it as often
 | `guildColors.all()` | Colours on the map of Wynntils | `/guild-colors/v1` |
 | `adverts.all()` | What players sell and buy now. In pages | `/adverts/v1` |
 | `months.all()` | Finished months and their files | `/months/v1` |
-| `months.file('2026-12', 1, 'changes.csv.gz')` | One file as text, unpacked | `/months/v1/{month}/{revision}/{file}` |
+| `months.file('2026-12', 1, 'changes.csv.gz')` | One file as text, unpacked and checked | data: `/months/v1/{month}/{revision}/{file}` |
 
-Data from Wynnpool and Wynntils comes with a `source`: whom to credit, and the licence.
+## Data files
+
+Each gives a whole file with full types, such as `data.Gear[]`, as in the first example.
+
+| Methods | Address |
+|---|---|
+| `files.gear()`, `files.tools()`, `files.ingredients()`, `files.materials()`, `files.recipes()`, `files.sets()`, `files.tomes()`, `files.charms()`, `files.majorIds()`, `files.bonuses()`, `files.attackSpeeds()`, `files.history()`, `files.historyBeforeWynn2()` | `/items/v1/{version}/`, the last two without a version |
+| `files.abilities()`, `files.archetypes()`, `files.aspects()` | `/abilities/v1/{version}/` |
+| `files.markers()`, `files.gatheringNodes()`, `files.worldEvents()`, `files.timeTrials()`, `files.camps()`, `files.raids()`, `files.territories()` | `/map/v1/{version}/` |
+| `files.mountFood()`, `files.mountColours()`, `files.shinyStats()`, `files.seaskipperDestinations()` | `/wynntils/v1/{version}/` |
+| `files.itemSources()`, `files.lootrunTasks()` (not for commercial use, CC BY-NC-SA 4.0) | `/noncommercial/v1/{version}/` |
+| `files.lootPools()`, `files.changelog('items')`, `files.corrections()` | `/loot/v1/{version}/pools.json`, `/{dataset}/v1/{version}/changelog.json`, `/corrections.json` |
+
+A file is fetched once for each version, and compared with the SHA-256 in the manifest. `new Client({ folder: 'wynncraft-data' })` keeps files there too, for when the address is down or after a restart (not in web pages). `files.gear({ version: '2.2.7_5-13e00303' })` gives one fixed version. An older one has no SHA-256 to compare with. Neither have `history`, `historyBeforeWynn2` and `corrections`.
 
 **Results in pages** can be read in one loop, which loads the next page when it needs it. With `limit` you get at most that many in all. `pages()` gives whole pages, which also say which times were recorded:
 
@@ -88,4 +95,4 @@ await api.guilds.onDay('2026-12-01').catch((error) => {
 })
 ```
 
-`longestWait` and `timeout` are in seconds. With `longestWait: 0` it never waits. `fetch` takes a function of your own that sends every request. Each request names the library, its version and your `program`, except from web pages. A `key` goes only to our API and is never in an error. In a web page, a secret key is refused.
+`longestWait` and `timeout` are in seconds. With `longestWait: 0` it never waits. `fetch` takes a function of your own that sends every request, and `dataAddress` and `apiAddress` change where it goes. Each request names the library, its version and your `program`, except from web pages. A `key` goes only to our API and is never in an error. In a web page, a secret key is refused.

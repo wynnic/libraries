@@ -9,24 +9,28 @@ export type Settings = Sending & {
   program?: string
   /** Where the API is. You only need this for an API of your own. */
   apiAddress?: string
+  /** Where the data files are. */
+  dataAddress?: string
+  /** A folder where data files are kept too, for after a restart or when their address doesn't answer. Not in web pages. */
+  folder?: string
 }
 
 export type Query = Record<string, string | number | Date | undefined>
-/** Reads JSON unless `read` says otherwise. */
-export type Get = <Answer>(path: string, query?: Query, read?: (body: ArrayBuffer) => Answer) => Promise<Answer>
+/** Reads JSON unless `read` says otherwise. If `read` throws, the answer is not kept. */
+export type Get = <Answer>(path: string, query?: Query, read?: (body: ArrayBuffer) => Answer | Promise<Answer>) => Promise<Answer>
 
 export function requests({ key, program, apiAddress = API_ADDRESS, ...sending }: Settings): Get {
   const ask = asker(headersFor(key, program), sending)
   const base = apiAddress.replace(/\/$/, '')
 
-  return async <Answer>(path: string, query: Query = {}, read: (body: ArrayBuffer) => Answer = json) => {
+  return async <Answer>(path: string, query: Query = {}, read: (body: ArrayBuffer) => Answer | Promise<Answer> = json) => {
     const url = new URL(base + path)
     for (const [name, value] of Object.entries(query)) {
       if (value !== undefined) url.searchParams.set(name, value instanceof Date ? value.toISOString() : `${value}`)
     }
-    return ask(url.href, (body) => {
+    return ask<Answer>(url.href, async (body) => {
       try {
-        return read(body)
+        return await read(body)
       } catch (cause) {
         throw new NoAnswerError(`We can't read the answer from ${url}`, { cause })
       }
@@ -36,7 +40,7 @@ export function requests({ key, program, apiAddress = API_ADDRESS, ...sending }:
 
 const json = (body: ArrayBuffer) => JSON.parse(new TextDecoder().decode(body))
 
-function headersFor(key?: string, program?: string): Record<string, string> {
+export function headersFor(key?: string, program?: string): Record<string, string> {
   // fetch would refuse these too, but its error shows the whole header with the key.
   if (key && !/^[\x21-\x7e]+$/.test(key)) throw new TypeError('The key has a space, a line break or another character that no key has')
   if (program && !/^[\x20-\x7e]+$/.test(program)) throw new TypeError('The name of the program can only have plain ASCII characters')

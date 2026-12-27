@@ -1,0 +1,96 @@
+{
+  "about": "A fixed version is fetched once, checked when the manifest still lists it, and stays when a new one is out.",
+  "requests": [
+    {
+      "path": "/items/v1/manifest.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=300"
+        },
+        "body": {
+          "dataset": "items",
+          "current": "1.0-bbbbbbbb",
+          "files": [
+            {
+              "path": "1.0-bbbbbbbb/gear.json",
+              "sha256": "7cb443bc02adeb61697ab14c16241a6d2be8762b999bddce192bf7d67605e02a"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/items/v1/1.0-aaaaaaaa/gear.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=31536000, immutable"
+        },
+        "text": "[{\"id\":\"Az\",\"name\":\"Az\"}]"
+      }
+    },
+    {
+      "path": "/items/v1/1.0-bbbbbbbb/gear.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=31536000, immutable"
+        },
+        "text": "[{\"id\":\"Warp\",\"name\":\"Warp\"}]"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "files.gear",
+      "with": [
+        {
+          "version": "1.0-aaaaaaaa"
+        }
+      ],
+      "gives": [
+        {
+          "id": "Az"
+        }
+      ]
+    },
+    {
+      "call": "files.gear",
+      "with": [
+        {
+          "version": "1.0-aaaaaaaa"
+        }
+      ],
+      "gives": [
+        {
+          "id": "Az"
+        }
+      ]
+    },
+    {
+      "call": "files.gear",
+      "with": [],
+      "gives": [
+        {
+          "id": "Warp"
+        }
+      ]
+    },
+    {
+      "call": "files.gear",
+      "with": [
+        {
+          "version": "1.0-bbbbbbbb"
+        }
+      ],
+      "gives": [
+        {
+          "id": "Warp"
+        }
+      ]
+    }
+  ]
+}

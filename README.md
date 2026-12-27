@@ -2,7 +2,7 @@
 
 Libraries for our API and data files, in TypeScript, Java and Python. Not released yet, and the name is a placeholder. This is not an official Wynncraft project.
 
-TypeScript is the first one, and [its README](typescript/README.md) shows how to use it:
+TypeScript is the first one, and [its README](typescript/README.md) shows how to use it. Java can read territories and guilds so far.
 
 ```ts
 import { Client } from 'placeholder'
@@ -12,11 +12,19 @@ const map = await api.territories.now()
 const guilds = await api.guilds.find({ prefix: 'Aeq' })
 ```
 
+```java
+import placeholder.*;
+
+var api = new Client();
+api.guilds().find(new GuildSearch().prefix("Aeq")).thenAccept(guilds -> System.out.println(guilds));
+```
+
 ## What is where
 
 | Folder | What it has |
 |---|---|
 | `typescript` | The library for TypeScript and JavaScript |
+| `java` | The library for Java 17 and newer. It needs Gson 2.10.1 or newer, and no call holds up the thread that makes it |
 | `cases` | [Shared cases](cases/README.md) that every language is tested with |
 | `descriptions` | A copy of the API's description, from which the types are written. `answer-names.json` names the answers that have no name in it yet |
 
@@ -31,4 +39,12 @@ npm run check    # types, tests and build
 npm run types    # writes src/live-types.ts again after a change in descriptions
 ```
 
-**The placeholder name** is in `typescript/package.json`, its lock file, `typescript/src/about.ts`, and the examples in the READMEs. `about.ts` also has the address of the API. In `cases`, keys start with `platform_`, which will change too.
+For Java you need a JDK, 17 or newer.
+
+```sh
+cd java
+./gradlew check    # types and tests, with the oldest and the newest Gson
+./gradlew types    # writes Live.java again after a change in descriptions
+```
+
+**The placeholder name** is in `typescript/package.json`, its lock file, `typescript/src/about.ts`, and the examples in the READMEs. `about.ts` also has the address of the API. For Java it is in `java/settings.gradle.kts`, `About.java` and the name of the package, which is also in `java/build.gradle.kts`, `WriteTypes.java` and the folders. In `cases`, keys start with `platform_`, which will change too.

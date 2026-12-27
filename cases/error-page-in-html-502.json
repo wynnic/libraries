@@ -1,0 +1,53 @@
+{
+  "about": "A 502 with an HTML page is tried two more times. Then it is an error with a status.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases",
+    "longestWait": 0
+  },
+  "requests": [
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+      "answer": {
+        "status": 502,
+        "headers": {
+          "Content-Type": "text/html"
+        },
+        "text": "<h1>Not now</h1>"
+      }
+    },
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+      "answer": {
+        "status": 502,
+        "headers": {
+          "Content-Type": "text/html"
+        },
+        "text": "<h1>Not now</h1>"
+      }
+    },
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+      "answer": {
+        "status": 502,
+        "headers": {
+          "Content-Type": "text/html"
+        },
+        "text": "<h1>Not now</h1>"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.get",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "fails": {
+        "error": "api",
+        "type": "about:blank",
+        "status": 502,
+        "detail": "The API answered with status 502."
+      }
+    }
+  ]
+}

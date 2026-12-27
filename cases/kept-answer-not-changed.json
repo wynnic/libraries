@@ -1,0 +1,140 @@
+{
+  "about": "A 304 makes the kept answer good for another max-age. Later a changed one replaces it.",
+  "requests": [
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+      "headers": {
+        "If-None-Match": null
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=300",
+          "ETag": "\"one\""
+        },
+        "body": {
+          "data": {
+            "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+            "name": "Aequitas",
+            "prefix": "Aeq"
+          }
+        }
+      }
+    },
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+      "headers": {
+        "If-None-Match": "\"one\""
+      },
+      "answer": {
+        "status": 304,
+        "headers": {
+          "Cache-Control": "public, max-age=300",
+          "ETag": "\"one\""
+        },
+        "text": ""
+      }
+    },
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+      "headers": {
+        "If-None-Match": "\"one\""
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=300",
+          "ETag": "\"two\""
+        },
+        "body": {
+          "data": {
+            "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+            "name": "Renamed",
+            "prefix": "Aeq"
+          }
+        }
+      }
+    },
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+      "headers": {
+        "If-None-Match": "\"two\""
+      },
+      "answer": {
+        "status": 304,
+        "headers": {
+          "Cache-Control": "public, max-age=300",
+          "ETag": "\"two\""
+        },
+        "text": ""
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.get",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "gives": {
+        "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+        "name": "Aequitas",
+        "prefix": "Aeq"
+      }
+    },
+    {
+      "pass": 301
+    },
+    {
+      "call": "guilds.get",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "gives": {
+        "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+        "name": "Aequitas",
+        "prefix": "Aeq"
+      }
+    },
+    {
+      "pass": 295
+    },
+    {
+      "call": "guilds.get",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "gives": {
+        "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+        "name": "Aequitas",
+        "prefix": "Aeq"
+      }
+    },
+    {
+      "pass": 10
+    },
+    {
+      "call": "guilds.get",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "gives": {
+        "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+        "name": "Renamed",
+        "prefix": "Aeq"
+      }
+    },
+    {
+      "pass": 301
+    },
+    {
+      "call": "guilds.get",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "gives": {
+        "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+        "name": "Renamed",
+        "prefix": "Aeq"
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 /** The API answered, and said no. */
 export class ApiError extends Error {
-  override readonly name = 'ApiError'
+  override readonly name: string = 'ApiError'
   /** What kind of problem it is, for a program to compare, such as `/errors#unknown-guild`. New ones can appear. It is `about:blank` when the answer didn't say. */
   readonly type: string
   /** The HTTP status, such as 404. */
@@ -16,6 +16,18 @@ export class ApiError extends Error {
     this.status = status
     this.detail = detail
     this.requestId = requestId
+  }
+}
+
+/** You are at a limit, and the wait is longer than you allow or didn't help. */
+export class LimitError extends ApiError {
+  override readonly name = 'LimitError'
+  /** How long to wait before you ask again. Null when the answer didn't say. */
+  readonly seconds: number | null
+
+  constructor({ seconds, ...about }: Pick<LimitError, 'type' | 'status' | 'detail' | 'requestId' | 'seconds'>) {
+    super(about)
+    this.seconds = seconds
   }
 }
 

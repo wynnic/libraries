@@ -12,6 +12,12 @@ const map = await api.territories.now()
 const guilds = await api.guilds.find({ prefix: 'Aeq' })
 ```
 
+Make one client and use it everywhere. You can call it as often as you like:
+
+- **It keeps answers** in memory for as long as the API says, and then only asks whether something changed. Everybody who asks gets the same object, so make a copy before you change one.
+- **It waits at a limit** as long as the API says, up to 60 seconds in all for one call. If the API asks for more, you get a `LimitError` at once, with the `seconds` to wait. `new Client({ longestWait: 5 })` changes that, and 0 means never.
+- **It tries again** up to two times after a lost connection or when the API is down for a moment. A try without an answer ends after 30 seconds, which `timeout` changes.
+
 ## What is where
 
 | Folder | What it has |

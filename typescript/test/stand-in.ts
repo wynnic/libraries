@@ -2,12 +2,13 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net'
 
 export type Place = 'api' | 'elsewhere'
-export type Answer = { status?: number; headers?: Record<string, string>; body?: unknown; text?: string; drop?: true }
+export type Answer = { status?: number; headers?: Record<string, string>; body?: unknown; text?: string; delay?: number; drop?: true }
 export type ExpectedRequest = {
   to?: Place
   path: string
   query?: Record<string, string>
   headers?: Record<string, string | null>
+  after?: number
   answer: Answer
 }
 
@@ -17,13 +18,19 @@ const NAMELESS = 'node'
 /** Listens at two addresses and answers the first request with the first answer, and so on. */
 export async function standIn() {
   let expected: ExpectedRequest[] = []
-  const came: Omit<ExpectedRequest, 'answer'>[] = []
+  const came: Omit<ExpectedRequest, 'answer' | 'after'>[] = []
+  /** Seconds between each request and the one before it. */
+  const waits: number[] = []
+  let last = performance.now()
 
   const listen = async (to: Place) => {
     const server = createServer((request, response) => {
       const next = expected[came.length]
+      waits.push((performance.now() - last) / 1000)
+      last = performance.now()
       came.push(describe(to, request, Object.keys(next?.headers ?? {})))
-      give(response, next?.answer ?? { status: 500, text: 'The case has no answer for this request.' })
+      const answer = next?.answer ?? { status: 500, text: 'The case has no answer for this request.' }
+      setTimeout(() => give(response, answer), (answer.delay ?? 0) * 1000)
     })
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
     return { server, address: `http://127.0.0.1:${(server.address() as AddressInfo).port}` }
@@ -35,6 +42,7 @@ export async function standIn() {
     api: api.address,
     elsewhere: elsewhere.address,
     came,
+    waits,
     expect: (requests: ExpectedRequest[]) => { expected = requests },
     close: () => {
       for (const { server } of [api, elsewhere]) {

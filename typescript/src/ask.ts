@@ -1,0 +1,112 @@
+import { ApiError, LimitError, NoAnswerError } from './errors.ts'
+import type { Problem } from './live-types.ts'
+
+export type Patience = {
+  /** The most seconds that one call waits in all, at a limit or before it tries again. 60 unless you change it. With 0 it never waits. */
+  longestWait?: number
+  /** After how many seconds without a whole answer one try ends. 30 unless you change it. */
+  timeout?: number
+}
+
+/** Reads what came. If it throws, the answer is not kept. */
+type Read<Answer> = (body: ArrayBuffer) => Answer
+export type Ask = <Answer>(url: string, read: Read<Answer>) => Promise<Answer>
+
+type Kept = { answer: unknown; tag: string | null; until: number }
+
+const MOST_KEPT = 100
+const TRY_AGAIN_AT = [429, 502, 503, 504]
+/** Seconds before the second and the third try, when the answer doesn't say how long. */
+const PAUSES = [0.5, 1]
+
+export const inBrowser = () => 'document' in globalThis || 'importScripts' in globalThis
+
+/**
+ * Asks any address with these headers, keeps answers, waits and tries again.
+ * What one asker keeps can depend on its key, so it is never shared with another one.
+ */
+export function asker(headers: Record<string, string>, { longestWait = 60, timeout = 30 }: Patience): Ask {
+  if (!(longestWait >= 0 && longestWait <= 3600)) throw new RangeError('longestWait is in seconds, from 0 to 3600')
+  if (!(timeout > 0 && timeout <= 3600)) throw new RangeError('timeout is in seconds, more than 0 and at most 3600')
+  const kept = new Map<string, Kept>()
+  const underway = new Map<string, Promise<unknown>>()
+
+  return async <Answer>(url: string, read: Read<Answer>) => {
+    const before = kept.get(url)
+    if (before && Date.now() < before.until) return before.answer as Answer
+    let asking = underway.get(url)
+    if (!asking) {
+      asking = askUntilAnswered(url, read, before).finally(() => underway.delete(url))
+      underway.set(url, asking)
+    }
+    return asking as Promise<Answer>
+  }
+
+  async function askUntilAnswered(url: string, read: Read<unknown>, before?: Kept): Promise<unknown> {
+    let left = longestWait
+    for (let tries = 1; ; tries++) {
+      const result = await askOnce(url, read, before)
+      if ('answer' in result) return result.answer
+      const { error, final, seconds } = result
+      const wait = seconds ?? Math.min(PAUSES[tries - 1] ?? 0, left)
+      if (final || tries > PAUSES.length || wait > left) throw error
+      left -= wait
+      if (wait) await new Promise((done) => setTimeout(done, wait * 1000))
+    }
+  }
+
+  async function askOnce(url: string, read: Read<unknown>, before?: Kept): Promise<{ answer: unknown } | { error: Error; final: boolean; seconds?: number | null }> {
+    const from = Date.now()
+    let response: Response
+    let body: ArrayBuffer
+    try {
+      // When an address redirects to another one, fetch leaves out the key by itself.
+      response = await fetch(url, { ...askingFor(before), signal: AbortSignal.timeout(timeout * 1000) })
+      body = await response.arrayBuffer()
+    } catch (cause) {
+      const late = cause instanceof Error && cause.name === 'TimeoutError'
+      return { error: new NoAnswerError(late ? `No answer from ${url} within ${timeout} seconds` : `No answer from ${url}`, { cause }), final: late }
+    }
+    if (response.status === 304 && before) return { answer: keep(url, before.answer, response, from, before.tag) }
+    if (response.ok) return { answer: keep(url, read(body), response, from) }
+    const seconds = secondsIn(response.headers.get('Retry-After'))
+    return { error: problemIn(response, body, seconds), final: !TRY_AGAIN_AT.includes(response.status), seconds }
+  }
+
+  function askingFor(before?: Kept): RequestInit {
+    // The browser has a store of its own and asks with the tag from there. A header of ours would need a permission that not every address gives.
+    if (inBrowser()) return { headers, cache: 'no-cache' }
+    return { headers: before?.tag ? { ...headers, 'If-None-Match': before.tag } : headers }
+  }
+
+  function keep(url: string, answer: unknown, response: Response, from: number, oldTag: string | null = null) {
+    const rules = response.headers.get('Cache-Control') ?? ''
+    const maxAge = Number(/(?:^|[\s,])max-age=(\d+)/i.exec(rules)?.[1] ?? 0)
+    // Web pages can't always read Age. Then the answer counts as new.
+    const age = secondsIn(response.headers.get('Age')) ?? 0
+    const tag = response.headers.get('ETag') ?? oldTag
+    kept.delete(url)
+    if (/no-store/i.test(rules) || (!tag && maxAge <= age)) return answer
+    kept.set(url, { answer, tag, until: from + (maxAge - age) * 1000 })
+    if (kept.size > MOST_KEPT) kept.delete(kept.keys().next().value!)
+    return answer
+  }
+}
+
+const secondsIn = (header: string | null) => (header && /^\d+$/.test(header) ? Number(header) : null)
+
+function problemIn(response: Response, body: ArrayBuffer, seconds: number | null): ApiError {
+  let problem: Partial<Problem> | null = null
+  try {
+    problem = JSON.parse(new TextDecoder().decode(body))
+  } catch {
+    // Something in front of the API answered, with a page of its own.
+  }
+  const about = {
+    type: problem?.type ?? 'about:blank',
+    status: response.status,
+    detail: problem?.detail ?? `The API answered with status ${response.status}.`,
+    requestId: problem?.requestId ?? response.headers.get('X-Request-Id'),
+  }
+  return response.status === 429 ? new LimitError({ ...about, seconds }) : new ApiError(about)
+}

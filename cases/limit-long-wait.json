@@ -1,0 +1,43 @@
+{
+  "about": "A wait that is too long gives the error at once, with the seconds.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases",
+    "longestWait": 60
+  },
+  "requests": [
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+      "answer": {
+        "status": 429,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Retry-After": "61"
+        },
+        "body": {
+          "type": "/errors#too-many-requests",
+          "title": "Too many requests",
+          "status": 429,
+          "detail": "Too many requests from your IP address. Wait for the number of seconds in Retry-After.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.get",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "fails": {
+        "error": "limit",
+        "type": "/errors#too-many-requests",
+        "status": 429,
+        "detail": "Too many requests from your IP address. Wait for the number of seconds in Retry-After.",
+        "requestId": "only-for-this-case",
+        "seconds": 61
+      },
+      "within": 0.9
+    }
+  ]
+}

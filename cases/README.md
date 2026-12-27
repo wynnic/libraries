@@ -33,10 +33,10 @@ Each file is one case: what a program calls, what the library then sends, what t
 | `about` | What the case shows, in a sentence |
 | `in` | `browser`: run it as if in a web page. Without it, run it as an ordinary program |
 | `notIn` | Languages that can't have this case, each with the reason: `java`, `python`, `typescript`. The runner reports it as skipped, with the reason |
-| `client` | Settings: `key`, `program` |
+| `client` | Settings: `key`, `program`, and `longestWait` and `timeout` in seconds. The default of `longestWait` isn't the same in every language, so a case about waiting names it |
 | `refused` | `true`: making the client must already fail. Rule 5 counts here too. There are no requests or calls |
 | `requests` | What the library sends, and what it gets |
-| `calls` | What the program calls, and what it gets |
+| `calls` | What the program calls, and what it gets. Besides calls the list can have the steps below |
 
 **A request**
 
@@ -46,7 +46,8 @@ Each file is one case: what a program calls, what the library then sends, what t
 | `path` | Without the query |
 | `query` | The whole query, decoded. The order doesn't matter. None if left out |
 | `headers` | Only the headers to compare. `null`: the library doesn't send it. What an HTTP client adds by itself, such as its own `User-Agent`, counts as not sent |
-| `answer` | `status` (200 if left out), `headers`, and `body` for JSON or `text` for exact text. `body` has the `Content-Type` `application/json` unless `headers` says otherwise. `"drop": true` closes the connection without an answer |
+| `after` | It comes at least this many seconds after the request before it. This shows that the library waited |
+| `answer` | `status` (200 if left out), `headers`, and `body` for JSON or `text` for exact text. `body` has the `Content-Type` `application/json` unless `headers` says otherwise. `"drop": true` closes the connection without an answer. `delay`: seconds before the stand-in answers |
 
 **A call**
 
@@ -55,7 +56,16 @@ Each file is one case: what a program calls, what the library then sends, what t
 | `call` | Subject and method as in TypeScript. Other languages change the spelling, so `changesSince` is `changes_since` in Python |
 | `with` | The arguments in order. A time is text here. An object is a set of named arguments |
 | `gives` | The result. Compare only the fields that are named, at every depth. Lists must have the same length. `null` means null |
-| `fails` | `error` is `api` (an answer that says no) or `no-answer`. With `api`, compare the fields that are named: `type`, `status`, `detail`, `requestId` |
+| `fails` | `error` is `api` (an answer that says no), `limit` (a kind of `api`) or `no-answer`. Compare the fields that are named: `type`, `status`, `detail`, `requestId`, and with `limit` also `seconds`, which is how long to wait |
+| `within` | The result comes in fewer seconds than this. This shows that an error came at once |
+
+**Other steps in `calls`**
+
+| Step | Meaning |
+|---|---|
+| A list of calls | These calls start at the same time |
+| `{ "pass": 300 }` | So many seconds go by. A runner can move its clock instead of waiting |
+| `{ "restart": true }` | Go on with a new client that has the same settings |
 
 **Placeholders** can be in any text:
 
@@ -70,18 +80,10 @@ No case has these yet, so no runner knows them. Whoever writes the first case wi
 
 | Where | Field | Meaning |
 |---|---|---|
-| `client` | `longestWait`, `timeout` | Seconds |
-| `client` | `folder` | `true`: a new empty folder for data files |
+| `client` | `folder` | `true`: a new empty folder for data files. It stays the same after a `restart` |
 | request | `to: "data"` | The address of the data files. `{data}` is its placeholder |
-| request | `after` | It comes at least this many seconds after the request before it. This shows that the library waited |
-| `answer` | `delay` | Seconds before the stand-in answers |
 | `answer` | `base64` | Exact bytes, for a compressed file |
 | call | `take` | Stop after this many results, for a method that gives them one by one. `gives` is then a list |
-| call | `within` | The result comes in fewer seconds than this. This shows that an error came at once |
-| `calls` | a list instead of a call | These calls start at the same time |
-| `calls` | `{ "pass": 300 }` | So many seconds go by. A runner can move its clock instead of waiting |
-| `calls` | `{ "restart": true }` | Go on with a new client that has the same settings and the same folder |
-| `fails` | `error: "limit"` | A kind of `api`, with `seconds` left to wait |
 | `fails` | `error: "busy"` | For lookups in Java, with `seconds` and `address` |
 
 A SHA-256 is always of `text` or `base64`, never of `body`, because languages write JSON differently.

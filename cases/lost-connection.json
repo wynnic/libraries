@@ -1,9 +1,22 @@
 {
-  "about": "No answer at all is another kind of error, also without the key.",
+  "about": "No answer at all, also after two more tries, is another kind of error. It does not show the key either.",
   "client": {
-    "key": "platform_secret_only-for-these-cases"
+    "key": "platform_secret_only-for-these-cases",
+    "longestWait": 0
   },
   "requests": [
+    {
+      "path": "/territories/v1",
+      "answer": {
+        "drop": true
+      }
+    },
+    {
+      "path": "/territories/v1",
+      "answer": {
+        "drop": true
+      }
+    },
     {
       "path": "/territories/v1",
       "answer": {

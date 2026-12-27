@@ -1,15 +1,53 @@
-import type { GuildAnswer, GuildDetails, GuildList, GuildWithNames, TerritoryMap } from './live-types.ts'
+import type {
+  Advert, AdvertPage, AllGuildsDay, AnnihilationAnswer, GuildAnswer, GuildColorList, GuildDay, GuildDayPage, GuildDetails, GuildList, GuildWithNames,
+  Month, MonthList, TerritoryChange, TerritoryChangePage, TerritoryMap, WeightList, WorldEventList, WorldHour, WorldHourPage, WorldList, WorldRun, WorldRunPage,
+} from './live-types.ts'
+import { packedOrText, textOf } from './month-file.ts'
+import { Pages, type Some } from './pages.ts'
 import { requests, type Get, type Settings } from './request.ts'
+
+type Period = {
+  /** From this time on, such as `2026-12-25T00:00:00Z`. */
+  from?: Date | string
+  /** Before this time. */
+  to?: Date | string
+}
+
+type Captures = {
+  /** Only this territory, by its exact name. */
+  territory?: string
+  /** Only what this guild took or lost, by its UUID. */
+  guild?: string
+}
+
+type OneWorld = {
+  /** Only this world, by its exact name, such as `EU3`. */
+  world?: string
+}
 
 /** Everything the library can ask, grouped by subject. Make one and use it everywhere. */
 export class Client {
   readonly territories: Territories
   readonly guilds: Guilds
+  readonly worlds: Worlds
+  readonly worldEvents: WorldEvents
+  readonly annihilation: Annihilations
+  readonly weights: Weights
+  readonly guildColors: GuildColors
+  readonly adverts: Adverts
+  readonly months: Months
 
   constructor(settings: Settings = {}) {
     const get = requests(settings)
     this.territories = new Territories(get)
     this.guilds = new Guilds(get)
+    this.worlds = new Worlds(get)
+    this.worldEvents = new WorldEvents(get)
+    this.annihilation = new Annihilations(get)
+    this.weights = new Weights(get)
+    this.guildColors = new GuildColors(get)
+    this.adverts = new Adverts(get)
+    this.months = new Months(get)
   }
 }
 
@@ -17,14 +55,28 @@ class Territories {
   readonly #get: Get
   constructor(get: Get) { this.#get = get }
 
-  /** Every territory with the guild that holds it now. */
-  now(): Promise<TerritoryMap> {
+  /** Every territory with the guild that holds it now. Its `since` is a place for `changesSince`. */
+  now(): Promise<TerritoryMap & { since: string }> {
     return this.#get('/territories/v1')
   }
 
   /** Every territory with the guild that held it at that moment, such as `2026-12-25T18:00:00Z`. */
   at(time: Date | string): Promise<TerritoryMap> {
-    return this.#get('/territories/v1', { at: typeof time === 'string' ? time : time.toISOString() })
+    return this.#get('/territories/v1', { at: time })
+  }
+
+  /** Captures and losses, newest first. Each page also says which times were `recorded`. */
+  changes(only: Period & Captures & Some = {}): Pages<TerritoryChange, TerritoryChangePage> {
+    return new Pages(this.#get, '/territories/v1/changes', only)
+  }
+
+  /**
+   * One page of what came after a place, oldest first. Its `next` is your new place: save it, and go on from there whenever you like.
+   * Begin with `latest`, or with the `since` of the map now. After a page with changes, ask again at once. After an empty one, wait 10 seconds.
+   * If we don't know the place any more, you get an `ApiError` with the type `/errors#unknown-number`. Begin again then. Captures may be missing in between.
+   */
+  changesSince(place: string, only: Captures & Pick<Some, 'limit'> = {}): Promise<TerritoryChangePage & { next: string }> {
+    return this.#get('/territories/v1/changes', { ...only, since: place })
   }
 }
 
@@ -40,5 +92,101 @@ class Guilds {
   /** One guild, with the names it had before. */
   async get(uuid: string): Promise<GuildWithNames> {
     return (await this.#get<GuildAnswer>(`/guilds/v1/${encodeURIComponent(uuid)}`)).data
+  }
+
+  /** A guild's totals for each day, newest first. Subtract two days to know what it gained. */
+  days(uuid: string, only: Some = {}): Pages<GuildDay, GuildDayPage> {
+    return new Pages(this.#get, `/guilds/v1/${encodeURIComponent(uuid)}/days`, only)
+  }
+
+  /** The totals of all guilds on one day in UTC, such as `2026-12-26`. A day that we didn't record is an `ApiError` with the type `/errors#day-not-recorded`. */
+  onDay(day: string): Promise<AllGuildsDay> {
+    return this.#get(`/guilds/v1/days/${encodeURIComponent(day)}`)
+  }
+}
+
+class Worlds {
+  readonly #get: Get
+  constructor(get: Get) { this.#get = get }
+
+  /** The worlds now, with their age and how many players can be seen. Only `total` counts everybody. */
+  now(): Promise<WorldList> {
+    return this.#get('/worlds/v1')
+  }
+
+  /** Players in each hour, in total and on each world, newest first. Each page also says which times were `recorded`. */
+  hours(only: Period & OneWorld & Some = {}): Pages<WorldHour, WorldHourPage> {
+    return new Pages(this.#get, '/worlds/v1/hours', only, 168)
+  }
+
+  /** When each world was first and last seen, newest first. */
+  runs(only: OneWorld & Some = {}): Pages<WorldRun, WorldRunPage> {
+    return new Pages(this.#get, '/worlds/v1/runs', only)
+  }
+}
+
+class WorldEvents {
+  readonly #get: Get
+  constructor(get: Get) { this.#get = get }
+
+  /** Every world event, with its places and its next start. Most starts are known only 5 minutes ahead. */
+  all(): Promise<WorldEventList> {
+    return this.#get('/world-events/v1')
+  }
+}
+
+class Annihilations {
+  readonly #get: Get
+  constructor(get: Get) { this.#get = get }
+
+  /** When Prelude to Annihilation starts. If `guess` is true, say so when you show it. */
+  next(): Promise<AnnihilationAnswer> {
+    return this.#get('/annihilation/v1')
+  }
+}
+
+class Weights {
+  readonly #get: Get
+  constructor(get: Get) { this.#get = get }
+
+  /** How much each bonus of an item counts, in the opinion of Wynnpool's team. */
+  all(): Promise<WeightList> {
+    return this.#get('/weights/v1')
+  }
+}
+
+class GuildColors {
+  readonly #get: Get
+  constructor(get: Get) { this.#get = get }
+
+  /** The colours of guilds on the map of Wynntils. Credit Wynntils if you use them. */
+  all(): Promise<GuildColorList> {
+    return this.#get('/guild-colors/v1')
+  }
+}
+
+class Adverts {
+  readonly #get: Get
+  constructor(get: Get) { this.#get = get }
+
+  /** Items that players want to sell or buy now, newest first. Stop showing what isn't in it any more. */
+  all(only: Some = {}): Pages<Advert, AdvertPage> {
+    return new Pages(this.#get, '/adverts/v1', only)
+  }
+}
+
+class Months {
+  readonly #get: Get
+  constructor(get: Get) { this.#get = get }
+
+  /** Every finished month with the names of its files, newest first. */
+  async all(): Promise<Month[]> {
+    return (await this.#get<MonthList>('/months/v1')).data
+  }
+
+  /** One file of a month as text, already unpacked: CSV, or JSON if its name ends with that. For example `file('2026-12', 1, 'changes.csv.gz')`. */
+  async file(month: string, revision: number, name: string): Promise<string> {
+    const path = [month, revision, name].map(encodeURIComponent).join('/')
+    return textOf(name, await this.#get(`/months/v1/${path}`, {}, (body) => packedOrText(name, body)))
   }
 }

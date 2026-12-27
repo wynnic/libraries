@@ -1,0 +1,53 @@
+{
+  "about": "Files of a month as text. One that is packed gets unpacked. Asking again does not download it again.",
+  "requests": [
+    {
+      "path": "/months/v1/2026-12/1/coverage.csv",
+      "answer": {
+        "headers": {
+          "Content-Type": "text/csv; charset=utf-8"
+        },
+        "text": "dataset,startedAt,endedAt\nterritories,2026-12-25T02:17:35.000Z,2027-01-01T00:00:00.000Z\nworlds,2026-12-26T18:42:15.000Z,2027-01-01T00:00:00.000Z\n"
+      }
+    },
+    {
+      "path": "/months/v1/2026-12/1/changes.csv.gz",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/gzip",
+          "Cache-Control": "public, max-age=86400"
+        },
+        "base64": "H4sIAAAAAAAAE8tM0Uks0SlJLSrKLMkvqtRJL83MSfFLzE3lMrawMNUxMjAy0zU00jUyCzG0tDI0sjI21jM2NovScczJLc3ScUwtLM0sSSwGKTZDU2xsCFfsklqSk1isE5V/eDUXAJUF/zVxAAAA"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "months.file",
+      "with": [
+        "2026-12",
+        1,
+        "coverage.csv"
+      ],
+      "gives": "dataset,startedAt,endedAt\nterritories,2026-12-25T02:17:35.000Z,2027-01-01T00:00:00.000Z\nworlds,2026-12-26T18:42:15.000Z,2027-01-01T00:00:00.000Z\n"
+    },
+    {
+      "call": "months.file",
+      "with": [
+        "2026-12",
+        1,
+        "changes.csv.gz"
+      ],
+      "gives": "id,at,territory,guildName\n3885,2026-12-26T19:12:33.336Z,Almuj,Aequitas\n3886,2026-12-26T19:31:33.336Z,Detlas,Zoë\n"
+    },
+    {
+      "call": "months.file",
+      "with": [
+        "2026-12",
+        1,
+        "changes.csv.gz"
+      ],
+      "gives": "id,at,territory,guildName\n3885,2026-12-26T19:12:33.336Z,Almuj,Aequitas\n3886,2026-12-26T19:31:33.336Z,Detlas,Zoë\n"
+    }
+  ]
+}

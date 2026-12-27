@@ -1,0 +1,37 @@
+{
+  "about": "A day that was not recorded is an error, and not an empty list.",
+  "requests": [
+    {
+      "path": "/guilds/v1/days/2026-12-01",
+      "answer": {
+        "status": 404,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "/errors#day-not-recorded",
+          "title": "We didn't record this day",
+          "status": 404,
+          "detail": "day: We didn't record this day. The first one we have is 2026-12-25.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.onDay",
+      "with": [
+        "2026-12-01"
+      ],
+      "fails": {
+        "error": "api",
+        "type": "/errors#day-not-recorded",
+        "status": 404,
+        "detail": "day: We didn't record this day. The first one we have is 2026-12-25.",
+        "requestId": "only-for-this-case",
+        "seconds": null
+      }
+    }
+  ]
+}

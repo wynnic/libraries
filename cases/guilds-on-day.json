@@ -1,0 +1,138 @@
+{
+  "about": "All guilds on one day, given whole with the day and the times.",
+  "requests": [
+    {
+      "path": "/guilds/v1/days/2026-12-26",
+      "answer": {
+        "body": {
+          "day": "2026-12-26",
+          "readAt": "2026-12-26T00:10:02.311Z",
+          "raidsRead": [
+            "grootslang",
+            "orphion",
+            "colossus",
+            "nameless",
+            "fruma"
+          ],
+          "raidsReadAt": {
+            "grootslang": null,
+            "orphion": null,
+            "colossus": null,
+            "nameless": null,
+            "fruma": null
+          },
+          "season": 34,
+          "data": [
+            {
+              "guild": {
+                "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+                "name": "Aequitas",
+                "prefix": "Aeq"
+              },
+              "level": 192,
+              "xp": 10293926842532,
+              "wars": 187339,
+              "raids": 99933,
+              "raidTotals": {
+                "grootslang": {
+                  "completions": 24286,
+                  "gambits": 272292,
+                  "score": 10198630
+                },
+                "orphion": {
+                  "completions": 1679,
+                  "gambits": 17421,
+                  "score": 670360
+                },
+                "colossus": {
+                  "completions": 7542,
+                  "gambits": 77951,
+                  "score": 2998350
+                },
+                "nameless": {
+                  "completions": 60607,
+                  "gambits": 678615,
+                  "score": 25384520
+                },
+                "fruma": {
+                  "completions": 5819,
+                  "gambits": 64987,
+                  "score": 2426190
+                }
+              },
+              "seasonRating": 27020
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.onDay",
+      "with": [
+        "2026-12-26"
+      ],
+      "gives": {
+        "day": "2026-12-26",
+        "readAt": "2026-12-26T00:10:02.311Z",
+        "raidsRead": [
+          "grootslang",
+          "orphion",
+          "colossus",
+          "nameless",
+          "fruma"
+        ],
+        "raidsReadAt": {
+          "grootslang": null,
+          "orphion": null,
+          "colossus": null,
+          "nameless": null,
+          "fruma": null
+        },
+        "season": 34,
+        "data": [
+          {
+            "guild": {
+              "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+              "name": "Aequitas",
+              "prefix": "Aeq"
+            },
+            "level": 192,
+            "xp": 10293926842532,
+            "wars": 187339,
+            "raids": 99933,
+            "raidTotals": {
+              "grootslang": {
+                "completions": 24286,
+                "gambits": 272292,
+                "score": 10198630
+              },
+              "orphion": {
+                "completions": 1679,
+                "gambits": 17421,
+                "score": 670360
+              },
+              "colossus": {
+                "completions": 7542,
+                "gambits": 77951,
+                "score": 2998350
+              },
+              "nameless": {
+                "completions": 60607,
+                "gambits": 678615,
+                "score": 25384520
+              },
+              "fruma": {
+                "completions": 5819,
+                "gambits": 64987,
+                "score": 2426190
+              }
+            },
+            "seasonRating": 27020
+          }
+        ]
+      }
+    }
+  ]
+}

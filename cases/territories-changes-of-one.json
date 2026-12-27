@@ -1,0 +1,109 @@
+{
+  "about": "Captures of one territory and one guild in a period. An empty result is an empty list.",
+  "requests": [
+    {
+      "path": "/territories/v1/changes",
+      "query": {
+        "from": "2026-12-25T00:00:00Z",
+        "to": "2027-01-01T00:00:00Z",
+        "territory": "Ragni",
+        "guild": "77fe2851-1e3b-4b78-9a95-6295f1ead642",
+        "limit": "1000"
+      },
+      "answer": {
+        "body": {
+          "data": [
+            {
+              "id": "3887",
+              "at": "2026-12-26T19:38:33.336Z",
+              "exact": true,
+              "territory": "Ragni",
+              "guild": {
+                "uuid": "77fe2851-1e3b-4b78-9a95-6295f1ead642",
+                "name": "Polish Hussars",
+                "prefix": "PLHR"
+              },
+              "previousGuild": {
+                "uuid": "083919a0-9b24-406e-8336-a95e521637eb",
+                "name": "ForsakenLaws",
+                "prefix": "FKL"
+              },
+              "previousGuildKnown": true
+            }
+          ],
+          "next": null,
+          "recorded": [
+            {
+              "startedAt": "2026-12-25T02:17:35.000Z",
+              "endedAt": "2026-12-26T21:45:34.000Z"
+            }
+          ],
+          "recordingStartedAt": "2026-12-25T02:17:35.000Z"
+        }
+      }
+    },
+    {
+      "path": "/territories/v1/changes",
+      "query": {
+        "territory": "Detlas",
+        "guild": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+        "limit": "1000"
+      },
+      "answer": {
+        "body": {
+          "data": [],
+          "next": null,
+          "recorded": [
+            {
+              "startedAt": "2026-12-25T02:17:35.000Z",
+              "endedAt": "2026-12-26T21:45:34.000Z"
+            }
+          ],
+          "recordingStartedAt": "2026-12-25T02:17:35.000Z"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "territories.changes",
+      "with": [
+        {
+          "from": "2026-12-25T00:00:00Z",
+          "to": "2027-01-01T00:00:00Z",
+          "territory": "Ragni",
+          "guild": "77fe2851-1e3b-4b78-9a95-6295f1ead642"
+        }
+      ],
+      "gives": [
+        {
+          "id": "3887",
+          "at": "2026-12-26T19:38:33.336Z",
+          "exact": true,
+          "territory": "Ragni",
+          "guild": {
+            "uuid": "77fe2851-1e3b-4b78-9a95-6295f1ead642",
+            "name": "Polish Hussars",
+            "prefix": "PLHR"
+          },
+          "previousGuild": {
+            "uuid": "083919a0-9b24-406e-8336-a95e521637eb",
+            "name": "ForsakenLaws",
+            "prefix": "FKL"
+          },
+          "previousGuildKnown": true
+        }
+      ]
+    },
+    {
+      "call": "territories.changes",
+      "with": [
+        {
+          "territory": "Detlas",
+          "guild": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+        }
+      ],
+      "gives": []
+    }
+  ]
+}

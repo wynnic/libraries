@@ -17,6 +17,8 @@ Each file is one case: what a program calls, what the library then sends, what t
 }
 ```
 
+Every open dataset of the API has a case with an ordinary answer and with all that it can be asked for. A check in `typescript` compares that with `descriptions/api.json`.
+
 ## Rules for a runner
 
 1. Start the stand-in at an address of its own, and make one client with the settings in `client`.
@@ -47,7 +49,7 @@ Each file is one case: what a program calls, what the library then sends, what t
 | `query` | The whole query, decoded. The order doesn't matter. None if left out |
 | `headers` | Only the headers to compare. `null`: the library doesn't send it. What an HTTP client adds by itself, such as its own `User-Agent`, counts as not sent |
 | `after` | It comes at least this many seconds after the request before it. This shows that the library waited |
-| `answer` | `status` (200 if left out), `headers`, and `body` for JSON or `text` for exact text. `body` has the `Content-Type` `application/json` unless `headers` says otherwise. `"drop": true` closes the connection without an answer. `delay`: seconds before the stand-in answers |
+| `answer` | `status` (200 if left out), `headers`, and `body` for JSON, `text` for exact text, or `base64` for exact bytes, such as a compressed file. `body` has the `Content-Type` `application/json` unless `headers` says otherwise. `"drop": true` closes the connection without an answer. `delay`: seconds before the stand-in answers |
 
 **A call**
 
@@ -56,7 +58,9 @@ Each file is one case: what a program calls, what the library then sends, what t
 | `call` | Subject and method as in TypeScript. Other languages change the spelling, so `changesSince` is `changes_since` in Python |
 | `with` | The arguments in order. A time is text here. An object is a set of named arguments |
 | `gives` | The result. Compare only the fields that are named, at every depth. Lists must have the same length. `null` means null |
-| `fails` | `error` is `api` (an answer that says no), `limit` (a kind of `api`) or `no-answer`. Compare the fields that are named: `type`, `status`, `detail`, `requestId`, and with `limit` also `seconds`, which is how long to wait |
+| `fails` | `error` is `api` (an answer that says no), `limit` (a kind of `api`) or `no-answer`. Compare the fields that are named: `type`, `status`, `detail`, `requestId`, and `seconds`, which is how long to wait and null if the answer didn't say |
+| `take` | Only for a method whose results come in pages. Stop after this many. Without it, read all of them. `gives` is a list either way |
+| `byPage` | `true`, also only for such a method: read whole pages, so `gives` is a list of pages |
 | `within` | The result comes in fewer seconds than this. This shows that an error came at once |
 
 **Other steps in `calls`**
@@ -82,8 +86,6 @@ No case has these yet, so no runner knows them. Whoever writes the first case wi
 |---|---|---|
 | `client` | `folder` | `true`: a new empty folder for data files. It stays the same after a `restart` |
 | request | `to: "data"` | The address of the data files. `{data}` is its placeholder |
-| `answer` | `base64` | Exact bytes, for a compressed file |
-| call | `take` | Stop after this many results, for a method that gives them one by one. `gives` is then a list |
 | `fails` | `error: "busy"` | For lookups in Java, with `seconds` and `address` |
 
 A SHA-256 is always of `text` or `base64`, never of `body`, because languages write JSON differently.

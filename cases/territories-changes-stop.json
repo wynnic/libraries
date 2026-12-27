@@ -1,0 +1,85 @@
+{
+  "about": "A program that stops in the middle of a page causes no request for the next one.",
+  "requests": [
+    {
+      "path": "/territories/v1/changes",
+      "query": {
+        "limit": "1000"
+      },
+      "answer": {
+        "body": {
+          "data": [
+            {
+              "id": "3887",
+              "at": "2026-12-26T19:38:33.336Z",
+              "exact": true,
+              "territory": "Ragni",
+              "guild": {
+                "uuid": "77fe2851-1e3b-4b78-9a95-6295f1ead642",
+                "name": "Polish Hussars",
+                "prefix": "PLHR"
+              },
+              "previousGuild": {
+                "uuid": "083919a0-9b24-406e-8336-a95e521637eb",
+                "name": "ForsakenLaws",
+                "prefix": "FKL"
+              },
+              "previousGuildKnown": true
+            },
+            {
+              "id": "3886",
+              "at": "2026-12-26T19:31:33.336Z",
+              "exact": true,
+              "territory": "Detlas",
+              "guild": {
+                "uuid": "77fe2851-1e3b-4b78-9a95-6295f1ead642",
+                "name": "Polish Hussars",
+                "prefix": "PLHR"
+              },
+              "previousGuild": {
+                "uuid": "083919a0-9b24-406e-8336-a95e521637eb",
+                "name": "ForsakenLaws",
+                "prefix": "FKL"
+              },
+              "previousGuildKnown": true
+            }
+          ],
+          "next": "3886",
+          "recorded": [
+            {
+              "startedAt": "2026-12-25T02:17:35.000Z",
+              "endedAt": "2026-12-26T21:45:34.000Z"
+            }
+          ],
+          "recordingStartedAt": "2026-12-25T02:17:35.000Z"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "territories.changes",
+      "with": [],
+      "take": 1,
+      "gives": [
+        {
+          "id": "3887",
+          "at": "2026-12-26T19:38:33.336Z",
+          "exact": true,
+          "territory": "Ragni",
+          "guild": {
+            "uuid": "77fe2851-1e3b-4b78-9a95-6295f1ead642",
+            "name": "Polish Hussars",
+            "prefix": "PLHR"
+          },
+          "previousGuild": {
+            "uuid": "083919a0-9b24-406e-8336-a95e521637eb",
+            "name": "ForsakenLaws",
+            "prefix": "FKL"
+          },
+          "previousGuildKnown": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "about": "Every world event, with where the data is from.",
+  "requests": [
+    {
+      "path": "/world-events/v1",
+      "answer": {
+        "body": {
+          "source": {
+            "name": "Wynncraft",
+            "url": "https://docs.wynncraft.com",
+            "licence": "MIT, from us and not from Wynncraft. Names stay Wynncraft's",
+            "licenceUrl": "/LICENSE.txt",
+            "readAt": "2026-12-27T15:01:12.000Z",
+            "changedAt": "2026-12-27T15:01:12.000Z"
+          },
+          "data": [
+            {
+              "id": "7077eddd",
+              "name": "Bowels of the Roots",
+              "difficulty": "HARD",
+              "length": "MEDIUM",
+              "level": 30,
+              "places": [
+                {
+                  "x": 214,
+                  "y": 42,
+                  "z": -1284
+                }
+              ],
+              "startsAt": "2026-12-27T15:06:00.000Z"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "worldEvents.all",
+      "with": [],
+      "gives": {
+        "source": {
+          "name": "Wynncraft",
+          "url": "https://docs.wynncraft.com",
+          "licence": "MIT, from us and not from Wynncraft. Names stay Wynncraft's",
+          "licenceUrl": "/LICENSE.txt",
+          "readAt": "2026-12-27T15:01:12.000Z",
+          "changedAt": "2026-12-27T15:01:12.000Z"
+        },
+        "data": [
+          {
+            "id": "7077eddd",
+            "name": "Bowels of the Roots",
+            "difficulty": "HARD",
+            "length": "MEDIUM",
+            "level": 30,
+            "places": [
+              {
+                "x": 214,
+                "y": 42,
+                "z": -1284
+              }
+            ],
+            "startsAt": "2026-12-27T15:06:00.000Z"
+          }
+        ]
+      }
+    }
+  ]
+}

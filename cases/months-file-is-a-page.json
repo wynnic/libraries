@@ -1,0 +1,67 @@
+{
+  "about": "A page in HTML in place of a file is no answer, and is not kept.",
+  "requests": [
+    {
+      "path": "/months/v1/2026-12/1/changes.csv.gz",
+      "answer": {
+        "headers": {
+          "Content-Type": "text/html",
+          "Cache-Control": "max-age=300"
+        },
+        "text": "<!doctype html><title>Sign in to this network</title>"
+      }
+    },
+    {
+      "path": "/months/v1/2026-12/1/coverage.csv",
+      "answer": {
+        "headers": {
+          "Content-Type": "text/html",
+          "Cache-Control": "max-age=300"
+        },
+        "text": "<!doctype html><title>Sign in to this network</title>"
+      }
+    },
+    {
+      "path": "/months/v1/2026-12/1/coverage.csv",
+      "answer": {
+        "headers": {
+          "Content-Type": "text/csv"
+        },
+        "text": "dataset,startedAt,endedAt\nterritories,2026-12-25T02:17:35.000Z,2027-01-01T00:00:00.000Z\nworlds,2026-12-26T18:42:15.000Z,2027-01-01T00:00:00.000Z\n"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "months.file",
+      "with": [
+        "2026-12",
+        1,
+        "changes.csv.gz"
+      ],
+      "fails": {
+        "error": "no-answer"
+      }
+    },
+    {
+      "call": "months.file",
+      "with": [
+        "2026-12",
+        1,
+        "coverage.csv"
+      ],
+      "fails": {
+        "error": "no-answer"
+      }
+    },
+    {
+      "call": "months.file",
+      "with": [
+        "2026-12",
+        1,
+        "coverage.csv"
+      ],
+      "gives": "dataset,startedAt,endedAt\nterritories,2026-12-25T02:17:35.000Z,2027-01-01T00:00:00.000Z\nworlds,2026-12-26T18:42:15.000Z,2027-01-01T00:00:00.000Z\n"
+    }
+  ]
+}

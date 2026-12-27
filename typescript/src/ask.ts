@@ -1,11 +1,13 @@
 import { ApiError, LimitError, NoAnswerError } from './errors.ts'
 import type { Problem } from './live-types.ts'
 
-export type Patience = {
+export type Sending = {
   /** The most seconds that one call waits in all, at a limit or before it tries again. 60 unless you change it. With 0 it never waits. */
   longestWait?: number
   /** After how many seconds without a whole answer one try ends. 30 unless you change it. */
   timeout?: number
+  /** Sends every request in place of the built-in `fetch`, for example through a proxy. */
+  fetch?: (url: string, request: RequestInit) => Promise<Response>
 }
 
 /** Reads what came. If it throws, the answer is not kept. */
@@ -25,7 +27,7 @@ export const inBrowser = () => 'document' in globalThis || 'importScripts' in gl
  * Asks any address with these headers, keeps answers, waits and tries again.
  * What one asker keeps can depend on its key, so it is never shared with another one.
  */
-export function asker(headers: Record<string, string>, { longestWait = 60, timeout = 30 }: Patience): Ask {
+export function asker(headers: Record<string, string>, { longestWait = 60, timeout = 30, fetch = globalThis.fetch }: Sending): Ask {
   if (!(longestWait >= 0 && longestWait <= 3600)) throw new RangeError('longestWait is in seconds, from 0 to 3600')
   if (!(timeout > 0 && timeout <= 3600)) throw new RangeError('timeout is in seconds, more than 0 and at most 3600')
   const kept = new Map<string, Kept>()
@@ -107,6 +109,7 @@ function problemIn(response: Response, body: ArrayBuffer, seconds: number | null
     status: response.status,
     detail: problem?.detail ?? `The API answered with status ${response.status}.`,
     requestId: problem?.requestId ?? response.headers.get('X-Request-Id'),
+    seconds,
   }
-  return response.status === 429 ? new LimitError({ ...about, seconds }) : new ApiError(about)
+  return response.status === 429 ? new LimitError(about) : new ApiError(about)
 }

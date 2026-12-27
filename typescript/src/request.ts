@@ -1,8 +1,8 @@
 import { API_ADDRESS, LIBRARY } from './about.ts'
-import { asker, inBrowser, type Patience } from './ask.ts'
+import { asker, inBrowser, type Sending } from './ask.ts'
 import { NoAnswerError } from './errors.ts'
 
-export type Settings = Patience & {
+export type Settings = Sending & {
   /** A key of your project. Open data needs none. Never put a secret key in a web page. */
   key?: string
   /** The name of your program, such as `my-bot/1.0`. We see it in each request, except from web pages. */
@@ -11,24 +11,30 @@ export type Settings = Patience & {
   apiAddress?: string
 }
 
-export type Get = <Answer>(path: string, query?: Record<string, string | undefined>) => Promise<Answer>
+export type Query = Record<string, string | number | Date | undefined>
+/** Reads JSON unless `read` says otherwise. */
+export type Get = <Answer>(path: string, query?: Query, read?: (body: ArrayBuffer) => Answer) => Promise<Answer>
 
-export function requests({ key, program, apiAddress = API_ADDRESS, ...patience }: Settings): Get {
-  const ask = asker(headersFor(key, program), patience)
+export function requests({ key, program, apiAddress = API_ADDRESS, ...sending }: Settings): Get {
+  const ask = asker(headersFor(key, program), sending)
   const base = apiAddress.replace(/\/$/, '')
 
-  return async <Answer>(path: string, query: Record<string, string | undefined> = {}) => {
+  return async <Answer>(path: string, query: Query = {}, read: (body: ArrayBuffer) => Answer = json) => {
     const url = new URL(base + path)
-    for (const [name, value] of Object.entries(query)) if (value !== undefined) url.searchParams.set(name, value)
+    for (const [name, value] of Object.entries(query)) {
+      if (value !== undefined) url.searchParams.set(name, value instanceof Date ? value.toISOString() : `${value}`)
+    }
     return ask(url.href, (body) => {
       try {
-        return JSON.parse(new TextDecoder().decode(body)) as Answer
+        return read(body)
       } catch (cause) {
-        throw new NoAnswerError(`The answer from ${url} is not JSON`, { cause })
+        throw new NoAnswerError(`We can't read the answer from ${url}`, { cause })
       }
     })
   }
 }
+
+const json = (body: ArrayBuffer) => JSON.parse(new TextDecoder().decode(body))
 
 function headersFor(key?: string, program?: string): Record<string, string> {
   // fetch would refuse these too, but its error shows the whole header with the key.

@@ -32,7 +32,7 @@ export function requests({ key, program, apiAddress = API_ADDRESS, ...sending }:
       try {
         return await read(body)
       } catch (cause) {
-        throw new NoAnswerError(`We can't read the answer from ${url}`, { cause })
+        throw new NoAnswerError(`We can't read the answer from ${url.host}`, { cause })
       }
     })
   }

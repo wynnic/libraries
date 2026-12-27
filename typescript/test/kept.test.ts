@@ -18,6 +18,6 @@ test('100 answers are kept. One more pushes out the oldest', async (t) => {
 })
 
 test('a time that is no number of seconds, or looks like milliseconds, is refused', () => {
-  for (const settings of [{ longestWait: -1 }, { longestWait: NaN }, { longestWait: 60_000 }, { timeout: 0 }, { timeout: 30_000 }])
+  for (const settings of [{ longestWait: -1 }, { longestWait: NaN }, { longestWait: 60_000 }, { timeout: 0 }, { moreTries: 3 }, { moreTries: 0.5 }, { timeout: 30_000 }])
     assert.throws(() => new Client(settings), RangeError)
 })

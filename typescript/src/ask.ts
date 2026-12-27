@@ -6,6 +6,8 @@ export type Sending = {
   longestWait?: number
   /** After how many seconds without a whole answer one try ends. 30 unless you change it. */
   timeout?: number
+  /** How often it asks again after a lost connection, 429, 502, 503 or 504. 2 unless you choose 1 or 0. */
+  moreTries?: number
   /** Sends every request in place of the built-in `fetch`, for example through a proxy. */
   fetch?: (url: string, request: RequestInit) => Promise<Response>
 }
@@ -28,8 +30,9 @@ export const inBrowser = () => 'document' in globalThis || 'importScripts' in gl
  * Asks any address with these headers, keeps answers, waits and tries again.
  * What one asker keeps can depend on its key, so it is never shared with another one.
  */
-export function asker(headers: Record<string, string>, { longestWait = 60, timeout = 30, fetch = globalThis.fetch }: Sending): Ask {
+export function asker(headers: Record<string, string>, { longestWait = 60, timeout = 30, moreTries = 2, fetch = globalThis.fetch }: Sending): Ask {
   if (!(longestWait >= 0 && longestWait <= 3600)) throw new RangeError('longestWait is in seconds, from 0 to 3600')
+  if (![0, 1, 2].includes(moreTries)) throw new RangeError('moreTries is 0, 1 or 2')
   if (!(timeout > 0 && timeout <= 3600)) throw new RangeError('timeout is in seconds, more than 0 and at most 3600')
   const kept = new Map<string, Kept>()
   const underway = new Map<string, Promise<unknown>>()
@@ -52,7 +55,7 @@ export function asker(headers: Record<string, string>, { longestWait = 60, timeo
       if ('answer' in result) return result.answer
       const { error, final, seconds } = result
       const wait = seconds ?? Math.min(PAUSES[tries - 1] ?? 0, left)
-      if (final || tries > PAUSES.length || wait > left) throw error
+      if (final || tries > moreTries || wait > left) throw error
       left -= wait
       if (wait) await new Promise((done) => setTimeout(done, wait * 1000))
     }
@@ -68,7 +71,7 @@ export function asker(headers: Record<string, string>, { longestWait = 60, timeo
       body = await response.arrayBuffer()
     } catch (cause) {
       const late = cause instanceof Error && cause.name === 'TimeoutError'
-      return { error: new NoAnswerError(late ? `No answer from ${url} within ${timeout} seconds` : `No answer from ${url}`, { cause }), final: late }
+      return { error: new NoAnswerError(late ? `No answer from ${new URL(url).host} within ${timeout} seconds` : `No answer from ${new URL(url).host}`, { cause }), final: late }
     }
     if (response.status === 304 && before) return { answer: keep(url, before.answer, response, from, before.tag) }
     if (response.ok) return { answer: keep(url, await read(body), response, from) }

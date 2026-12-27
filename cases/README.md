@@ -35,7 +35,7 @@ Every open dataset of the API has a case with an ordinary answer and with all th
 | `about` | What the case shows, in a sentence |
 | `in` | `browser`: run it as if in a web page. Without it, run it as an ordinary program |
 | `notIn` | Languages that can't have this case, each with the reason: `java`, `python`, `typescript`. The runner reports it as skipped, with the reason |
-| `client` | Settings: `key`, `program`, and `longestWait` and `timeout` in seconds. The default of `longestWait` isn't the same in every language, so a case about waiting names it. `"folder": true` is a new empty folder for data files, which stays the same after a `restart` |
+| `client` | Settings: `key`, `program`, `moreTries`, and `longestWait` and `timeout` in seconds. The default of `longestWait` isn't the same in every language, so a case about waiting names it. `"folder": true` is a new empty folder for data files, which stays the same after a `restart` |
 | `refused` | `true`: making the client must already fail. Rule 5 counts here too. There are no requests or calls |
 | `requests` | What the library sends, and what it gets |
 | `calls` | What the program calls, and what it gets. Besides calls the list can have the steps below |

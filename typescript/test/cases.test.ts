@@ -15,7 +15,7 @@ type Case = {
   about: string
   in?: 'browser'
   notIn?: Record<string, string>
-  client?: Pick<Settings, 'key' | 'program' | 'longestWait' | 'timeout'> & { folder?: true }
+  client?: Pick<Settings, 'key' | 'program' | 'longestWait' | 'timeout' | 'moreTries'> & { folder?: true }
   refused?: true
   requests?: ExpectedRequest[]
   calls?: Step[]
@@ -106,7 +106,7 @@ function known(one: Case) {
   }
   only(one, 'about', 'in', 'notIn', 'client', 'refused', 'requests', 'calls')
   assert.ok([undefined, 'browser'].includes(one.in))
-  only(one.client ?? {}, 'key', 'program', 'longestWait', 'timeout', 'folder')
+  only(one.client ?? {}, 'key', 'program', 'longestWait', 'timeout', 'moreTries', 'folder')
   for (const request of one.requests ?? []) {
     only(request, 'to', 'path', 'query', 'headers', 'after', 'answer')
     assert.ok([undefined, 'api', 'data', 'elsewhere'].includes(request.to))

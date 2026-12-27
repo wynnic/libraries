@@ -95,4 +95,4 @@ await api.guilds.onDay('2026-12-01').catch((error) => {
 })
 ```
 
-`longestWait` and `timeout` are in seconds. With `longestWait: 0` it never waits. `fetch` takes a function of your own that sends every request, and `dataAddress` and `apiAddress` change where it goes. Each request names the library, its version and your `program`, except from web pages. A `key` goes only to our API and is never in an error. In a web page, a secret key is refused.
+`longestWait` and `timeout` are in seconds. With `longestWait: 0` it never waits, and with `moreTries: 0` it never asks again. `fetch` takes a function of your own that sends every request, and `dataAddress` and `apiAddress` change where it goes. Each request names the library, its version and your `program`, except from web pages. A `key` goes only to our API and is never in an error. In a web page, a secret key is refused.

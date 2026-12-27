@@ -9,6 +9,10 @@ export type Settings = Patience & {
   program?: string
   /** Where the API is. You only need this for an API of your own. */
   apiAddress?: string
+  /** Where the data files are. */
+  dataAddress?: string
+  /** A folder where data files are kept too, for after a restart or when their address doesn't answer. Not in web pages. */
+  folder?: string
 }
 
 export type Get = <Answer>(path: string, query?: Record<string, string | undefined>) => Promise<Answer>
@@ -30,7 +34,7 @@ export function requests({ key, program, apiAddress = API_ADDRESS, ...patience }
   }
 }
 
-function headersFor(key?: string, program?: string): Record<string, string> {
+export function headersFor(key?: string, program?: string): Record<string, string> {
   // fetch would refuse these too, but its error shows the whole header with the key.
   if (key && !/^[\x21-\x7e]+$/.test(key)) throw new TypeError('The key has a space, a line break or another character that no key has')
   if (program && !/^[\x20-\x7e]+$/.test(program)) throw new TypeError('The name of the program can only have plain ASCII characters')

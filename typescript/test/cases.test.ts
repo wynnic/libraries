@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { inspect } from 'node:util'
 import { ApiError, Client, LimitError, NoAnswerError, type Settings } from '../src/index.ts'
@@ -12,7 +14,7 @@ type Case = {
   about: string
   in?: 'browser'
   notIn?: Record<string, string>
-  client?: Pick<Settings, 'key' | 'program' | 'longestWait' | 'timeout'>
+  client?: Pick<Settings, 'key' | 'program' | 'longestWait' | 'timeout'> & { folder?: true }
   refused?: true
   requests?: ExpectedRequest[]
   calls?: Step[]
@@ -29,7 +31,7 @@ for (const file of readdirSync(CASES).filter((file) => file.endsWith('.json'))) 
   test(`${file}: ${about}`, { skip: notIn?.typescript }, async (t) => {
     const server = await standIn()
     t.after(server.close)
-    const filled = text.replaceAll('{library}', LIBRARY).replaceAll('{api}', server.api).replaceAll('{elsewhere}', server.elsewhere)
+    const filled = text.replaceAll('{library}', LIBRARY).replaceAll('{api}', server.api).replaceAll('{data}', server.data).replaceAll('{elsewhere}', server.elsewhere)
     const { in: place, client = {}, refused, requests = [], calls = [] }: Case = JSON.parse(filled)
     server.expect(requests)
     if (place === 'browser') {
@@ -37,7 +39,10 @@ for (const file of readdirSync(CASES).filter((file) => file.endsWith('.json'))) 
       t.after(() => { Reflect.deleteProperty(globalThis, 'document') })
     }
 
-    const start = () => new Client({ ...client, apiAddress: server.api })
+    const { folder: wanted, ...settings } = client
+    const folder = wanted && mkdtempSync(join(tmpdir(), 'case-'))
+    if (folder) t.after(() => rmSync(folder, { recursive: true }))
+    const start = () => new Client({ ...settings, folder, apiAddress: server.api, dataAddress: server.data })
     if (refused) return assert.throws(start, (error) => isSafe(error, client.key))
     t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
     let api = start()
@@ -95,10 +100,10 @@ function known(one: Case) {
   }
   only(one, 'about', 'in', 'notIn', 'client', 'refused', 'requests', 'calls')
   assert.ok([undefined, 'browser'].includes(one.in))
-  only(one.client ?? {}, 'key', 'program', 'longestWait', 'timeout')
+  only(one.client ?? {}, 'key', 'program', 'longestWait', 'timeout', 'folder')
   for (const request of one.requests ?? []) {
     only(request, 'to', 'path', 'query', 'headers', 'after', 'answer')
-    assert.ok([undefined, 'api', 'elsewhere'].includes(request.to))
+    assert.ok([undefined, 'api', 'data', 'elsewhere'].includes(request.to))
     only(request.answer, 'status', 'headers', 'body', 'text', 'delay', 'drop')
   }
   for (const call of (one.calls ?? []).flat()) {

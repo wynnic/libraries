@@ -24,7 +24,7 @@ Make one client and use it everywhere. You can call it as often as you like:
 |---|---|
 | `typescript` | The library for TypeScript and JavaScript |
 | `cases` | [Shared cases](cases/README.md) that every language is tested with |
-| `descriptions` | A copy of the API's description, from which the types are written. `answer-names.json` names the answers that have no name in it yet |
+| `descriptions` | Copies of the descriptions of the API and of the data files (`data.json`), from which the types are written. `answer-names.json` names the answers that have no name in it yet |
 
 ## Work on it
 
@@ -34,7 +34,7 @@ You need Node.js 26.
 cd typescript
 npm ci
 npm run check    # types, tests and build
-npm run types    # writes src/live-types.ts again after a change in descriptions
+npm run types    # writes the types in src again after a change in descriptions
 ```
 
 **The placeholder name** is in `typescript/package.json`, its lock file, `typescript/src/about.ts`, and the examples in the READMEs. `about.ts` also has the address of the API. In `cases`, keys start with `platform_`, which will change too.

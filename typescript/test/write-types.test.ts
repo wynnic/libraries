@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { LIVE_TYPES, liveTypes, typesOf } from '../scripts/write-types.ts'
+import { DATA_TYPES, dataTypes, LIVE_TYPES, liveTypes, typesOf } from '../scripts/write-types.ts'
 
 const describing = (Thing: object) => ({ paths: {}, components: { schemas: { Thing } } })
 
 test('the committed types are what the description gives. If not, run "npm run types"', () => {
   assert.equal(readFileSync(LIVE_TYPES, 'utf8'), liveTypes())
+  assert.equal(readFileSync(DATA_TYPES, 'utf8'), dataTypes())
+})
+
+test('a value that can be anything is unknown in the data files', () => {
+  assert.match(typesOf(describing({ description: 'Anything' }), {}, true), /export type Thing = unknown\n/)
 })
 
 test('values that can grow are plain text', () => {

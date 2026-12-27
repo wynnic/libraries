@@ -33,7 +33,7 @@ Each file is one case: what a program calls, what the library then sends, what t
 | `about` | What the case shows, in a sentence |
 | `in` | `browser`: run it as if in a web page. Without it, run it as an ordinary program |
 | `notIn` | Languages that can't have this case, each with the reason: `java`, `python`, `typescript`. The runner reports it as skipped, with the reason |
-| `client` | Settings: `key`, `program`, and `longestWait` and `timeout` in seconds. The default of `longestWait` isn't the same in every language, so a case about waiting names it |
+| `client` | Settings: `key`, `program`, and `longestWait` and `timeout` in seconds. The default of `longestWait` isn't the same in every language, so a case about waiting names it. `"folder": true` is a new empty folder for data files, which stays the same after a `restart` |
 | `refused` | `true`: making the client must already fail. Rule 5 counts here too. There are no requests or calls |
 | `requests` | What the library sends, and what it gets |
 | `calls` | What the program calls, and what it gets. Besides calls the list can have the steps below |
@@ -42,7 +42,7 @@ Each file is one case: what a program calls, what the library then sends, what t
 
 | Field | Meaning |
 |---|---|
-| `to` | `api`, or `elsewhere` for a second address that isn't ours. `api` if left out |
+| `to` | `api`, `data` for the address of the data files, or `elsewhere` for one that isn't ours. `api` if left out |
 | `path` | Without the query |
 | `query` | The whole query, decoded. The order doesn't matter. None if left out |
 | `headers` | Only the headers to compare. `null`: the library doesn't send it. What an HTTP client adds by itself, such as its own `User-Agent`, counts as not sent |
@@ -72,7 +72,7 @@ Each file is one case: what a program calls, what the library then sends, what t
 | Text | Becomes |
 |---|---|
 | `{library}` | Name and version for `User-Agent`, such as `placeholder-typescript/0.0.0` |
-| `{api}`, `{elsewhere}` | The two addresses of the stand-in, such as `http://127.0.0.1:50123` |
+| `{api}`, `{data}`, `{elsewhere}` | The three addresses of the stand-in, such as `http://127.0.0.1:50123` |
 
 ## Agreed, but not used yet
 
@@ -80,8 +80,6 @@ No case has these yet, so no runner knows them. Whoever writes the first case wi
 
 | Where | Field | Meaning |
 |---|---|---|
-| `client` | `folder` | `true`: a new empty folder for data files. It stays the same after a `restart` |
-| request | `to: "data"` | The address of the data files. `{data}` is its placeholder |
 | `answer` | `base64` | Exact bytes, for a compressed file |
 | call | `take` | Stop after this many results, for a method that gives them one by one. `gives` is then a list |
 | `fails` | `error: "busy"` | For lookups in Java, with `seconds` and `address` |

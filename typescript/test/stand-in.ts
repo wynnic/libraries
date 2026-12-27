@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
-export type Place = 'api' | 'elsewhere'
+export type Place = 'api' | 'data' | 'elsewhere'
 export type Answer = { status?: number; headers?: Record<string, string>; body?: unknown; text?: string; delay?: number; drop?: true }
 export type ExpectedRequest = {
   to?: Place
@@ -15,7 +15,7 @@ export type ExpectedRequest = {
 /** What Node sends when the library gives no name. */
 const NAMELESS = 'node'
 
-/** Listens at two addresses and answers the first request with the first answer, and so on. */
+/** Listens at three addresses and answers the first request with the first answer, and so on. */
 export async function standIn() {
   let expected: ExpectedRequest[] = []
   const came: Omit<ExpectedRequest, 'answer' | 'after'>[] = []
@@ -36,16 +36,18 @@ export async function standIn() {
     return { server, address: `http://127.0.0.1:${(server.address() as AddressInfo).port}` }
   }
   const api = await listen('api')
+  const data = await listen('data')
   const elsewhere = await listen('elsewhere')
 
   return {
     api: api.address,
+    data: data.address,
     elsewhere: elsewhere.address,
     came,
     waits,
     expect: (requests: ExpectedRequest[]) => { expected = requests },
     close: () => {
-      for (const { server } of [api, elsewhere]) {
+      for (const { server } of [api, data, elsewhere]) {
         server.close()
         server.closeAllConnections()
       }

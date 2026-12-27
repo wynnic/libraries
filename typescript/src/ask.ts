@@ -10,7 +10,8 @@ export type Patience = {
 
 /** Reads what came. If it throws, the answer is not kept. */
 type Read<Answer> = (body: ArrayBuffer) => Answer
-export type Ask = <Answer>(url: string, read: Read<Answer>) => Promise<Answer>
+/** `keeps: false` leaves the answer out of memory here, for a caller that keeps it itself. */
+export type Ask = <Answer>(url: string, read: Read<Answer>, keeps?: boolean) => Promise<Answer>
 
 type Kept = { answer: unknown; tag: string | null; until: number }
 
@@ -31,12 +32,12 @@ export function asker(headers: Record<string, string>, { longestWait = 60, timeo
   const kept = new Map<string, Kept>()
   const underway = new Map<string, Promise<unknown>>()
 
-  return async <Answer>(url: string, read: Read<Answer>) => {
+  return async <Answer>(url: string, read: Read<Answer>, keeps = true) => {
     const before = kept.get(url)
     if (before && Date.now() < before.until) return before.answer as Answer
     let asking = underway.get(url)
     if (!asking) {
-      asking = askUntilAnswered(url, read, before).finally(() => underway.delete(url))
+      asking = askUntilAnswered(url, read, before).then((answer) => (keeps || kept.delete(url), answer)).finally(() => underway.delete(url))
       underway.set(url, asking)
     }
     return asking as Promise<Answer>

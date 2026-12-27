@@ -1,3 +1,4 @@
+import { Files } from './files.ts'
 import type { GuildAnswer, GuildDetails, GuildList, GuildWithNames, TerritoryMap } from './live-types.ts'
 import { requests, type Get, type Settings } from './request.ts'
 
@@ -5,11 +6,13 @@ import { requests, type Get, type Settings } from './request.ts'
 export class Client {
   readonly territories: Territories
   readonly guilds: Guilds
+  readonly files: Files
 
   constructor(settings: Settings = {}) {
     const get = requests(settings)
     this.territories = new Territories(get)
     this.guilds = new Guilds(get)
+    this.files = new Files(settings)
   }
 }
 

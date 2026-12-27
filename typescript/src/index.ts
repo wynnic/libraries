@@ -1,4 +1,6 @@
 export { Client } from './client.ts'
+export type { Version } from './files.ts'
 export { ApiError, LimitError, NoAnswerError } from './errors.ts'
 export type { Settings } from './request.ts'
 export type * from './live-types.ts'
+export type * as data from './data-types.ts'

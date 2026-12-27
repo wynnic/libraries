@@ -1,7 +1,7 @@
-from collections.abc import Callable
 from datetime import datetime
 from gzip import decompress
 from hashlib import sha256
+from json import loads
 from os import PathLike
 from urllib.parse import quote
 
@@ -189,15 +189,20 @@ class Months:
         It is compared with the SHA-256 in the manifest of the month.
         """
         folder = f"/months/v1/{_part(month)}/{revision}"
-        check: Callable[[bytes], bytes] = bytes
-        if name != "manifest.json":
-            files = self._data.get(f"{folder}/manifest.json")["files"]
-            wanted = next((file["sha256"] for file in files if file["path"].endswith(f"/{name}")), None)
 
-            def check(body: bytes) -> bytes:
-                if sha256(body).hexdigest() != wanted:
-                    raise ValueError(f"{name} doesn't match its SHA-256")
-                return body
+        def json_bytes(body: bytes) -> bytes:
+            loads(body)
+            return body
+
+        manifest: bytes = self._data.get(f"{folder}/manifest.json", read=json_bytes)
+        if name == "manifest.json":
+            return manifest.decode()
+        wanted = next((file["sha256"] for file in loads(manifest)["files"] if file["path"].endswith(f"/{name}")), None)
+
+        def check(body: bytes) -> bytes:
+            if sha256(body).hexdigest() != wanted:
+                raise ValueError(f"{name} doesn't match its SHA-256")
+            return body
 
         body: bytes = self._data.get(f"{folder}/{_part(name)}", read=check)
         return (decompress(body) if name.endswith(".gz") else body).decode()

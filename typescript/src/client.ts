@@ -199,10 +199,15 @@ class Months {
    */
   async file(month: string, revision: number, name: string): Promise<string> {
     const folder = `/months/v1/${encodeURIComponent(month)}/${revision}`
-    const isManifest = name === 'manifest.json'
-    const listed = isManifest ? undefined : (await this.#data<Month>(`${folder}/manifest.json`)).files.find(({ path }) => path.endsWith(`/${name}`))
+    const manifest = await this.#data(`${folder}/manifest.json`, {}, async (body) => {
+      JSON.parse(await textOf('manifest.json', body))
+      return body
+    })
+    if (name === 'manifest.json') return textOf(name, manifest)
+    const { files }: Month = JSON.parse(await textOf('manifest.json', manifest))
+    const listed = files.find(({ path }) => path.endsWith(`/${name}`))
     const bytes = await this.#data(`${folder}/${encodeURIComponent(name)}`, {}, async (body) => {
-      if (!isManifest && (await sha256(body)) !== listed?.sha256) throw new Error(`${name} doesn't match its SHA-256`)
+      if ((await sha256(body)) !== listed?.sha256) throw new Error(`${name} doesn't match its SHA-256`)
       return body
     })
     return textOf(name, bytes)

@@ -1,0 +1,372 @@
+{
+  "about": "A guild's totals for each day, newest first, over two pages. Then only the last day.",
+  "requests": [
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667/days",
+      "query": {
+        "limit": "1000"
+      },
+      "answer": {
+        "body": {
+          "data": [
+            {
+              "day": "2026-12-28",
+              "readAt": "2026-12-28T00:10:02.311Z",
+              "raidsRead": [
+                "grootslang",
+                "orphion",
+                "colossus",
+                "nameless",
+                "fruma"
+              ],
+              "raidsReadAt": {
+                "grootslang": "2026-12-28T00:10:03.127Z",
+                "orphion": "2026-12-28T00:10:03.840Z",
+                "colossus": "2026-12-28T03:25:09.402Z",
+                "nameless": "2026-12-28T00:10:04.915Z",
+                "fruma": "2026-12-28T00:10:05.633Z"
+              },
+              "season": 34,
+              "level": 192,
+              "xp": 10293926842532,
+              "wars": 187339,
+              "raids": 99933,
+              "raidTotals": {
+                "grootslang": {
+                  "completions": 24286,
+                  "gambits": 272292,
+                  "score": 10198630
+                },
+                "orphion": {
+                  "completions": 1679,
+                  "gambits": 17421,
+                  "score": 670360
+                },
+                "colossus": {
+                  "completions": 7542,
+                  "gambits": 77951,
+                  "score": 2998350
+                },
+                "nameless": {
+                  "completions": 60607,
+                  "gambits": 678615,
+                  "score": 25384520
+                },
+                "fruma": {
+                  "completions": 5819,
+                  "gambits": 64987,
+                  "score": 2426190
+                }
+              },
+              "seasonRating": 27020
+            }
+          ],
+          "next": "2026-12-28"
+        }
+      }
+    },
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667/days",
+      "query": {
+        "limit": "1000",
+        "after": "2026-12-28"
+      },
+      "answer": {
+        "body": {
+          "data": [
+            {
+              "day": "2026-12-27",
+              "readAt": "2026-12-28T00:10:02.311Z",
+              "raidsRead": [
+                "grootslang",
+                "orphion",
+                "colossus",
+                "nameless",
+                "fruma"
+              ],
+              "raidsReadAt": {
+                "grootslang": "2026-12-28T00:10:03.127Z",
+                "orphion": "2026-12-28T00:10:03.840Z",
+                "colossus": "2026-12-28T03:25:09.402Z",
+                "nameless": "2026-12-28T00:10:04.915Z",
+                "fruma": "2026-12-28T00:10:05.633Z"
+              },
+              "season": 34,
+              "level": 192,
+              "xp": 10293926842532,
+              "wars": 187320,
+              "raids": 99933,
+              "raidTotals": {
+                "grootslang": {
+                  "completions": 24286,
+                  "gambits": 272292,
+                  "score": 10198630
+                },
+                "orphion": {
+                  "completions": 1679,
+                  "gambits": 17421,
+                  "score": 670360
+                },
+                "colossus": {
+                  "completions": 7542,
+                  "gambits": 77951,
+                  "score": 2998350
+                },
+                "nameless": {
+                  "completions": 60607,
+                  "gambits": 678615,
+                  "score": 25384520
+                },
+                "fruma": {
+                  "completions": 5819,
+                  "gambits": 64987,
+                  "score": 2426190
+                }
+              },
+              "seasonRating": 27020
+            }
+          ],
+          "next": null
+        }
+      }
+    },
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667/days",
+      "query": {
+        "limit": "1"
+      },
+      "answer": {
+        "body": {
+          "data": [
+            {
+              "day": "2026-12-28",
+              "readAt": "2026-12-28T00:10:02.311Z",
+              "raidsRead": [
+                "grootslang",
+                "orphion",
+                "colossus",
+                "nameless",
+                "fruma"
+              ],
+              "raidsReadAt": {
+                "grootslang": "2026-12-28T00:10:03.127Z",
+                "orphion": "2026-12-28T00:10:03.840Z",
+                "colossus": "2026-12-28T03:25:09.402Z",
+                "nameless": "2026-12-28T00:10:04.915Z",
+                "fruma": "2026-12-28T00:10:05.633Z"
+              },
+              "season": 34,
+              "level": 192,
+              "xp": 10293926842532,
+              "wars": 187339,
+              "raids": 99933,
+              "raidTotals": {
+                "grootslang": {
+                  "completions": 24286,
+                  "gambits": 272292,
+                  "score": 10198630
+                },
+                "orphion": {
+                  "completions": 1679,
+                  "gambits": 17421,
+                  "score": 670360
+                },
+                "colossus": {
+                  "completions": 7542,
+                  "gambits": 77951,
+                  "score": 2998350
+                },
+                "nameless": {
+                  "completions": 60607,
+                  "gambits": 678615,
+                  "score": 25384520
+                },
+                "fruma": {
+                  "completions": 5819,
+                  "gambits": 64987,
+                  "score": 2426190
+                }
+              },
+              "seasonRating": 27020
+            }
+          ],
+          "next": "2026-12-28"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.days",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "gives": [
+        {
+          "day": "2026-12-28",
+          "readAt": "2026-12-28T00:10:02.311Z",
+          "raidsRead": [
+            "grootslang",
+            "orphion",
+            "colossus",
+            "nameless",
+            "fruma"
+          ],
+          "raidsReadAt": {
+            "grootslang": "2026-12-28T00:10:03.127Z",
+            "orphion": "2026-12-28T00:10:03.840Z",
+            "colossus": "2026-12-28T03:25:09.402Z",
+            "nameless": "2026-12-28T00:10:04.915Z",
+            "fruma": "2026-12-28T00:10:05.633Z"
+          },
+          "season": 34,
+          "level": 192,
+          "xp": 10293926842532,
+          "wars": 187339,
+          "raids": 99933,
+          "raidTotals": {
+            "grootslang": {
+              "completions": 24286,
+              "gambits": 272292,
+              "score": 10198630
+            },
+            "orphion": {
+              "completions": 1679,
+              "gambits": 17421,
+              "score": 670360
+            },
+            "colossus": {
+              "completions": 7542,
+              "gambits": 77951,
+              "score": 2998350
+            },
+            "nameless": {
+              "completions": 60607,
+              "gambits": 678615,
+              "score": 25384520
+            },
+            "fruma": {
+              "completions": 5819,
+              "gambits": 64987,
+              "score": 2426190
+            }
+          },
+          "seasonRating": 27020
+        },
+        {
+          "day": "2026-12-27",
+          "readAt": "2026-12-28T00:10:02.311Z",
+          "raidsRead": [
+            "grootslang",
+            "orphion",
+            "colossus",
+            "nameless",
+            "fruma"
+          ],
+          "raidsReadAt": {
+            "grootslang": "2026-12-28T00:10:03.127Z",
+            "orphion": "2026-12-28T00:10:03.840Z",
+            "colossus": "2026-12-28T03:25:09.402Z",
+            "nameless": "2026-12-28T00:10:04.915Z",
+            "fruma": "2026-12-28T00:10:05.633Z"
+          },
+          "season": 34,
+          "level": 192,
+          "xp": 10293926842532,
+          "wars": 187320,
+          "raids": 99933,
+          "raidTotals": {
+            "grootslang": {
+              "completions": 24286,
+              "gambits": 272292,
+              "score": 10198630
+            },
+            "orphion": {
+              "completions": 1679,
+              "gambits": 17421,
+              "score": 670360
+            },
+            "colossus": {
+              "completions": 7542,
+              "gambits": 77951,
+              "score": 2998350
+            },
+            "nameless": {
+              "completions": 60607,
+              "gambits": 678615,
+              "score": 25384520
+            },
+            "fruma": {
+              "completions": 5819,
+              "gambits": 64987,
+              "score": 2426190
+            }
+          },
+          "seasonRating": 27020
+        }
+      ]
+    },
+    {
+      "call": "guilds.days",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+        {
+          "limit": 1
+        }
+      ],
+      "gives": [
+        {
+          "day": "2026-12-28",
+          "readAt": "2026-12-28T00:10:02.311Z",
+          "raidsRead": [
+            "grootslang",
+            "orphion",
+            "colossus",
+            "nameless",
+            "fruma"
+          ],
+          "raidsReadAt": {
+            "grootslang": "2026-12-28T00:10:03.127Z",
+            "orphion": "2026-12-28T00:10:03.840Z",
+            "colossus": "2026-12-28T03:25:09.402Z",
+            "nameless": "2026-12-28T00:10:04.915Z",
+            "fruma": "2026-12-28T00:10:05.633Z"
+          },
+          "season": 34,
+          "level": 192,
+          "xp": 10293926842532,
+          "wars": 187339,
+          "raids": 99933,
+          "raidTotals": {
+            "grootslang": {
+              "completions": 24286,
+              "gambits": 272292,
+              "score": 10198630
+            },
+            "orphion": {
+              "completions": 1679,
+              "gambits": 17421,
+              "score": 670360
+            },
+            "colossus": {
+              "completions": 7542,
+              "gambits": 77951,
+              "score": 2998350
+            },
+            "nameless": {
+              "completions": 60607,
+              "gambits": 678615,
+              "score": 25384520
+            },
+            "fruma": {
+              "completions": 5819,
+              "gambits": 64987,
+              "score": 2426190
+            }
+          },
+          "seasonRating": 27020
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "about": "A saved place that no longer works has its own type of problem. Captures may be missing then.",
+  "requests": [
+    {
+      "path": "/territories/v1/changes",
+      "query": {
+        "since": "999999999"
+      },
+      "answer": {
+        "status": 400,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "/errors#unknown-number",
+          "title": "We don't know this number",
+          "status": 400,
+          "detail": "since: We don't know this number. Read the map again, and go on from the `since` in it.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "territories.changesSince",
+      "with": [
+        "999999999"
+      ],
+      "fails": {
+        "error": "api",
+        "type": "/errors#unknown-number",
+        "status": 400,
+        "detail": "since: We don't know this number. Read the map again, and go on from the `since` in it.",
+        "requestId": "only-for-this-case",
+        "seconds": null
+      }
+    }
+  ]
+}

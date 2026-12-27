@@ -9,26 +9,22 @@ export class ApiError extends Error {
   readonly detail: string
   /** The ID of this request. Name it when you report a problem. Null when the answer had none. */
   readonly requestId: string | null
+  /** How long to wait before you ask again. Null when the answer didn't say. */
+  readonly seconds: number | null
 
-  constructor({ type, status, detail, requestId }: Pick<ApiError, 'type' | 'status' | 'detail' | 'requestId'>) {
+  constructor({ type, status, detail, requestId, seconds }: Pick<ApiError, 'type' | 'status' | 'detail' | 'requestId' | 'seconds'>) {
     super(detail)
     this.type = type
     this.status = status
     this.detail = detail
     this.requestId = requestId
+    this.seconds = seconds
   }
 }
 
 /** You are at a limit, and the wait is longer than you allow or didn't help. */
 export class LimitError extends ApiError {
   override readonly name = 'LimitError'
-  /** How long to wait before you ask again. Null when the answer didn't say. */
-  readonly seconds: number | null
-
-  constructor({ seconds, ...about }: Pick<LimitError, 'type' | 'status' | 'detail' | 'requestId' | 'seconds'>) {
-    super(about)
-    this.seconds = seconds
-  }
 }
 
 /** Nothing that we can read came back: there is no connection, or something else than the API answered. `cause` says more. */

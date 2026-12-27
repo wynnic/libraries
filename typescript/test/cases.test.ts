@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { inspect } from 'node:util'
 import { ApiError, Client, LimitError, NoAnswerError, type Settings } from '../src/index.ts'
+import { caseFiles } from './shared-cases.ts'
 import { standIn, type ExpectedRequest } from './stand-in.ts'
 
 type Failure = { error: keyof typeof ERRORS; type?: string; status?: number; detail?: string; requestId?: string; seconds?: number }
-type Call = { call: string; with: unknown[]; gives?: unknown; fails?: Failure; within?: number }
+type Call = { call: string; with: unknown[]; gives?: unknown; fails?: Failure; within?: number; take?: number; byPage?: true }
 type Step = Call | Call[] | { pass: number } | { restart: true }
 type Case = {
   about: string
@@ -21,12 +22,10 @@ type Case = {
 }
 
 const ERRORS = { api: ApiError, limit: LimitError, 'no-answer': NoAnswerError }
-const CASES = new URL('../../cases/', import.meta.url)
 const { name, version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 const LIBRARY = `${name}-typescript/${version}`
 
-for (const file of readdirSync(CASES).filter((file) => file.endsWith('.json'))) {
-  const text = readFileSync(new URL(file, CASES), 'utf8')
+for (const { file, text } of caseFiles) {
   const { about, notIn } = known(JSON.parse(text))
   test(`${file}: ${about}`, { skip: notIn?.typescript }, async (t) => {
     const server = await standIn()
@@ -57,10 +56,11 @@ for (const file of readdirSync(CASES).filter((file) => file.endsWith('.json'))) 
   })
 }
 
-async function check(api: Client, { call, with: given, gives, fails, within = Infinity }: Call, key?: string) {
+async function check(api: Client, { call, with: given, gives, fails, within = Infinity, take, byPage }: Call, key?: string) {
   const [subject, method] = call.split('.') as [string, string]
-  const answer: Promise<unknown> = (api as any)[subject][method](...given)
   const from = performance.now()
+  const result = (api as any)[subject][method](...given)
+  const answer: Promise<unknown> = Symbol.asyncIterator in result ? listOf(byPage ? result.pages() : result, take) : result
   const inTime = () => assert.ok(performance.now() - from < within * 1000, `${call} took too long`)
   if (!fails) {
     assert.deepEqual(onlyNamedIn(gives, await answer), gives)
@@ -73,6 +73,12 @@ async function check(api: Client, { call, with: given, gives, fails, within = In
     return isSafe(error, key)
   })
   inTime()
+}
+
+async function listOf(results: AsyncIterable<unknown>, take = Infinity) {
+  const list: unknown[] = []
+  for await (const one of results) if (list.push(one) >= take) break
+  return list
 }
 
 function isSafe(error: unknown, key?: string) {
@@ -104,12 +110,12 @@ function known(one: Case) {
   for (const request of one.requests ?? []) {
     only(request, 'to', 'path', 'query', 'headers', 'after', 'answer')
     assert.ok([undefined, 'api', 'data', 'elsewhere'].includes(request.to))
-    only(request.answer, 'status', 'headers', 'body', 'text', 'delay', 'drop')
+    only(request.answer, 'status', 'headers', 'body', 'text', 'base64', 'delay', 'drop')
   }
   for (const call of (one.calls ?? []).flat()) {
     if ('pass' in call) { only(call, 'pass'); continue }
     if ('restart' in call) { only(call, 'restart'); continue }
-    only(call, 'call', 'with', 'gives', 'fails', 'within')
+    only(call, 'call', 'with', 'gives', 'fails', 'within', 'take', 'byPage')
     assert.ok('gives' in call !== 'fails' in call, 'A call either gives something or fails')
     if (!call.fails) continue
     only(call.fails, 'error', 'type', 'status', 'detail', 'requestId', 'seconds')

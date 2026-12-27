@@ -1,0 +1,121 @@
+{
+  "about": "What players sell or buy, over two pages. Then nobody does.",
+  "requests": [
+    {
+      "path": "/adverts/v1",
+      "query": {
+        "limit": "1000"
+      },
+      "answer": {
+        "body": {
+          "data": [
+            {
+              "id": "9f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+              "type": "sell",
+              "item": {
+                "kind": "gear",
+                "id": "Warp",
+                "name": "Warp"
+              },
+              "identified": true,
+              "rolls": [
+                {
+                  "bonus": "walkSpeed",
+                  "value": 227,
+                  "percent": 96.1
+                }
+              ],
+              "price": 8192,
+              "postedAt": "2026-12-27T18:03:00.000Z"
+            }
+          ],
+          "next": "2026-12-27T18:03:00.000Z_9f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3"
+        }
+      }
+    },
+    {
+      "path": "/adverts/v1",
+      "query": {
+        "limit": "1000",
+        "after": "2026-12-27T18:03:00.000Z_9f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3"
+      },
+      "answer": {
+        "body": {
+          "data": [
+            {
+              "id": "1f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+              "type": "buy",
+              "item": {
+                "kind": "gear",
+                "id": "Warp",
+                "name": "Warp"
+              },
+              "identified": null,
+              "rolls": null,
+              "price": 8192,
+              "postedAt": "2026-12-27T18:03:00.000Z"
+            }
+          ],
+          "next": null
+        }
+      }
+    },
+    {
+      "path": "/adverts/v1",
+      "query": {
+        "limit": "1000"
+      },
+      "answer": {
+        "body": {
+          "data": [],
+          "next": null
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "adverts.all",
+      "with": [],
+      "gives": [
+        {
+          "id": "9f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+          "type": "sell",
+          "item": {
+            "kind": "gear",
+            "id": "Warp",
+            "name": "Warp"
+          },
+          "identified": true,
+          "rolls": [
+            {
+              "bonus": "walkSpeed",
+              "value": 227,
+              "percent": 96.1
+            }
+          ],
+          "price": 8192,
+          "postedAt": "2026-12-27T18:03:00.000Z"
+        },
+        {
+          "id": "1f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+          "type": "buy",
+          "item": {
+            "kind": "gear",
+            "id": "Warp",
+            "name": "Warp"
+          },
+          "identified": null,
+          "rolls": null,
+          "price": 8192,
+          "postedAt": "2026-12-27T18:03:00.000Z"
+        }
+      ]
+    },
+    {
+      "call": "adverts.all",
+      "with": [],
+      "gives": []
+    }
+  ]
+}

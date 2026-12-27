@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net'
 
 export type Place = 'api' | 'data' | 'elsewhere'
-export type Answer = { status?: number; headers?: Record<string, string>; body?: unknown; text?: string; delay?: number; drop?: true }
+export type Answer = { status?: number; headers?: Record<string, string>; body?: unknown; text?: string; base64?: string; delay?: number; drop?: true }
 export type ExpectedRequest = {
   to?: Place
   path: string
@@ -69,8 +69,8 @@ function describe(to: Place, request: IncomingMessage, names: string[]) {
   }
 }
 
-function give(response: ServerResponse, { status = 200, headers, body, text, drop }: Answer) {
+function give(response: ServerResponse, { status = 200, headers, body, text, base64, drop }: Answer) {
   if (drop) return void response.destroy()
-  response.writeHead(status, { ...(text === undefined && { 'Content-Type': 'application/json' }), ...headers })
-  response.end(text ?? JSON.stringify(body))
+  response.writeHead(status, { ...(body !== undefined && { 'Content-Type': 'application/json' }), ...headers })
+  response.end(base64 ? Buffer.from(base64, 'base64') : text ?? JSON.stringify(body))
 }

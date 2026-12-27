@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { answered } from './shared-cases.ts'
+
+type Operation = { operationId: string; security?: object[]; parameters?: { in: string; name: string }[] }
+const { paths }: { paths: Record<string, Record<string, Operation>> } = JSON.parse(readFileSync(new URL('../../descriptions/api.json', import.meta.url), 'utf8'))
+
+// The runner makes every request in a case with a method of the library. So a dataset that is in a case has a method.
+for (const [path, operations] of Object.entries(paths))
+  for (const { operationId, security, parameters = [] } of Object.values(operations)) {
+    if (security) continue
+    test(`${path} has a method, and a case with all that it can be asked for`, () => {
+      const asked = answered.filter((request) => operationOf(request.path) === operationId)
+      assert.ok(asked.length, 'No case reads it')
+      const used = new Set(asked.flatMap(({ query = {} }) => Object.keys(query)))
+      assert.deepEqual(parameters.filter((one) => one.in === 'query' && !used.has(one.name)).map(({ name }) => name), [])
+    })
+  }
+
+/** An address without a placeholder wins, as at the API. */
+function operationOf(asked: string) {
+  const fitting = Object.keys(paths).filter((path) => new RegExp(`^${path.replaceAll(/\{\w+\}/g, '[^/]+')}$`).test(asked))
+  const best = fitting.sort((one, other) => one.split('{').length - other.split('{').length)[0]
+  return best && paths[best]?.get?.operationId
+}

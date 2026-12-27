@@ -1,0 +1,206 @@
+{
+  "about": "Players in each hour, newest first, over two pages. A page has the times that were recorded.",
+  "requests": [
+    {
+      "path": "/worlds/v1/hours",
+      "query": {
+        "limit": "168"
+      },
+      "answer": {
+        "body": {
+          "data": [
+            {
+              "hour": "2026-12-26T21:00:00.000Z",
+              "looks": 60,
+              "total": {
+                "least": 1198,
+                "most": 1289,
+                "average": 1250.9
+              },
+              "worlds": [
+                {
+                  "name": "EU3",
+                  "looks": 60,
+                  "least": 25,
+                  "most": 36,
+                  "average": 31.3
+                }
+              ]
+            }
+          ],
+          "next": "2026-12-26T21:00:00.000Z",
+          "recorded": [
+            {
+              "startedAt": "2026-12-26T18:42:15.000Z",
+              "endedAt": "2026-12-26T22:32:15.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/worlds/v1/hours",
+      "query": {
+        "limit": "168",
+        "after": "2026-12-26T21:00:00.000Z"
+      },
+      "answer": {
+        "body": {
+          "data": [
+            {
+              "hour": "2026-12-26T20:00:00.000Z",
+              "looks": 60,
+              "total": {
+                "least": 1198,
+                "most": 1289,
+                "average": 1250.9
+              },
+              "worlds": [
+                {
+                  "name": "EU3",
+                  "looks": 60,
+                  "least": 25,
+                  "most": 36,
+                  "average": 31.3
+                }
+              ]
+            }
+          ],
+          "next": null,
+          "recorded": [
+            {
+              "startedAt": "2026-12-26T18:42:15.000Z",
+              "endedAt": "2026-12-26T22:32:15.000Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/worlds/v1/hours",
+      "query": {
+        "from": "2026-12-26T00:00:00Z",
+        "to": "2026-12-27T00:00:00Z",
+        "world": "EU3",
+        "limit": "168"
+      },
+      "answer": {
+        "body": {
+          "data": [
+            {
+              "hour": "2026-12-26T21:00:00.000Z",
+              "looks": 60,
+              "total": {
+                "least": 1198,
+                "most": 1289,
+                "average": 1250.9
+              },
+              "worlds": [
+                {
+                  "name": "EU3",
+                  "looks": 60,
+                  "least": 25,
+                  "most": 36,
+                  "average": 31.3
+                }
+              ]
+            }
+          ],
+          "next": null,
+          "recorded": [
+            {
+              "startedAt": "2026-12-26T18:42:15.000Z",
+              "endedAt": "2026-12-26T22:32:15.000Z"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "worlds.hours",
+      "with": [],
+      "gives": [
+        {
+          "hour": "2026-12-26T21:00:00.000Z",
+          "looks": 60,
+          "total": {
+            "least": 1198,
+            "most": 1289,
+            "average": 1250.9
+          },
+          "worlds": [
+            {
+              "name": "EU3",
+              "looks": 60,
+              "least": 25,
+              "most": 36,
+              "average": 31.3
+            }
+          ]
+        },
+        {
+          "hour": "2026-12-26T20:00:00.000Z",
+          "looks": 60,
+          "total": {
+            "least": 1198,
+            "most": 1289,
+            "average": 1250.9
+          },
+          "worlds": [
+            {
+              "name": "EU3",
+              "looks": 60,
+              "least": 25,
+              "most": 36,
+              "average": 31.3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "call": "worlds.hours",
+      "with": [
+        {
+          "from": "2026-12-26T00:00:00Z",
+          "to": "2026-12-27T00:00:00Z",
+          "world": "EU3"
+        }
+      ],
+      "byPage": true,
+      "gives": [
+        {
+          "data": [
+            {
+              "hour": "2026-12-26T21:00:00.000Z",
+              "looks": 60,
+              "total": {
+                "least": 1198,
+                "most": 1289,
+                "average": 1250.9
+              },
+              "worlds": [
+                {
+                  "name": "EU3",
+                  "looks": 60,
+                  "least": 25,
+                  "most": 36,
+                  "average": 31.3
+                }
+              ]
+            }
+          ],
+          "next": null,
+          "recorded": [
+            {
+              "startedAt": "2026-12-26T18:42:15.000Z",
+              "endedAt": "2026-12-26T22:32:15.000Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

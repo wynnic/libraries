@@ -1,0 +1,42 @@
+{
+  "about": "The worlds now, given whole with the total and the time.",
+  "requests": [
+    {
+      "path": "/worlds/v1",
+      "answer": {
+        "body": {
+          "at": "2026-12-26T22:32:15.000Z",
+          "recorded": true,
+          "total": 1194,
+          "data": [
+            {
+              "name": "EU3",
+              "visible": 33,
+              "firstSeenAt": "2026-12-26T20:41:39.000Z",
+              "startKnown": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "worlds.now",
+      "with": [],
+      "gives": {
+        "at": "2026-12-26T22:32:15.000Z",
+        "recorded": true,
+        "total": 1194,
+        "data": [
+          {
+            "name": "EU3",
+            "visible": 33,
+            "firstSeenAt": "2026-12-26T20:41:39.000Z",
+            "startKnown": true
+          }
+        ]
+      }
+    }
+  ]
+}

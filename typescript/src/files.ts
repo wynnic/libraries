@@ -1,5 +1,6 @@
 import { DATA_ADDRESS } from './about.ts'
 import { asker, type Ask } from './ask.ts'
+import { sha256 } from './bytes.ts'
 import type * as data from './data-types.ts'
 import { NoAnswerError } from './errors.ts'
 import { folderAt, type Folder } from './folder.ts'
@@ -26,8 +27,9 @@ export class Files {
   readonly #fixed = new Set<string>()
   readonly #lately = new Map<string, { answer: unknown; until: number }>()
 
-  constructor({ program, dataAddress = DATA_ADDRESS, folder, longestWait, timeout }: Settings) {
-    this.#ask = asker(headersFor(undefined, program), { longestWait, timeout })
+  constructor(settings: Settings) {
+    const { program, dataAddress = DATA_ADDRESS, folder } = settings
+    this.#ask = asker(headersFor(undefined, program), settings)
     this.#base = dataAddress.replace(/\/$/, '')
     this.#folder = folder === undefined ? undefined : folderAt(folder)
   }
@@ -194,9 +196,4 @@ function parse<Content>(bytes: ArrayBuffer | Uint8Array, path: string): Content 
   } catch (cause) {
     throw new NoAnswerError(`The file ${path} is not JSON`, { cause })
   }
-}
-
-async function sha256(bytes: ArrayBuffer | Uint8Array<ArrayBuffer>) {
-  const digest = await crypto.subtle.digest('SHA-256', bytes)
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
 }

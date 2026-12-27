@@ -1,0 +1,12 @@
+{
+  "about": "In a web page, a key that does not say it is public counts as secret.",
+  "in": "browser",
+  "notIn": {
+    "java": "Java does not run in a web page.",
+    "python": "Python does not run in a web page."
+  },
+  "client": {
+    "key": "a-key-without-a-kind"
+  },
+  "refused": true
+}

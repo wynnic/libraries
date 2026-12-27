@@ -1,0 +1,39 @@
+{
+  "about": "An error from the API has its type, status, detail and request ID, and never the key.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases"
+  },
+  "requests": [
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+      "answer": {
+        "status": 404,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "/errors#unknown-guild",
+          "title": "We don't know this guild",
+          "status": 404,
+          "detail": "uuid: We don't know a guild with this UUID.",
+          "requestId": "3f0c9a52-6a0e-4c0b-9b43-0f3f8f3c2f11"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.get",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "fails": {
+        "error": "api",
+        "type": "/errors#unknown-guild",
+        "status": 404,
+        "detail": "uuid: We don't know a guild with this UUID.",
+        "requestId": "3f0c9a52-6a0e-4c0b-9b43-0f3f8f3c2f11"
+      }
+    }
+  ]
+}

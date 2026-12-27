@@ -1,0 +1,89 @@
+{
+  "about": "The map at a past moment.",
+  "requests": [
+    {
+      "path": "/territories/v1",
+      "query": {
+        "at": "2026-12-25T18:00:00Z"
+      },
+      "answer": {
+        "body": {
+          "at": "2026-12-25T18:00:00.000Z",
+          "recorded": true,
+          "recordingStartedAt": "2026-12-25T02:17:35.000Z",
+          "since": null,
+          "data": [
+            {
+              "name": "Ragni",
+              "guild": {
+                "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+                "name": "Aequitas",
+                "prefix": "Aeq",
+                "color": "#12ab9f"
+              },
+              "guildKnown": true,
+              "acquiredAt": "2026-12-26T19:38:33.336Z",
+              "exact": true,
+              "location": {
+                "start": {
+                  "x": -955,
+                  "z": -1415
+                },
+                "end": {
+                  "x": -756,
+                  "z": -1748
+                }
+              },
+              "links": [
+                "Ragni Main Entrance",
+                "Ragni North Entrance"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "territories.at",
+      "with": [
+        "2026-12-25T18:00:00Z"
+      ],
+      "gives": {
+        "at": "2026-12-25T18:00:00.000Z",
+        "recorded": true,
+        "recordingStartedAt": "2026-12-25T02:17:35.000Z",
+        "since": null,
+        "data": [
+          {
+            "name": "Ragni",
+            "guild": {
+              "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+              "name": "Aequitas",
+              "prefix": "Aeq",
+              "color": "#12ab9f"
+            },
+            "guildKnown": true,
+            "acquiredAt": "2026-12-26T19:38:33.336Z",
+            "exact": true,
+            "location": {
+              "start": {
+                "x": -955,
+                "z": -1415
+              },
+              "end": {
+                "x": -756,
+                "z": -1748
+              }
+            },
+            "links": [
+              "Ragni Main Entrance",
+              "Ragni North Entrance"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "about": "No answer at all is another kind of error, also without the key.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases"
+  },
+  "requests": [
+    {
+      "path": "/territories/v1",
+      "answer": {
+        "drop": true
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "territories.now",
+      "with": [],
+      "fails": {
+        "error": "no-answer"
+      }
+    }
+  ]
+}

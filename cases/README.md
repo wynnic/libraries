@@ -1,0 +1,87 @@
+# Shared cases
+
+Each file is one case: what a program calls, what the library then sends, what the API answers, and what the program gets. Every language runs all of them with a small stand-in for the API that it writes itself. The TypeScript one is in `typescript/test`.
+
+```json
+{
+  "about": "Two calls. The second fails.",
+  "client": { "key": "platform_secret_only-for-these-cases" },
+  "requests": [
+    { "path": "/territories/v1", "answer": { "body": { "data": [] } } },
+    { "path": "/guilds/v1/some-uuid", "answer": { "status": 404, "body": { "type": "/errors#unknown-guild" } } }
+  ],
+  "calls": [
+    { "call": "territories.now", "with": [], "gives": { "data": [] } },
+    { "call": "guilds.get", "with": ["some-uuid"], "fails": { "error": "api", "status": 404 } }
+  ]
+}
+```
+
+## Rules for a runner
+
+1. Start the stand-in at an address of its own, and make one client with the settings in `client`.
+2. Make the `calls` one after the other, and compare each result.
+3. The stand-in answers the first request with the first answer in `requests`, the second with the second, and so on.
+4. At the end, compare what came with `requests`. **It is the whole list, in order.** One request more or less is a failure, so a kept answer or a new try shows in how many there are.
+5. After each error, print it as fully as the language can. The key, the word `Authorization` and the library's name for `User-Agent` must not be in it.
+6. **Stop at a field or value that you don't know.** Otherwise a case could pass without being checked.
+
+## Fields
+
+| Field | Meaning |
+|---|---|
+| `about` | What the case shows, in a sentence |
+| `in` | `browser`: run it as if in a web page. Without it, run it as an ordinary program |
+| `notIn` | Languages that can't have this case, each with the reason: `java`, `python`, `typescript`. The runner reports it as skipped, with the reason |
+| `client` | Settings: `key`, `program` |
+| `refused` | `true`: making the client must already fail. Rule 5 counts here too. There are no requests or calls |
+| `requests` | What the library sends, and what it gets |
+| `calls` | What the program calls, and what it gets |
+
+**A request**
+
+| Field | Meaning |
+|---|---|
+| `to` | `api`, or `elsewhere` for a second address that isn't ours. `api` if left out |
+| `path` | Without the query |
+| `query` | The whole query, decoded. The order doesn't matter. None if left out |
+| `headers` | Only the headers to compare. `null`: the library doesn't send it. What an HTTP client adds by itself, such as its own `User-Agent`, counts as not sent |
+| `answer` | `status` (200 if left out), `headers`, and `body` for JSON or `text` for exact text. `body` has the `Content-Type` `application/json` unless `headers` says otherwise. `"drop": true` closes the connection without an answer |
+
+**A call**
+
+| Field | Meaning |
+|---|---|
+| `call` | Subject and method as in TypeScript. Other languages change the spelling, so `changesSince` is `changes_since` in Python |
+| `with` | The arguments in order. A time is text here. An object is a set of named arguments |
+| `gives` | The result. Compare only the fields that are named, at every depth. Lists must have the same length. `null` means null |
+| `fails` | `error` is `api` (an answer that says no) or `no-answer`. With `api`, compare the fields that are named: `type`, `status`, `detail`, `requestId` |
+
+**Placeholders** can be in any text:
+
+| Text | Becomes |
+|---|---|
+| `{library}` | Name and version for `User-Agent`, such as `placeholder-typescript/0.0.0` |
+| `{api}`, `{elsewhere}` | The two addresses of the stand-in, such as `http://127.0.0.1:50123` |
+
+## Agreed, but not used yet
+
+No case has these yet, so no runner knows them. Whoever writes the first case with one adds it to the runners that exist, and moves it to the tables above.
+
+| Where | Field | Meaning |
+|---|---|---|
+| `client` | `longestWait`, `timeout` | Seconds |
+| `client` | `folder` | `true`: a new empty folder for data files |
+| request | `to: "data"` | The address of the data files. `{data}` is its placeholder |
+| request | `after` | It comes at least this many seconds after the request before it. This shows that the library waited |
+| `answer` | `delay` | Seconds before the stand-in answers |
+| `answer` | `base64` | Exact bytes, for a compressed file |
+| call | `take` | Stop after this many results, for a method that gives them one by one. `gives` is then a list |
+| call | `within` | The result comes in fewer seconds than this. This shows that an error came at once |
+| `calls` | a list instead of a call | These calls start at the same time |
+| `calls` | `{ "pass": 300 }` | So many seconds go by. A runner can move its clock instead of waiting |
+| `calls` | `{ "restart": true }` | Go on with a new client that has the same settings and the same folder |
+| `fails` | `error: "limit"` | A kind of `api`, with `seconds` left to wait |
+| `fails` | `error: "busy"` | For lookups in Java, with `seconds` and `address` |
+
+A SHA-256 is always of `text` or `base64`, never of `body`, because languages write JSON differently.

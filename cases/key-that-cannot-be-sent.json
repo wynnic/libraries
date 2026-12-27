@@ -1,0 +1,7 @@
+{
+  "about": "A key with a line break is refused at once, and the error does not show it.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases\n"
+  },
+  "refused": true
+}

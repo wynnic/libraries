@@ -1,0 +1,57 @@
+{
+  "about": "Two guilds share a prefix, so there is a list.",
+  "requests": [
+    {
+      "path": "/guilds/v1",
+      "query": {
+        "prefix": "Aeq"
+      },
+      "answer": {
+        "body": {
+          "data": [
+            {
+              "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+              "name": "Aequitas",
+              "prefix": "Aeq",
+              "createdAt": "2019-11-24T19:20:05.860Z",
+              "goneOn": null
+            },
+            {
+              "uuid": "194cfad7-4cca-4fde-8760-e42760f9c3d9",
+              "name": "Another Guild",
+              "prefix": "AEQ",
+              "createdAt": null,
+              "goneOn": "2026-12-26"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.find",
+      "with": [
+        {
+          "prefix": "Aeq"
+        }
+      ],
+      "gives": [
+        {
+          "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+          "name": "Aequitas",
+          "prefix": "Aeq",
+          "createdAt": "2019-11-24T19:20:05.860Z",
+          "goneOn": null
+        },
+        {
+          "uuid": "194cfad7-4cca-4fde-8760-e42760f9c3d9",
+          "name": "Another Guild",
+          "prefix": "AEQ",
+          "createdAt": null,
+          "goneOn": "2026-12-26"
+        }
+      ]
+    }
+  ]
+}

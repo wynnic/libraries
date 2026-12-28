@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.1.0 - 2026-12-28
 
 - The first version: all open data of our API, and all data files.
 - Players, members of guilds, and who posted an advert, with a key. A lookup says when our API is busy, for how long, and where Wynncraft answers the same.

@@ -2,7 +2,7 @@
 
 # wynnic
 
-Wynncraft's territories, guilds, worlds, items and more, now and in the past, for Java 17 and newer. It asks our API, reads our data files, and needs only Gson 2.10 or newer, which Minecraft has since 1.19.4. Wynnic is an unofficial community project. It isn't made or run by Wynncraft. It is not released yet.
+Wynncraft's territories, guilds, worlds, items and more, now and in the past, for Java 17 and newer. It asks [our API](https://api.wynnic.com/docs), reads our data files, and needs only Gson 2.10 or newer, which Minecraft has since 1.19.4. Wynnic is an unofficial community project. It isn't made or run by Wynncraft.
 ```java
 import com.wynnic.*;
 class Example {
@@ -21,13 +21,13 @@ Only players and members of guilds need a key. Make one `Client` and use it ever
 
 ## Add it
 
-These lines are for `build.gradle`, and work after the first release. Take those for your kind of program. Those for Fabric and NeoForge put the library inside your mod, and if several mods bring it, the game takes one version for all. They were [tried in the game](mod-test/README.md).
+These lines are for `build.gradle`. Take those for your kind of program. Those for Fabric and NeoForge put the library inside your mod, and if several mods bring it, the game takes one version for all. They were [tried in the game](mod-test/README.md).
 ```groovy
 repositories { mavenCentral() }
 dependencies {
-    include(implementation("com.wynnic:wynnic:0.0.0"))   // a mod for Fabric
-    jarJar(implementation("com.wynnic:wynnic:0.0.0"))    // a mod for NeoForge
-    implementation("com.wynnic:wynnic:0.0.0")            // a plain program
+    include(implementation("com.wynnic:wynnic:0.1.0"))   // a mod for Fabric
+    jarJar(implementation("com.wynnic:wynnic:0.1.0"))    // a mod for NeoForge
+    implementation("com.wynnic:wynnic:0.1.0")            // a plain program
     implementation("com.google.code.gson:gson:2.15.0")   // and this too, because the game isn't there to bring it
 }
 ```

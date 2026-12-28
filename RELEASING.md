@@ -37,10 +37,6 @@ npm logout
 
 The npm website has the same under "Staged Packages". To refuse, use `npm stage reject <stage id>`.
 
-### Python: approve at GitHub
-
-Open the run under "Actions", choose "Review deployments", and approve `pypi`. PyPI has it a minute later.
-
 ### Java: sign and upload
 
 You need `gh`, `gpg` and `zip`, and the key from "Before the first release".
@@ -53,6 +49,10 @@ scripts/sign_java.sh signed <key id>               # asks for the key's password
 
 Go to [central.sonatype.com](https://central.sonatype.com/publishing/deployments), choose "Publish Component" and upload `signed/bundle.zip`. When it says "Validated", press "Publish". To refuse, press "Drop". Then delete the folder `signed`.
 
+### Python: approve at GitHub
+
+Open the run under "Actions", choose "Review deployments", and approve `pypi`. PyPI has it a minute later.
+
 ## After a bad release
 
 A version that is out can't be changed, and its number can't be used again. So always release a mended version, with a higher number. Until then, warn people off the bad one:
@@ -60,8 +60,8 @@ A version that is out can't be changed, and its number can't be used again. So a
 | Where | Not approved yet | Already public |
 |---|---|---|
 | npm | `npm stage reject <stage id>` | `npm deprecate wynnic@0.2.0 "Broken, use 0.2.1"`. To send new installs back to the old version at once: `npm dist-tag add wynnic@0.1.0 latest`. Within 72 hours, `npm unpublish wynnic@0.2.0` can work too, but breaks whoever has it already |
-| PyPI | Reject it at GitHub | "Yank" the version in the project's release settings, with a reason. Whoever asks for exactly that version still gets it. Don't delete it |
 | Maven Central | "Drop" | Nothing can be taken back. Say so in the list of changes and in the README |
+| PyPI | Reject it at GitHub | "Yank" the version in the project's release settings, with a reason. Whoever asks for exactly that version still gets it. Don't delete it |
 
 Write what was wrong in `CHANGELOG.md`, in the part of the bad version too.
 
@@ -77,16 +77,12 @@ Write what was wrong in `CHANGELOG.md`, in the part of the bad version too.
 
 Only once, and in this order. A person does all of it.
 
-**1. The guard.** The line `classifiers` in `python/pyproject.toml` keeps the package from going out by accident, and a release stops while it is there. Take it out for the first release of Python.
-
-Release the API first, because it counts the requests of each library. Its docs show the libraries once its setting `LIBRARIES_SINCE` has a day. Set that when all three are out. Before that, set `VERSION` in its `src/libraries.ts` to the version that came out, or the docs tell people to install one that doesn't exist.
-
-In each README, take out "It is not released yet" and "Later you install it with" when that library comes out. The same goes for "work after the first release" in the one for Java.
+**1. The docs.** Release the API first, because it counts the requests of each library. Its docs show the libraries once its setting `LIBRARIES_SINCE` has a day. Set that when all three are out. Before that, set `VERSION` in its `src/libraries.ts` to the version that came out, or the docs tell people to install one that doesn't exist.
 
 **2. GitHub.** Make the repository public. The free plan has none of these protections for a private one.
 
 - Two rulesets. One for `main`: changes only by pull request, with green checks. One for tags `*-v*`: only admins may create, move or delete them.
-- An environment named `pypi`, with yourself as required reviewer, only for tags `python-v*`, and without "Allow administrators to bypass". **Make it before step 5.** If a workflow names an environment that isn't there, GitHub makes one that asks nobody.
+- An environment named `pypi`, with yourself as required reviewer, only for tags `python-v*`, and without "Allow administrators to bypass". **Make it before step 6.** If a workflow names an environment that isn't there, GitHub makes one that asks nobody.
 - What the README lists under "Keep up with the API".
 - A passkey or security key as second factor, here and at the registries.
 
@@ -113,9 +109,7 @@ In each README, take out "It is not released yet" and "Later you install it with
 4. In the package's settings, choose "Require two-factor authentication and disallow tokens".
 5. Set the repository variable `NPM_RELEASES` to `on`, and release `0.1.1` within 2 days. After that the trust ends if it was never used, and has to be made again.
 
-**5. PyPI.** Add a [pending publisher](https://pypi.org/manage/account/publishing/) with the name `wynnic`, the repository, the workflow `release-pypi.yml` and the environment `pypi`. Set the repository variable `PYPI_RELEASES` to `on`, and release soon: the name isn't yours until then.
-
-**6. Maven Central.** Sign in at [central.sonatype.com](https://central.sonatype.com). Add `com.wynnic` as a namespace, put the TXT record that you get at wynnic.com, and press "Verify" only when the record is there. Then make a key that is used for nothing else, and publish it:
+**5. Maven Central.** Sign in at [central.sonatype.com](https://central.sonatype.com). Add `com.wynnic` as a namespace, put the TXT record that you get at wynnic.com, and press "Verify" only when the record is there. Then make a key that is used for nothing else, and publish it:
 
 ```sh
 gpg --quick-gen-key "Wynnic <address of the project>" rsa4096 sign 2y
@@ -123,3 +117,5 @@ gpg --keyserver keyserver.ubuntu.com --send-keys <key id>
 ```
 
 Keep a copy of the key and its password where a second person can find them, but not at GitHub. You need no token of the portal, because you upload by hand. Ask Sonatype before the platform takes money, because they [charge for commercial projects](https://central.sonatype.org/publish/producer-terms/).
+
+**6. PyPI.** Add a [pending publisher](https://pypi.org/manage/account/publishing/) with the name `wynnic`, the repository, the workflow `release-pypi.yml` and the environment `pypi`. Set the repository variable `PYPI_RELEASES` to `on`, and release soon: the name isn't yours until then.

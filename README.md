@@ -1,6 +1,4 @@
-<img src="logo.png" alt="" width="64">
-
-# Wynnic libraries
+# <img src="logo.png" alt="" width="32"> Wynnic libraries
 
 Libraries for our API and data files, in TypeScript, Java and Python. The one for TypeScript is on npm as `wynnic`. Java and Python aren't released yet. Wynnic is an unofficial community project. It isn't made or run by Wynncraft.
 

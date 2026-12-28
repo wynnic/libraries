@@ -96,4 +96,4 @@ api.guilds().onDay("2026-12-01").whenComplete((day, error) -> {
 }).exceptionally(error -> null).join();
 ```
 
-**At a limit it doesn't wait** unless you set `longestWait`, for all waits of one call together. With `moreTries(0)` it never asks again. `httpClient` takes an `HttpClient` of your own, and `dataAddress` and `apiAddress` change where requests go. Each request names the library, its version and your `program`. A `key` goes only to our API and is never in an error.
+**At a limit it doesn't wait** unless you set `longestWait`, for all waits of one call together. With `moreTries(0)` it never asks again. `httpClient` takes an `HttpClient` of your own, and `dataAddress` and `apiAddress` change where requests go. Each request names the library, its version and your `program`. The API counts requests by library and version for each day, without your IP address, key or program name. A `key` goes only to our API and is never in an error.

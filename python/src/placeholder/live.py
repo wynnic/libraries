@@ -22,7 +22,7 @@ class Corner(TypedDict):
 
 class Problem(TypedDict):
     type: str
-    """What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are `/errors#invalid-request`, `/errors#unknown-number`, `/errors#key-needed`, `/errors#key-refused`, `/errors#no-access`, `/errors#secret-key-needed`, `/errors#rules-not-accepted`, `/errors#unknown-territory`, `/errors#unknown-guild`, `/errors#unknown-player`, `/errors#unknown-world`, `/errors#day-not-recorded`, `/errors#unknown-file`, `/errors#unknown-address`, `/errors#read-only`, `/errors#too-many-requests`, `/errors#server-error`, `/errors#keys-not-checked`, `/errors#adverts-not-known`, `/errors#source-silent`, `/errors#wynncraft-silent`, `/errors#lookups-used-up`, `/errors#players-not-ready`, `/errors#nothing-recorded`."""
+    """What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are `/errors#invalid-request`, `/errors#unknown-number`, `/errors#broken-item`, `/errors#newer-format`, `/errors#unsupported-item`, `/errors#key-needed`, `/errors#key-refused`, `/errors#no-access`, `/errors#secret-key-needed`, `/errors#rules-not-accepted`, `/errors#unknown-territory`, `/errors#unknown-guild`, `/errors#unknown-player`, `/errors#unknown-item`, `/errors#unknown-world`, `/errors#day-not-recorded`, `/errors#unknown-file`, `/errors#unknown-address`, `/errors#read-only`, `/errors#request-unfinished`, `/errors#too-many-requests`, `/errors#request-too-long`, `/errors#server-error`, `/errors#keys-not-checked`, `/errors#adverts-not-known`, `/errors#source-silent`, `/errors#wynncraft-silent`, `/errors#lookups-used-up`, `/errors#players-not-ready`, `/errors#items-not-ready`, `/errors#nothing-recorded`."""
     title: str
     """The same for every problem of this type."""
     status: int
@@ -170,6 +170,35 @@ class NamedGuild(TypedDict):
     prefix: str
 
 
+class GameItem(TypedDict):
+    kind: str
+    """Which of game-data's files it is in, such as `gear`. New ones can appear."""
+    id: str
+    """Its ID in that file."""
+    name: str
+    """As the game shows it. Several items can have the same one."""
+
+
+class ItemRoll(TypedDict):
+    bonus: str
+    """The bonus, by its ID in game-data's `bonuses.json`."""
+    value: float
+    percent: float
+    """How good the roll is, from 0 to 100, with one decimal."""
+
+
+class SharedPowder(TypedDict):
+    element: str
+    """`earth`, `thunder`, `water`, `fire` or `air`. New ones can appear."""
+    tier: int
+
+
+class ShinyCounter(TypedDict):
+    stat: str | None
+    """What it counts, by its ID in game-data's `shiny-stats.json`. Null when that file doesn't have it yet."""
+    amount: int
+
+
 class MonthNotRecorded(TypedDict):
     """What is missing, counted from the first of the month."""
 
@@ -283,18 +312,10 @@ class DungeonCounts(TypedDict):
 
 class AdvertItem(TypedDict):
     kind: str
-    """Which of game-data's files it is in, such as `gear`."""
+    """Which of game-data's files it is in, such as `gear`. New ones can appear."""
     id: str
     """Its ID in that file."""
     name: str
-
-
-class AdvertRoll(TypedDict):
-    bonus: str
-    """The bonus, by its ID in game-data's `bonuses.json`."""
-    value: float
-    percent: float
-    """How good the roll is, from 0 to 100, with one decimal."""
 
 
 class AdvertPlayer(TypedDict):
@@ -433,6 +454,27 @@ class GuildColor(TypedDict):
     """True when somebody chose the colour. False when there is none, or when it is one of the 161 reds that Wynntils' server makes up for a guild without one."""
 
 
+class SharedItem(TypedDict):
+    item: GameItem
+    identified: bool
+    """Whether the item is identified. An item whose bonuses never vary always is."""
+    rolls: list[ItemRoll]
+    """Its rolls, in the order of our item files. A bonus that is the same on every copy isn't in here. Empty when the item isn't identified."""
+    overall: float | None
+    """The average of all `percent`, with one decimal. Null when there are no rolls."""
+    powders: list[SharedPowder]
+    rerolls: int
+    """How often it was rerolled."""
+    shiny: ShinyCounter | None
+    """The counter of a shiny item. Null for any other."""
+    changed: bool
+    """True when what was shared no longer fits the item in our files, such as after a game update. `rolls` and `powders` then only have what still fits."""
+    format: int
+    """The version of Wynntils' format that it was shared in, from 1 to 4 today."""
+    itemFiles: str
+    """The version of our item files that we read it with."""
+
+
 class Month(TypedDict):
     month: str
     revision: int
@@ -532,7 +574,7 @@ class Advert(TypedDict):
     item: AdvertItem
     identified: bool | None
     """Whether the item for sale is identified. Null when someone wants to buy, or when the item has gone from the game since."""
-    rolls: list[AdvertRoll] | None
+    rolls: list[ItemRoll] | None
     """The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases."""
     price: int
     """For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald."""
@@ -548,7 +590,7 @@ class AdvertWithPlayer(TypedDict):
     item: AdvertItem
     identified: bool | None
     """Whether the item for sale is identified. Null when someone wants to buy, or when the item has gone from the game since."""
-    rolls: list[AdvertRoll] | None
+    rolls: list[ItemRoll] | None
     """The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases."""
     price: int
     """For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald."""

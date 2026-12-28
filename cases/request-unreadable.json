@@ -1,0 +1,71 @@
+{
+  "about": "A request that didn't arrive whole, or that is too long, is an ordinary error from the API. Neither is tried again.",
+  "requests": [
+    {
+      "path": "/shared-items/v1",
+      "query": {
+        "item": "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff"
+      },
+      "answer": {
+        "status": 408,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "/errors#request-unfinished",
+          "title": "The rest of your request didn't come",
+          "status": 408,
+          "detail": "The rest of this request didn't come in time.",
+          "requestId": "3f0c9a52-6a0e-4c0b-9b43-0f3f8f3c2f11"
+        }
+      }
+    },
+    {
+      "path": "/shared-items/v1",
+      "query": {
+        "item": "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff"
+      },
+      "answer": {
+        "status": 431,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "/errors#request-too-long",
+          "title": "Your request is too long",
+          "status": 431,
+          "detail": "The URL and the headers are too long.",
+          "requestId": "3f0c9a52-6a0e-4c0b-9b43-0f3f8f3c2f11"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "sharedItems.read",
+      "with": [
+        "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff"
+      ],
+      "fails": {
+        "error": "api",
+        "type": "/errors#request-unfinished",
+        "status": 408,
+        "detail": "The rest of this request didn't come in time.",
+        "requestId": "3f0c9a52-6a0e-4c0b-9b43-0f3f8f3c2f11"
+      }
+    },
+    {
+      "call": "sharedItems.read",
+      "with": [
+        "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff"
+      ],
+      "fails": {
+        "error": "api",
+        "type": "/errors#request-too-long",
+        "status": 431,
+        "detail": "The URL and the headers are too long.",
+        "requestId": "3f0c9a52-6a0e-4c0b-9b43-0f3f8f3c2f11"
+      }
+    }
+  ]
+}

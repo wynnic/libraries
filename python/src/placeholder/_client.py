@@ -61,6 +61,7 @@ class Client:
         self.annihilation = Annihilations(api)
         self.weights = Weights(api)
         self.guild_colors = GuildColors(api)
+        self.shared_items = SharedItems(api)
         self.adverts = Adverts(api, with_key)
         # The files of a month never change, and their address has no limit. The key is only for the API.
         self.months = Months(api, Api(asker(), data_address))
@@ -198,6 +199,16 @@ class GuildColors(_Subject):
     def all(self) -> live.GuildColorList:
         """The colours of guilds on the map of Wynntils. Credit Wynntils if you use them."""
         return self._api.get("/guild-colors/v1")
+
+
+class SharedItems(_Subject):
+    def read(self, characters: str) -> live.SharedItem:
+        """
+        An item that a player shared in the chat with the mod Wynntils, with its rolls. Give it only the characters of the item, never the rest of the message, which can be private.
+        The pattern that finds them in a message is in the API's docs, at `/docs#tag/shared-items`.
+        One that can't be read is an `ApiError`, with a type such as `/errors#broken-item`, `/errors#newer-format` or `/errors#unsupported-item`.
+        """
+        return self._api.get("/shared-items/v1", {"item": characters})
 
 
 class Adverts(_SomeWithKey):

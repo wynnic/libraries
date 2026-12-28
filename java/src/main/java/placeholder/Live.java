@@ -65,7 +65,7 @@ public final class Live {
             long z) {}
 
     /**
-     * @param type What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are {@code /errors#invalid-request}, {@code /errors#unknown-number}, {@code /errors#key-needed}, {@code /errors#key-refused}, {@code /errors#no-access}, {@code /errors#secret-key-needed}, {@code /errors#rules-not-accepted}, {@code /errors#unknown-territory}, {@code /errors#unknown-guild}, {@code /errors#unknown-player}, {@code /errors#unknown-world}, {@code /errors#day-not-recorded}, {@code /errors#unknown-file}, {@code /errors#unknown-address}, {@code /errors#read-only}, {@code /errors#too-many-requests}, {@code /errors#server-error}, {@code /errors#keys-not-checked}, {@code /errors#adverts-not-known}, {@code /errors#source-silent}, {@code /errors#wynncraft-silent}, {@code /errors#lookups-used-up}, {@code /errors#players-not-ready}, {@code /errors#nothing-recorded}.
+     * @param type What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are {@code /errors#invalid-request}, {@code /errors#unknown-number}, {@code /errors#broken-item}, {@code /errors#newer-format}, {@code /errors#unsupported-item}, {@code /errors#key-needed}, {@code /errors#key-refused}, {@code /errors#no-access}, {@code /errors#secret-key-needed}, {@code /errors#rules-not-accepted}, {@code /errors#unknown-territory}, {@code /errors#unknown-guild}, {@code /errors#unknown-player}, {@code /errors#unknown-item}, {@code /errors#unknown-world}, {@code /errors#day-not-recorded}, {@code /errors#unknown-file}, {@code /errors#unknown-address}, {@code /errors#read-only}, {@code /errors#request-unfinished}, {@code /errors#too-many-requests}, {@code /errors#request-too-long}, {@code /errors#server-error}, {@code /errors#keys-not-checked}, {@code /errors#adverts-not-known}, {@code /errors#source-silent}, {@code /errors#wynncraft-silent}, {@code /errors#lookups-used-up}, {@code /errors#players-not-ready}, {@code /errors#items-not-ready}, {@code /errors#nothing-recorded}.
      * @param title The same for every problem of this type.
      * @param detail What went wrong this time, for a person to read.
      * @param requestId The same as in {@code X-Request-Id}.
@@ -434,6 +434,61 @@ public final class Live {
             String name,
             String prefix) {}
 
+    /**
+     * @param identified Whether the item is identified. An item whose bonuses never vary always is.
+     * @param rolls Its rolls, in the order of our item files. A bonus that is the same on every copy isn't in here. Empty when the item isn't identified.
+     * @param overall The average of all {@code percent}, with one decimal. Null when there are no rolls.
+     * @param rerolls How often it was rerolled.
+     * @param shiny The counter of a shiny item. Null for any other.
+     * @param changed True when what was shared no longer fits the item in our files, such as after a game update. {@code rolls} and {@code powders} then only have what still fits.
+     * @param format The version of Wynntils' format that it was shared in, from 1 to 4 today.
+     * @param itemFiles The version of our item files that we read it with.
+     */
+    public record SharedItem(
+            GameItem item,
+            boolean identified,
+            List<ItemRoll> rolls,
+            Double overall,
+            List<SharedPowder> powders,
+            long rerolls,
+            ShinyCounter shiny,
+            boolean changed,
+            long format,
+            String itemFiles) {}
+
+    /**
+     * @param kind Which of game-data's files it is in, such as {@code gear}. New ones can appear.
+     * @param id Its ID in that file.
+     * @param name As the game shows it. Several items can have the same one.
+     */
+    public record GameItem(
+            String kind,
+            String id,
+            String name) {}
+
+    /**
+     * @param bonus The bonus, by its ID in game-data's {@code bonuses.json}.
+     * @param percent How good the roll is, from 0 to 100, with one decimal.
+     */
+    public record ItemRoll(
+            String bonus,
+            double value,
+            double percent) {}
+
+    /**
+     * @param element {@code earth}, {@code thunder}, {@code water}, {@code fire} or {@code air}. New ones can appear.
+     */
+    public record SharedPowder(
+            String element,
+            long tier) {}
+
+    /**
+     * @param stat What it counts, by its ID in game-data's {@code shiny-stats.json}. Null when that file doesn't have it yet.
+     */
+    public record ShinyCounter(
+            String stat,
+            long amount) {}
+
     public record MonthList(
             List<Month> data) {}
 
@@ -728,27 +783,18 @@ public final class Live {
             String type,
             AdvertItem item,
             Boolean identified,
-            List<AdvertRoll> rolls,
+            List<ItemRoll> rolls,
             long price,
             String postedAt) {}
 
     /**
-     * @param kind Which of game-data's files it is in, such as {@code gear}.
+     * @param kind Which of game-data's files it is in, such as {@code gear}. New ones can appear.
      * @param id Its ID in that file.
      */
     public record AdvertItem(
             String kind,
             String id,
             String name) {}
-
-    /**
-     * @param bonus The bonus, by its ID in game-data's {@code bonuses.json}.
-     * @param percent How good the roll is, from 0 to 100, with one decimal.
-     */
-    public record AdvertRoll(
-            String bonus,
-            double value,
-            double percent) {}
 
     /**
      * @param next Send this as {@code after} to get the next page. Null on the last one.
@@ -770,7 +816,7 @@ public final class Live {
             String type,
             AdvertItem item,
             Boolean identified,
-            List<AdvertRoll> rolls,
+            List<ItemRoll> rolls,
             long price,
             String postedAt,
             AdvertPlayer player) {}

@@ -65,6 +65,7 @@ class CasesTest {
             Map.entry("annihilation.next", (api, with) -> api.annihilation().next()),
             Map.entry("weights.all", (api, with) -> api.weights().all()),
             Map.entry("guildColors.all", (api, with) -> api.guildColors().all()),
+            Map.entry("sharedItems.read", (api, with) -> api.sharedItems().read(with.get(0).getAsString())),
             Map.entry("adverts.all", (api, with) -> inPages(api.adverts().all(), optionsAt(0, with))),
             Map.entry("adverts.withPlayers", (api, with) -> inPages(api.adverts().withPlayers(), optionsAt(0, with))),
             Map.entry("months.all", (api, with) -> api.months().all()),
@@ -197,6 +198,10 @@ class CasesTest {
             assertEquals(Set.of(), fails.keySet());
         }
         assertSafe(error, key);
+        if (call.get("call").getAsString().equals("sharedItems.read")) {
+            var item = call.getAsJsonArray("with").get(0).getAsString();
+            for (var shown : List.of(item, Asker.encoded(item))) assertFalse(printed(error).contains(shown), "The error shows the item");
+        }
     }
 
     /** Compares only the fields that the case names. Lists have the same length. */
@@ -223,9 +228,13 @@ class CasesTest {
     }
 
     static void assertSafe(Throwable error, String key) {
+        assertSafe(printed(error), key);
+    }
+
+    private static String printed(Throwable error) {
         var printed = new StringWriter();
         error.printStackTrace(new PrintWriter(printed));
-        assertSafe(printed + error.toString(), key);
+        return printed + error.toString();
     }
 
     private static void assertSafe(String printed, String key) {

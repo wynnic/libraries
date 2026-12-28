@@ -1,0 +1,135 @@
+{
+  "about": "A shared item that is damaged, in a format that is too new, of a kind that isn't read yet, or not in the item files is an error from the API. The library sends whatever it is given, from the first of these characters to the last.",
+  "requests": [
+    {
+      "path": "/shared-items/v1",
+      "query": {
+        "item": "\udb80\udc00\udb80\udc01\udbbf\udfff\udbc0\udc00\udbff\udfff"
+      },
+      "answer": {
+        "status": 400,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "/errors#broken-item",
+          "title": "This isn't a whole shared item",
+          "status": 400,
+          "detail": "This isn't a whole item. Some of its characters are missing or wrong.",
+          "requestId": "3f0c9a52-6a0e-4c0b-9b43-0f3f8f3c2f11"
+        }
+      }
+    },
+    {
+      "path": "/shared-items/v1",
+      "query": {
+        "item": "\udb80\udc09\udb80\udd00\udb81\udcff"
+      },
+      "answer": {
+        "status": 400,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "/errors#newer-format",
+          "title": "We can't read this format yet",
+          "status": 400,
+          "detail": "This item is in a newer format of Wynntils than we can read.",
+          "requestId": "3f0c9a52-6a0e-4c0b-9b43-0f3f8f3c2f11"
+        }
+      }
+    },
+    {
+      "path": "/shared-items/v1",
+      "query": {
+        "item": "\udb80\udc03\udb80\udd03\udb81\udcff"
+      },
+      "answer": {
+        "status": 400,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "/errors#unsupported-item",
+          "title": "We can't read this kind of item",
+          "status": 400,
+          "detail": "This is a crafted item or a mount. We can only read gear, tomes and charms.",
+          "requestId": "3f0c9a52-6a0e-4c0b-9b43-0f3f8f3c2f11"
+        }
+      }
+    },
+    {
+      "path": "/shared-items/v1",
+      "query": {
+        "item": "\udb80\udc03\udb80\udd00\udb80\ude41\udb81\udcff"
+      },
+      "answer": {
+        "status": 404,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "/errors#unknown-item",
+          "title": "We don't know this item",
+          "status": 404,
+          "detail": "Our item files have nothing called \"Example Wand\".",
+          "requestId": "3f0c9a52-6a0e-4c0b-9b43-0f3f8f3c2f11"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "sharedItems.read",
+      "with": [
+        "\udb80\udc00\udb80\udc01\udbbf\udfff\udbc0\udc00\udbff\udfff"
+      ],
+      "fails": {
+        "error": "api",
+        "type": "/errors#broken-item",
+        "status": 400,
+        "detail": "This isn't a whole item. Some of its characters are missing or wrong.",
+        "requestId": "3f0c9a52-6a0e-4c0b-9b43-0f3f8f3c2f11"
+      }
+    },
+    {
+      "call": "sharedItems.read",
+      "with": [
+        "\udb80\udc09\udb80\udd00\udb81\udcff"
+      ],
+      "fails": {
+        "error": "api",
+        "type": "/errors#newer-format",
+        "status": 400,
+        "detail": "This item is in a newer format of Wynntils than we can read.",
+        "requestId": "3f0c9a52-6a0e-4c0b-9b43-0f3f8f3c2f11"
+      }
+    },
+    {
+      "call": "sharedItems.read",
+      "with": [
+        "\udb80\udc03\udb80\udd03\udb81\udcff"
+      ],
+      "fails": {
+        "error": "api",
+        "type": "/errors#unsupported-item",
+        "status": 400,
+        "detail": "This is a crafted item or a mount. We can only read gear, tomes and charms.",
+        "requestId": "3f0c9a52-6a0e-4c0b-9b43-0f3f8f3c2f11"
+      }
+    },
+    {
+      "call": "sharedItems.read",
+      "with": [
+        "\udb80\udc03\udb80\udd00\udb80\ude41\udb81\udcff"
+      ],
+      "fails": {
+        "error": "api",
+        "type": "/errors#unknown-item",
+        "status": 404,
+        "detail": "Our item files have nothing called \"Example Wand\".",
+        "requestId": "3f0c9a52-6a0e-4c0b-9b43-0f3f8f3c2f11"
+      }
+    }
+  ]
+}

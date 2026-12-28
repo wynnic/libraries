@@ -54,7 +54,7 @@ class MyMod {
 
 **A mod that others download gets a public key,** because everybody who has the mod can read it. **Never put a secret key in it:** that one is only for your own server. An owner of your project creates keys, and first accepts the rules for data about players. Without a key, these calls fail before anything is sent. What a player hides is null, and `hides` says so: don't show it as zero. These answers are never written to disk.
 
-Mod sites want to know what a mod sends. Put this on your page, with your own reason. Leave out the second address if you read no data files or months. If you look up players or members, add that it sends their UUID or name, or that of the guild:
+Mod sites want to know what a mod sends. Put this on your page, with your own reason. Leave out the second address if you read no data files or months. If you look up players or members, add that it sends their UUID or name, or that of the guild. If you read shared items, add that it sends those:
 > This mod contacts api-test.scyu.dev and data-test.scyu.dev to show who holds each territory. It sends what it asks for and the name and version of the mod, but not who you are. Like every server, they see your IP address.
 
 ## Methods
@@ -68,7 +68,7 @@ Mod sites want to know what a mod sends. Put this on your page, with your own re
 | `guilds().members(uuid)` | With a key: a guild now, and its members | `/guilds/v1/{uuid}/members` |
 | `players().find(name)`, `players().get(uuid)`, `players().characters(uuid)` | With a key: a list, because several players can have had a name. One player. Their characters | `/players/v1`, `/players/v1/{uuid}`, and `/characters` after it |
 | `worlds().now()`, `worlds().hours(new HourSearch()…)`, `worlds().runs(world)` | Worlds with their age and players. In pages: players in each hour, and when each world was seen | `/worlds/v1`, and `/hours` or `/runs` after it |
-| `worldEvents().all()`, `annihilation().next()`, `weights().all()`, `guildColors().all()` | World events, Prelude to Annihilation, how much each bonus counts, and colours of guilds | `/world-events/v1`, `/annihilation/v1`, `/weights/v1`, `/guild-colors/v1` |
+| `worldEvents().all()`, `annihilation().next()`, `weights().all()`, `guildColors().all()`, `sharedItems().read(characters)` | World events, Prelude to Annihilation, how much each bonus counts, colours of guilds, and an item that a player shared from Wynntils. For that, send only its characters, never the whole message | `/world-events/v1`, `/annihilation/v1`, `/weights/v1`, `/guild-colors/v1`, `/shared-items/v1` |
 | `adverts().all()`, `adverts().withPlayers()` | What players sell and buy now. In pages. With a secret key also who | `/adverts/v1`, and `/with-players` after it |
 | `months().all()`, `months().file("2026-12", 1, "changes.csv.gz")` | Finished months, and one file as text, unpacked and checked | `/months/v1` |
 | `files().gear()`, `files().tools()`, `files().ingredients()`, `files().materials()`, `files().recipes()`, `files().sets()`, `files().tomes()`, `files().charms()`, `files().majorIds()`, `files().bonuses()`, `files().attackSpeeds()`, `files().history()`, `files().historyBeforeWynn2()`, `files().abilities()`, `files().archetypes()`, `files().aspects()` | Whole data files with full types, such as `List<Data.Gear>` | data: `/items/v1/`, and `/abilities/v1/` for the last three |

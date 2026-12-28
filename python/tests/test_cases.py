@@ -14,6 +14,7 @@ from pathlib import Path
 from threading import Thread
 from typing import Any
 from unittest import mock
+from urllib.parse import quote
 
 from placeholder import ApiError, AsyncClient, AsyncPages, Client, LimitError, NoAnswerError, Pages
 from stand_in import StandIn
@@ -95,6 +96,10 @@ class SharedCases(unittest.TestCase):
                 self.answer(call)
             self.assertEqual({name: getattr(failed.exception, name) for name in fields}, fields)
             self.check_safe(everything_in(failed.exception))
+            if call["call"] == "sharedItems.read":
+                printed = f"{failed.exception!r}" + "".join(traceback.format_exception(failed.exception))
+                for item in (call["with"][0], quote(call["with"][0])):
+                    self.assertNotIn(item, printed, "The error shows the item")
             if kind is ValueError:
                 self.assertIn("needs a key", str(failed.exception))
         self.assertLess(time.monotonic() - begun, call.get("within", float("inf")), f"{call['call']} took too long")

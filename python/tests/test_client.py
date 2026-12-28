@@ -124,6 +124,10 @@ class ClientTest(unittest.TestCase):
             {"from": "2026-12-25T18:00:00Z", "to": "2026-12-26", "limit": "1000"},
         ])
 
+    def test_half_a_character_is_sent_as_a_question_mark(self) -> None:
+        self.client({"body": {}}).shared_items.read("\U000f0003\udb80")
+        self.assertEqual(self.server.came[0]["query"], {"item": "\U000f0003?"})
+
     def test_settings_that_make_no_sense_are_refused(self) -> None:
         settings: list[dict[str, Any]] = [
             {"longest_wait": -1}, {"longest_wait": float("nan")}, {"longest_wait": 60_000}, {"timeout": 0}, {"timeout": 30_000}, {"more_tries": 3}, {"more_tries": 0.5},

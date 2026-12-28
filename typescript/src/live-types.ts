@@ -49,7 +49,7 @@ export type Corner = {
 }
 
 export type Problem = {
-  /** What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are `/errors#invalid-request`, `/errors#unknown-number`, `/errors#key-needed`, `/errors#key-refused`, `/errors#no-access`, `/errors#secret-key-needed`, `/errors#rules-not-accepted`, `/errors#unknown-territory`, `/errors#unknown-guild`, `/errors#unknown-player`, `/errors#unknown-world`, `/errors#day-not-recorded`, `/errors#unknown-file`, `/errors#unknown-address`, `/errors#read-only`, `/errors#too-many-requests`, `/errors#server-error`, `/errors#keys-not-checked`, `/errors#adverts-not-known`, `/errors#source-silent`, `/errors#wynncraft-silent`, `/errors#lookups-used-up`, `/errors#players-not-ready`, `/errors#nothing-recorded`. */
+  /** What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are `/errors#invalid-request`, `/errors#unknown-number`, `/errors#broken-item`, `/errors#newer-format`, `/errors#unsupported-item`, `/errors#key-needed`, `/errors#key-refused`, `/errors#no-access`, `/errors#secret-key-needed`, `/errors#rules-not-accepted`, `/errors#unknown-territory`, `/errors#unknown-guild`, `/errors#unknown-player`, `/errors#unknown-item`, `/errors#unknown-world`, `/errors#day-not-recorded`, `/errors#unknown-file`, `/errors#unknown-address`, `/errors#read-only`, `/errors#request-unfinished`, `/errors#too-many-requests`, `/errors#request-too-long`, `/errors#server-error`, `/errors#keys-not-checked`, `/errors#adverts-not-known`, `/errors#source-silent`, `/errors#wynncraft-silent`, `/errors#lookups-used-up`, `/errors#players-not-ready`, `/errors#items-not-ready`, `/errors#nothing-recorded`. */
   type: string
   /** The same for every problem of this type. */
   title: string
@@ -391,6 +391,56 @@ export type NamedGuild = {
   prefix: string
 }
 
+export type SharedItem = {
+  item: GameItem
+  /** Whether the item is identified. An item whose bonuses never vary always is. */
+  identified: boolean
+  /** Its rolls, in the order of our item files. A bonus that is the same on every copy isn't in here. Empty when the item isn't identified. */
+  rolls: Array<ItemRoll>
+  /** The average of all `percent`, with one decimal. Null when there are no rolls. */
+  overall: number | null
+  powders: Array<SharedPowder>
+  /** How often it was rerolled. */
+  rerolls: number
+  /** The counter of a shiny item. Null for any other. */
+  shiny: ShinyCounter | null
+  /** True when what was shared no longer fits the item in our files, such as after a game update. `rolls` and `powders` then only have what still fits. */
+  changed: boolean
+  /** The version of Wynntils' format that it was shared in, from 1 to 4 today. */
+  format: number
+  /** The version of our item files that we read it with. */
+  itemFiles: string
+}
+
+export type GameItem = {
+  /** Which of game-data's files it is in, such as `gear`. New ones can appear. */
+  kind: string
+  /** Its ID in that file. */
+  id: string
+  /** As the game shows it. Several items can have the same one. */
+  name: string
+}
+
+export type ItemRoll = {
+  /** The bonus, by its ID in game-data's `bonuses.json`. */
+  bonus: string
+  value: number
+  /** How good the roll is, from 0 to 100, with one decimal. */
+  percent: number
+}
+
+export type SharedPowder = {
+  /** `earth`, `thunder`, `water`, `fire` or `air`. New ones can appear. */
+  element: string
+  tier: number
+}
+
+export type ShinyCounter = {
+  /** What it counts, by its ID in game-data's `shiny-stats.json`. Null when that file doesn't have it yet. */
+  stat: string | null
+  amount: number
+}
+
 export type MonthList = {
   data: Array<Month>
 }
@@ -664,7 +714,7 @@ export type Advert = {
   /** Whether the item for sale is identified. Null when someone wants to buy, or when the item has gone from the game since. */
   identified: boolean | null
   /** The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases. */
-  rolls: Array<AdvertRoll> | null
+  rolls: Array<ItemRoll> | null
   /** For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald. */
   price: number
   /** When it was posted, to the minute. */
@@ -672,19 +722,11 @@ export type Advert = {
 }
 
 export type AdvertItem = {
-  /** Which of game-data's files it is in, such as `gear`. */
+  /** Which of game-data's files it is in, such as `gear`. New ones can appear. */
   kind: string
   /** Its ID in that file. */
   id: string
   name: string
-}
-
-export type AdvertRoll = {
-  /** The bonus, by its ID in game-data's `bonuses.json`. */
-  bonus: string
-  value: number
-  /** How good the roll is, from 0 to 100, with one decimal. */
-  percent: number
 }
 
 export type AdvertWithPlayerPage = {
@@ -702,7 +744,7 @@ export type AdvertWithPlayer = {
   /** Whether the item for sale is identified. Null when someone wants to buy, or when the item has gone from the game since. */
   identified: boolean | null
   /** The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases. */
-  rolls: Array<AdvertRoll> | null
+  rolls: Array<ItemRoll> | null
   /** For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald. */
   price: number
   /** When it was posted, to the minute. */

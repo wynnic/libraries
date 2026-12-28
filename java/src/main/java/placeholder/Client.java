@@ -24,6 +24,7 @@ public final class Client {
     private final Annihilation annihilation;
     private final Weights weights;
     private final GuildColors guildColors;
+    private final SharedItems sharedItems;
     private final Adverts adverts;
     private final Months months;
     private final DataFiles files;
@@ -47,6 +48,7 @@ public final class Client {
         annihilation = new Annihilation(asker);
         weights = new Weights(asker);
         guildColors = new GuildColors(asker);
+        sharedItems = new SharedItems(asker);
         adverts = new Adverts(asker);
         months = new Months(asker, data);
         files = new DataFiles(data, new Folder(settings.folder), clock);
@@ -82,6 +84,10 @@ public final class Client {
 
     public GuildColors guildColors() {
         return guildColors;
+    }
+
+    public SharedItems sharedItems() {
+        return sharedItems;
     }
 
     public Adverts adverts() {

@@ -25,7 +25,7 @@ Every dataset of the API has a case with an ordinary answer and with all that it
 2. Make the `calls` one after the other, and compare each result.
 3. The stand-in answers the first request with the first answer in `requests`, the second with the second, and so on.
 4. At the end, compare what came with `requests`. **It is the whole list, in order.** One request more or less is a failure, so a kept answer or a new try shows in how many there are.
-5. Print the client once it is made, and each error, as fully as the language can. The key, the word `Authorization` and the library's name for `User-Agent` must not be in it.
+5. Print the client once it is made, and each error, as fully as the language can. The key, the word `Authorization` and the library's name for `User-Agent` must not be in it. Nor may the message of an error have the characters that `sharedItems.read` was given.
 6. **Stop at a field or value that you don't know,** unless `notIn` skips the case. Otherwise a case could pass without being checked.
 
 ## Fields

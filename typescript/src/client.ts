@@ -3,8 +3,8 @@ import { sha256, textOf } from './bytes.ts'
 import { Files } from './files.ts'
 import type {
   Advert, AdvertPage, AdvertWithPlayer, AdvertWithPlayerPage, AllGuildsDay, AnnihilationAnswer, CharacterList, GuildAnswer, GuildColorList, GuildDay,
-  GuildDayPage, GuildDetails, GuildList, GuildMemberList, GuildWithNames, Month, MonthList, Player, PlayerAnswer, PlayerList, TerritoryChange,
-  TerritoryChangePage, TerritoryMap, WeightList, WorldEventList, WorldHour, WorldHourPage, WorldList, WorldRun, WorldRunPage,
+  GuildDayPage, GuildDetails, GuildList, GuildMemberList, GuildWithNames, Month, MonthList, Player, PlayerAnswer, PlayerList, SharedItem,
+  TerritoryChange, TerritoryChangePage, TerritoryMap, WeightList, WorldEventList, WorldHour, WorldHourPage, WorldList, WorldRun, WorldRunPage,
 } from './live-types.ts'
 import { Pages, type Some } from './pages.ts'
 import { requests, type Get, type Settings } from './request.ts'
@@ -40,6 +40,7 @@ export class Client {
   readonly annihilation: Annihilations
   readonly weights: Weights
   readonly guildColors: GuildColors
+  readonly sharedItems: SharedItems
   readonly adverts: Adverts
   readonly months: Months
   readonly files: Files
@@ -56,6 +57,7 @@ export class Client {
     this.annihilation = new Annihilations(get)
     this.weights = new Weights(get)
     this.guildColors = new GuildColors(get)
+    this.sharedItems = new SharedItems(get)
     this.adverts = new Adverts(get, withKey)
     // The files of a month never change, and their address has no limit. The key is only for the API.
     this.months = new Months(get, requests({ ...settings, key: undefined, apiAddress: settings.dataAddress ?? DATA_ADDRESS }))
@@ -207,6 +209,20 @@ class GuildColors {
   /** The colours of guilds on the map of Wynntils. Credit Wynntils if you use them. */
   all(): Promise<GuildColorList> {
     return this.#get('/guild-colors/v1')
+  }
+}
+
+class SharedItems {
+  readonly #get: Get
+  constructor(get: Get) { this.#get = get }
+
+  /**
+   * An item that a player shared in the chat with the mod Wynntils, with its rolls. Give it only the characters of the item, never the rest of the message, which can be private.
+   * The pattern that finds them in a message is in the API's docs, at `/docs#tag/shared-items`.
+   * One that can't be read is an `ApiError`, with a type such as `/errors#broken-item`, `/errors#newer-format` or `/errors#unsupported-item`.
+   */
+  read(characters: string): Promise<SharedItem> {
+    return this.#get('/shared-items/v1', { item: characters })
   }
 }
 

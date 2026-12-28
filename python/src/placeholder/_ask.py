@@ -146,7 +146,8 @@ class Api:
 
     def get(self, path: str, query: Query | None = None, read: Callable[[bytes], Any] = json.loads, waited: Waited | None = None) -> Any:
         """Reads JSON unless `read` says otherwise."""
-        asked = urlencode({name: _text(value) for name, value in (query or {}).items() if value is not None})
+        # Half a character becomes a question mark, as in Java. Python's own error would show the text.
+        asked = urlencode({name: _text(value) for name, value in (query or {}).items() if value is not None}, errors="replace")
         url = f"{self._base}{path}?{asked}" if asked else self._base + path
 
         def read_or_fail(body: bytes) -> Any:

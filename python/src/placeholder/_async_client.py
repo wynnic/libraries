@@ -134,6 +134,16 @@ class GuildColors(Subject[_client.GuildColors]):
         return await self._background.run(lambda: self._plain.all())
 
 
+class SharedItems(Subject[_client.SharedItems]):
+    async def read(self, characters: str) -> live.SharedItem:
+        """
+        An item that a player shared in the chat with the mod Wynntils, with its rolls. Give it only the characters of the item, never the rest of the message, which can be private.
+        The pattern that finds them in a message is in the API's docs, at `/docs#tag/shared-items`.
+        One that can't be read is an `ApiError`, with a type such as `/errors#broken-item`, `/errors#newer-format` or `/errors#unsupported-item`.
+        """
+        return await self._background.run(lambda: self._plain.read(characters))
+
+
 class Adverts(Subject[_client.Adverts]):
     def all(self, *, limit: int | None = None, after: str | None = None) -> AsyncPages[live.Advert, live.AdvertPage]:
         """Items that players want to sell or buy now, newest first. Stop showing what isn't in it any more."""
@@ -317,6 +327,7 @@ class AsyncClient(Closes):
         self.annihilation = Annihilations(self._background, plain.annihilation)
         self.weights = Weights(self._background, plain.weights)
         self.guild_colors = GuildColors(self._background, plain.guild_colors)
+        self.shared_items = SharedItems(self._background, plain.shared_items)
         self.adverts = Adverts(self._background, plain.adverts)
         self.months = Months(self._background, plain.months)
         self.files = Files(self._background, plain.files)

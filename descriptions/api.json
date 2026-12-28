@@ -3079,6 +3079,321 @@
         }
       }
     },
+    "/shared-items/v1": {
+      "get": {
+        "operationId": "readSharedItem",
+        "summary": "An item that someone shared from Wynntils",
+        "description": "Players with the mod [Wynntils](https://wynntils.com) can share an item in the chat. The mod writes it as a row of characters that look like empty boxes to everyone else. Send them here to get the item, with its rolls, powders and rerolls.\n\nSend only those characters, which go from U+F0000 to U+10FFFF. This pattern finds each item in a message:\n\n- JavaScript: `/[\\u{F0000}-\\u{10FFFF}]+/gu`\n- Python: `\"[\\U000F0000-\\U0010FFFF]+\"`\n- Java: `\"[\\\\x{F0000}-\\\\x{10FFFF}]+\"`\n\nThen encode them for the URL, with `encodeURIComponent` or what your language has for it. Never send the rest of the message: we don't need it, and it can be private. [Start here](/start#shared-items) has a whole program.\n\nWe read gear, tomes and charms, in all four versions of the format. We can't read crafted items and mounts. `item` leads to the same item in our item files, also when several items have the same name. We look for new item files every half hour, so an item from a new game update can be unknown for a while.\n\nOur API doesn't store or log the item, or who asked for it. The format is made by Wynntils. We aren't part of Wynntils, so ask us and not them if an answer is wrong.\n\nAnswers may be cached for 300 seconds.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "item",
+            "schema": {
+              "type": "string",
+              "description": "The characters of one shared item, 256 at most."
+            },
+            "required": true,
+            "description": "The characters of one shared item, 256 at most."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              },
+              "ETag": {
+                "required": true,
+                "description": "Send it as `If-None-Match` next time.",
+                "schema": {
+                  "type": "string",
+                  "description": "Send it as `If-None-Match` next time."
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "description": "For how many seconds you may keep this answer, in `max-age`. With `no-cache`, ask again each time.",
+                "schema": {
+                  "type": "string",
+                  "description": "For how many seconds you may keep this answer, in `max-age`. With `no-cache`, ask again each time."
+                }
+              },
+              "Age": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many seconds old this copy already is, when it comes from a cache between us. Take them off `max-age`."
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "We can't read this item. The `type` says whether it is damaged, in a newer format, of a kind that we don't read, or not an item at all.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Our item files have nothing with its name.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from your IP address.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds to wait."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "It's a problem on our side.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "We don't have the item files yet.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/months/v1": {
       "get": {
         "operationId": "listMonths",
@@ -5659,7 +5974,7 @@
         "properties": {
           "type": {
             "type": "string",
-            "description": "What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are `/errors#invalid-request`, `/errors#unknown-number`, `/errors#key-needed`, `/errors#key-refused`, `/errors#no-access`, `/errors#secret-key-needed`, `/errors#rules-not-accepted`, `/errors#unknown-territory`, `/errors#unknown-guild`, `/errors#unknown-player`, `/errors#unknown-world`, `/errors#day-not-recorded`, `/errors#unknown-file`, `/errors#unknown-address`, `/errors#read-only`, `/errors#too-many-requests`, `/errors#server-error`, `/errors#keys-not-checked`, `/errors#adverts-not-known`, `/errors#source-silent`, `/errors#wynncraft-silent`, `/errors#lookups-used-up`, `/errors#players-not-ready`, `/errors#nothing-recorded`."
+            "description": "What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are `/errors#invalid-request`, `/errors#unknown-number`, `/errors#broken-item`, `/errors#newer-format`, `/errors#unsupported-item`, `/errors#key-needed`, `/errors#key-refused`, `/errors#no-access`, `/errors#secret-key-needed`, `/errors#rules-not-accepted`, `/errors#unknown-territory`, `/errors#unknown-guild`, `/errors#unknown-player`, `/errors#unknown-item`, `/errors#unknown-world`, `/errors#day-not-recorded`, `/errors#unknown-file`, `/errors#unknown-address`, `/errors#read-only`, `/errors#request-unfinished`, `/errors#too-many-requests`, `/errors#request-too-long`, `/errors#server-error`, `/errors#keys-not-checked`, `/errors#adverts-not-known`, `/errors#source-silent`, `/errors#wynncraft-silent`, `/errors#lookups-used-up`, `/errors#players-not-ready`, `/errors#items-not-ready`, `/errors#nothing-recorded`."
           },
           "title": {
             "type": "string",
@@ -6850,6 +7165,163 @@
           "prefix"
         ]
       },
+      "SharedItem": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/GameItem"
+          },
+          "identified": {
+            "type": "boolean",
+            "description": "Whether the item is identified. An item whose bonuses never vary always is."
+          },
+          "rolls": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemRoll"
+            },
+            "description": "Its rolls, in the order of our item files. A bonus that is the same on every copy isn't in here. Empty when the item isn't identified."
+          },
+          "overall": {
+            "description": "The average of all `percent`, with one decimal. Null when there are no rolls.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "powders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharedPowder"
+            }
+          },
+          "rerolls": {
+            "type": "integer",
+            "description": "How often it was rerolled.",
+            "format": "int64"
+          },
+          "shiny": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShinyCounter"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The counter of a shiny item. Null for any other."
+          },
+          "changed": {
+            "type": "boolean",
+            "description": "True when what was shared no longer fits the item in our files, such as after a game update. `rolls` and `powders` then only have what still fits."
+          },
+          "format": {
+            "type": "integer",
+            "description": "The version of Wynntils' format that it was shared in, from 1 to 4 today.",
+            "format": "int64"
+          },
+          "itemFiles": {
+            "type": "string",
+            "description": "The version of our item files that we read it with."
+          }
+        },
+        "required": [
+          "item",
+          "identified",
+          "rolls",
+          "overall",
+          "powders",
+          "rerolls",
+          "shiny",
+          "changed",
+          "format",
+          "itemFiles"
+        ]
+      },
+      "GameItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Which of game-data's files it is in, such as `gear`. New ones can appear."
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Its ID in that file."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "As the game shows it. Several items can have the same one."
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name"
+        ]
+      },
+      "ItemRoll": {
+        "type": "object",
+        "properties": {
+          "bonus": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The bonus, by its ID in game-data's `bonuses.json`."
+          },
+          "value": {
+            "type": "number"
+          },
+          "percent": {
+            "type": "number",
+            "description": "How good the roll is, from 0 to 100, with one decimal."
+          }
+        },
+        "required": [
+          "bonus",
+          "value",
+          "percent"
+        ]
+      },
+      "SharedPowder": {
+        "type": "object",
+        "properties": {
+          "element": {
+            "type": "string",
+            "description": "`earth`, `thunder`, `water`, `fire` or `air`. New ones can appear."
+          },
+          "tier": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "element",
+          "tier"
+        ]
+      },
+      "ShinyCounter": {
+        "type": "object",
+        "properties": {
+          "stat": {
+            "description": "What it counts, by its ID in game-data's `shiny-stats.json`. Null when that file doesn't have it yet.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "stat",
+          "amount"
+        ]
+      },
       "MonthList": {
         "type": "object",
         "properties": {
@@ -7955,7 +8427,7 @@
               "null"
             ],
             "items": {
-              "$ref": "#/components/schemas/AdvertRoll"
+              "$ref": "#/components/schemas/ItemRoll"
             }
           },
           "price": {
@@ -7986,7 +8458,7 @@
           "kind": {
             "type": "string",
             "minLength": 1,
-            "description": "Which of game-data's files it is in, such as `gear`."
+            "description": "Which of game-data's files it is in, such as `gear`. New ones can appear."
           },
           "id": {
             "type": "string",
@@ -8002,28 +8474,6 @@
           "kind",
           "id",
           "name"
-        ]
-      },
-      "AdvertRoll": {
-        "type": "object",
-        "properties": {
-          "bonus": {
-            "type": "string",
-            "minLength": 1,
-            "description": "The bonus, by its ID in game-data's `bonuses.json`."
-          },
-          "value": {
-            "type": "number"
-          },
-          "percent": {
-            "type": "number",
-            "description": "How good the roll is, from 0 to 100, with one decimal."
-          }
-        },
-        "required": [
-          "bonus",
-          "value",
-          "percent"
         ]
       },
       "AdvertWithPlayerPage": {
@@ -8082,7 +8532,7 @@
               "null"
             ],
             "items": {
-              "$ref": "#/components/schemas/AdvertRoll"
+              "$ref": "#/components/schemas/ItemRoll"
             }
           },
           "price": {

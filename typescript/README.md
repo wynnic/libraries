@@ -38,6 +38,7 @@ Open data needs no key. Make one client and use it everywhere. It keeps answers 
 | `annihilation.next()` | When Prelude to Annihilation starts | `/annihilation/v1` |
 | `weights.all()` | How much each bonus of an item counts | `/weights/v1` |
 | `guildColors.all()` | Colours on the map of Wynntils | `/guild-colors/v1` |
+| `sharedItems.read(characters)` | An item that a player shared from Wynntils. Send only its characters, never the whole message | `/shared-items/v1` |
 | `adverts.all()` | What players sell and buy now. In pages | `/adverts/v1` |
 | `adverts.withPlayers()` (secret key) | The same, with who posted each one. In pages | `/adverts/v1/with-players` |
 | `months.all()` | Finished months and their files | `/months/v1` |

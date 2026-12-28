@@ -77,9 +77,9 @@ Write what was wrong in `CHANGELOG.md`, in the part of the bad version too.
 
 Only once, and in this order. A person does all of it.
 
-**1. The addresses.** The libraries still ask the test addresses of the API and the data files, in `typescript/src/about.ts`, `python/src/wynnic/_about.py`, `java/src/main/java/com/wynnic/About.java` and `java/README.md`. A release stops while they are there. If the GitHub organisation is to be renamed, do it now, because the settings below contain its name. Then replace `wynnfrastructure` everywhere in this repository, also in the three copies of `LICENSE`.
+**1. The addresses.** The libraries still ask the test addresses of the API and the data files, in `typescript/src/about.ts`, `python/src/wynnic/_about.py`, `java/src/main/java/com/wynnic/About.java` and `java/README.md`. A release stops while they are there. The same goes for `"private": true` in `typescript/package.json` and the line `classifiers` in `python/pyproject.toml`, which keep a package from going out by accident. Take those out for the first release.
 
-The API counts requests by the names of the libraries, in `src/library-requests.ts` in its repository. Release the API first.
+Release the API first, because it counts the requests of each library. Its docs show the libraries once its setting `LIBRARIES_SINCE` has the day of the release. Before that, set `VERSION` in its `src/libraries.ts` to the version that came out, or the docs tell people to install one that doesn't exist.
 
 In each README, take out "It is not released yet" and "Later you install it with" when that library comes out. The same goes for "work after the first release" in the one for Java.
 
@@ -106,7 +106,7 @@ In each README, take out "It is not released yet" and "Later you install it with
 3. Let the workflow stage versions, but not publish them. `--allow-publish` must not be there:
 
    ```sh
-   npm trust github wynnic --repo <owner>/<repository> --file release-npm.yml --allow-stage-publish
+   npm trust github wynnic --repo wynnic/libraries --file release-npm.yml --allow-stage-publish
    npm logout
    ```
 

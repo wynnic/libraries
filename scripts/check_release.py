@@ -67,7 +67,6 @@ def problems(tag: str, folder: Path) -> Iterator[str]:
             if ending == "-javadoc.jar":
                 if not name.endswith(".html"):
                     continue
-                content = re.sub(rb"place[h]older=", b"", content)
             if found := UNWANTED_TEXT.search(content):
                 yield f"{package.name} has {found[0].decode()!r} in {name}"
 

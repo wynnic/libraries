@@ -1,11 +1,12 @@
 {
   "name": "wynnic",
   "version": "0.0.0",
-  "description": "Territories, guilds, worlds and more of Wynncraft, now and in the past. Not official.",
+  "private": true,
+  "description": "Territories, guilds, worlds and more of Wynncraft, now and in the past. Wynnic is an unofficial community project. It isn't made or run by Wynncraft.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/wynnfrastructure/libraries.git",
+    "url": "git+https://github.com/wynnic/libraries.git",
     "directory": "typescript"
   },
   "type": "module",

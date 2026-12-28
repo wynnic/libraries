@@ -26,7 +26,9 @@ const { name, version } = JSON.parse(readFileSync(new URL('../package.json', imp
 const LIBRARY = `${name}-typescript/${version}`
 
 for (const { file, text } of caseFiles) {
-  const { about, notIn } = known(JSON.parse(text))
+  const one: Case = JSON.parse(text)
+  const { about, notIn } = one
+  if (!notIn?.typescript) known(one)
   test(`${file}: ${about}`, { skip: notIn?.typescript }, async (t) => {
     const server = await standIn()
     t.after(server.close)
@@ -121,5 +123,4 @@ function known(one: Case) {
     only(call.fails, 'error', 'type', 'status', 'detail', 'requestId', 'seconds')
     assert.ok(call.fails.error in ERRORS)
   }
-  return one
 }

@@ -24,6 +24,14 @@ public final class Guilds {
         return asker.get("/guilds/v1/" + Asker.encoded(uuid), Live.GuildAnswer.class, Live.GuildAnswer::data);
     }
 
+    /**
+     * A guild now, with its members. It needs a key. {@code leftOut} says how many members asked us to leave them out.
+     * When our API is full or can't be reached, the call fails with a {@link BusyException}.
+     */
+    public CompletableFuture<Live.GuildMemberList> members(String uuid) {
+        return asker.lookUp("guild/uuid/" + Asker.encodedSmall(uuid) + "?identifier=uuid", "/guilds/v1/" + Asker.encoded(uuid) + "/members", Live.GuildMemberList.class, Function.identity());
+    }
+
     /** A guild's totals for each day, newest first. Subtract two days to know what it gained. */
     public Pages<Live.GuildDay, Live.GuildDayPage> days(String uuid) {
         return new Pages<>(asker, DAYS, "/guilds/v1/" + Asker.encoded(uuid) + "/days");

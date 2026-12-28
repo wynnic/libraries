@@ -16,12 +16,11 @@ class Example {
 Ragni: Aequitas
 ```
 
-You need no key. Make one `Client` and use it everywhere. It keeps answers in memory for as long as the API says, so you can call it as often as you like, and everybody who asks gets the same object: don't change a list that you get. It tries again up to two times after a lost connection, and new fields and values in the API cause no error. Data from Wynnpool and Wynntils comes with a `source`: whom to credit, and the licence.
+Only players and members of guilds need a key. Make one `Client` and use it everywhere. It keeps answers in memory for as long as the API says, so you can call it as often as you like, and everybody who asks gets the same object: don't change a list that you get. It tries again up to two times after a lost connection, and new fields and values in the API cause no error. Data from Wynnpool and Wynntils comes with a `source`: whom to credit, and the licence.
 
 ## Add it
 
 These lines are for `build.gradle`, and work after the first release. Take those for your kind of program. Those for Fabric and NeoForge put the library inside your mod, and if several mods bring it, the game takes one version for all. They were [tried in the game](mod-test/README.md).
-
 ```groovy
 repositories { mavenCentral() }
 dependencies {
@@ -40,18 +39,22 @@ No call holds up the game. Each gives a `CompletableFuture`, and files are read 
 import net.minecraft.client.Minecraft;
 import placeholder.*;
 class MyMod {
-    static final Client API = new Client(new Settings().program("my-mod/1.0"));
-    static void showGuilds(String prefix) {
-        API.guilds().find(new GuildSearch().prefix(prefix)).whenComplete((guilds, error) -> Minecraft.getInstance().execute(() -> {
-            if (error != null) System.out.println(error.getMessage());
-            else guilds.forEach(guild -> System.out.println(guild.name()));
+    static final Client API = new Client(new Settings().program("my-mod/1.0").key("platform_public_of-your-project"));
+    static void showMembers(String guild) {
+        API.guilds().members(guild).whenComplete((members, error) -> Minecraft.getInstance().execute(() -> {
+            var busy = BusyException.in(error);
+            if (error == null) members.data().forEach(member -> System.out.println(member.player().name()));
+            else System.out.println(busy == null ? error.getMessage() : busy.getMessage() + " Or ask " + busy.address());
         }));
     }
 }
 ```
 
-Mod sites want to know what a mod sends. Put this on your page, with your own reason. Leave out the second address if you read no data files or months:
+**When our API is full or can't be reached, a call for players or members is "busy".** `BusyException.in(error)` finds that wherever you are in a chain of calls, and gives null for any other error. It comes in place of a `LimitException` or a `NoAnswerException`, which is then its cause. It has `seconds()`, null if nobody knows, and `address()`, where Wynncraft answers the same in a form of its own. The library never asks there. If your mod does, name `api.wynncraft.com` on its page, send no key, and keep to Wynncraft's own limits. A refused key or an unknown player is an ordinary error.
 
+**A mod that others download gets a public key,** because everybody who has the mod can read it. **Never put a secret key in it:** that one is only for your own server. An owner of your project creates keys, and first accepts the rules for data about players. What a player hides is null, and `hides` says so: don't show it as zero. These answers are never written to disk.
+
+Mod sites want to know what a mod sends. Put this on your page, with your own reason. Leave out the second address if you read no data files or months. If you look up players or members, add that it sends their UUID or name, or that of the guild:
 > This mod contacts api-test.scyu.dev and data-test.scyu.dev to show who holds each territory. It sends what it asks for and the name and version of the mod, but not who you are. Like every server, they see your IP address.
 
 ## Methods
@@ -59,19 +62,17 @@ Mod sites want to know what a mod sends. Put this on your page, with your own re
 | Method | What you get | Address |
 |---|---|---|
 | `territories().now()`, `territories().at(time)` | Who holds each territory, now or at a moment | `/territories/v1` |
-| `territories().changes(new ChangeSearch()…)` | Captures, newest first. In pages | `/territories/v1/changes` |
-| `territories().changesSince(place)` | One page of what came after a place | `/territories/v1/changes?since=` |
+| `territories().changes(new ChangeSearch()…)`, `territories().changesSince(place)` | Captures, newest first. In pages. `changesSince(place)` gives one page of what came after a place | `/territories/v1/changes` |
 | `guilds().find(new GuildSearch()…)` | A list, because several guilds can fit | `/guilds/v1` |
-| `guilds().get(uuid)`, `guilds().days(uuid)` | One guild with its earlier names, and its totals for each day. The totals come in pages | `/guilds/v1/{uuid}`, and `/days` after it |
-| `guilds().onDay(day)` | The totals of all guilds on one day | `/guilds/v1/days/{day}` |
+| `guilds().get(uuid)`, `guilds().days(uuid)`, `guilds().onDay(day)` | One guild with its earlier names. Its totals for each day, in pages. The totals of all guilds on one day | `/guilds/v1/{uuid}`, `/guilds/v1/{uuid}/days`, `/guilds/v1/days/{day}` |
+| `guilds().members(uuid)` | With a key: a guild now, and its members | `/guilds/v1/{uuid}/members` |
+| `players().find(name)`, `players().get(uuid)`, `players().characters(uuid)` | With a key: a list, because several players can have had a name. One player. Their characters | `/players/v1`, `/players/v1/{uuid}`, and `/characters` after it |
 | `worlds().now()`, `worlds().hours(new HourSearch()…)`, `worlds().runs(world)` | Worlds with their age and players. In pages: players in each hour, and when each world was seen | `/worlds/v1`, and `/hours` or `/runs` after it |
-| `worldEvents().all()`, `annihilation().next()` | World events, and Prelude to Annihilation | `/world-events/v1`, `/annihilation/v1` |
-| `weights().all()`, `guildColors().all()` | How much each bonus counts, and colours of guilds | `/weights/v1`, `/guild-colors/v1` |
-| `adverts().all()` | What players sell and buy now. In pages | `/adverts/v1` |
+| `worldEvents().all()`, `annihilation().next()`, `weights().all()`, `guildColors().all()` | World events, Prelude to Annihilation, how much each bonus counts, and colours of guilds | `/world-events/v1`, `/annihilation/v1`, `/weights/v1`, `/guild-colors/v1` |
+| `adverts().all()`, `adverts().withPlayers()` | What players sell and buy now. In pages. With a secret key also who | `/adverts/v1`, and `/with-players` after it |
 | `months().all()`, `months().file("2026-12", 1, "changes.csv.gz")` | Finished months, and one file as text, unpacked and checked | `/months/v1` |
 | `files().gear()`, `files().tools()`, `files().ingredients()`, `files().materials()`, `files().recipes()`, `files().sets()`, `files().tomes()`, `files().charms()`, `files().majorIds()`, `files().bonuses()`, `files().attackSpeeds()`, `files().history()`, `files().historyBeforeWynn2()`, `files().abilities()`, `files().archetypes()`, `files().aspects()` | Whole data files with full types, such as `List<Data.Gear>` | data: `/items/v1/`, and `/abilities/v1/` for the last three |
-| `files().markers()`, `files().gatheringNodes()`, `files().worldEvents()`, `files().timeTrials()`, `files().camps()`, `files().raids()`, `files().territories()` | The same | data: `/map/v1/` |
-| `files().mountFood()`, `files().mountColours()`, `files().shinyStats()`, `files().seaskipperDestinations()` | The same, from Wynntils | data: `/wynntils/v1/` |
+| `files().markers()`, `files().gatheringNodes()`, `files().worldEvents()`, `files().timeTrials()`, `files().camps()`, `files().raids()`, `files().territories()`, `files().mountFood()`, `files().mountColours()`, `files().shinyStats()`, `files().seaskipperDestinations()` | The same. The last four are from Wynntils | data: `/map/v1/`, and `/wynntils/v1/` for the last four |
 | `files().itemSources()`, `files().lootrunTasks()` | Not for commercial use, CC BY-NC-SA 4.0 | data: `/noncommercial/v1/` |
 | `files().lootPools()`, `files().changelog("items")`, `files().corrections()` | What gives which loot, what changed in a dataset, and mistakes that are put right | data: `/loot/v1/`, each dataset, `/corrections.json` |
 
@@ -80,9 +81,8 @@ A file is fetched once for each version, and compared with the SHA-256 in the ma
 **Results in pages** come with `toList()`, or one by one with `forEach`, which loads the next page when it needs it. `forEachWhile` stops when you give `false`, and `forEachPage` gives whole pages, which can also say which times were recorded. **To miss no capture,** save the `next` of `changesSince` and go on from there, also after a restart:
 
 ```java
-var changes = new Client().territories().changes(new ChangeSearch().territory("Ragni").guild("77fe2851-1e3b-4b78-9a95-6295f1ead642")
-        .from(Instant.parse("2026-12-25T00:00:00Z")).to(Instant.parse("2027-01-01T00:00:00Z")));
-changes.forEach(change -> System.out.println(change.at() + " " + change.territory())).join();
+var week = new ChangeSearch().territory("Ragni").guild("77fe2851-1e3b-4b78-9a95-6295f1ead642").from(Instant.parse("2026-12-25T00:00:00Z")).to(Instant.parse("2027-01-01T00:00:00Z"));
+new Client().territories().changes(week).forEach(change -> System.out.println(change.at() + " " + change.territory())).join();
 ```
 
 ## Errors and settings
@@ -96,4 +96,4 @@ api.guilds().onDay("2026-12-01").whenComplete((day, error) -> {
 }).exceptionally(error -> null).join();
 ```
 
-**At a limit it doesn't wait** unless you set `longestWait`, for all waits of one call together. With `moreTries(0)` it never asks again. `httpClient` takes an `HttpClient` of your own, and `dataAddress` and `apiAddress` change where requests go. Each request names the library, its version and your `program`. A `key` goes only to our API and is never in an error. Never put a secret key in a mod.
+**At a limit it doesn't wait** unless you set `longestWait`, for all waits of one call together. With `moreTries(0)` it never asks again. `httpClient` takes an `HttpClient` of your own, and `dataAddress` and `apiAddress` change where requests go. Each request names the library, its version and your `program`. A `key` goes only to our API and is never in an error.

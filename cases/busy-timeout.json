@@ -1,0 +1,35 @@
+{
+  "about": "A lookup without an answer in time is busy.",
+  "notIn": {
+    "python": "Only Java has the answer \"busy\", for mods on the computers of players.",
+    "typescript": "Only Java has the answer \"busy\", for mods on the computers of players."
+  },
+  "client": {
+    "key": "platform_public_only-for-these-cases",
+    "timeout": 0.3,
+    "moreTries": 0
+  },
+  "requests": [
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667/members",
+      "answer": {
+        "delay": 2,
+        "body": {}
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.members",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "fails": {
+        "error": "busy",
+        "seconds": null,
+        "address": "https://api.wynncraft.com/v3/guild/uuid/0dd24dcc-370c-4e27-a1b4-2dfa92e76667?identifier=uuid"
+      },
+      "within": 1.5
+    }
+  ]
+}

@@ -54,6 +54,10 @@ class CasesTest {
             Map.entry("guilds.get", (api, with) -> api.guilds().get(with.get(0).getAsString())),
             Map.entry("guilds.days", (api, with) -> inPages(api.guilds().days(with.get(0).getAsString()), optionsAt(1, with))),
             Map.entry("guilds.onDay", (api, with) -> api.guilds().onDay(with.get(0).getAsString())),
+            Map.entry("guilds.members", (api, with) -> api.guilds().members(with.get(0).getAsString())),
+            Map.entry("players.find", (api, with) -> api.players().find(with.get(0).getAsString())),
+            Map.entry("players.get", (api, with) -> api.players().get(with.get(0).getAsString())),
+            Map.entry("players.characters", (api, with) -> api.players().characters(with.get(0).getAsString())),
             Map.entry("worlds.now", (api, with) -> api.worlds().now()),
             Map.entry("worlds.hours", (api, with) -> inPages(api.worlds().hours(hoursIn(optionsAt(0, with))), optionsAt(0, with))),
             Map.entry("worlds.runs", (api, with) -> inPages(runsIn(api, optionsAt(0, with)), optionsAt(0, with))),
@@ -62,12 +66,13 @@ class CasesTest {
             Map.entry("weights.all", (api, with) -> api.weights().all()),
             Map.entry("guildColors.all", (api, with) -> api.guildColors().all()),
             Map.entry("adverts.all", (api, with) -> inPages(api.adverts().all(), optionsAt(0, with))),
+            Map.entry("adverts.withPlayers", (api, with) -> inPages(api.adverts().withPlayers(), optionsAt(0, with))),
             Map.entry("months.all", (api, with) -> api.months().all()),
             Map.entry("months.file", (api, with) -> api.months().file(with.get(0).getAsString(), with.get(1).getAsInt(), with.get(2).getAsString())),
             Map.entry("files.gear", (api, with) -> with.isEmpty() ? api.files().gear() : api.files().gear(versionIn(optionsAt(0, with)))));
 
     private static final Map<String, Class<? extends Exception>> ERRORS =
-            Map.of("api", ApiException.class, "limit", LimitException.class, "no-answer", NoAnswerException.class);
+            Map.of("api", ApiException.class, "limit", LimitException.class, "no-answer", NoAnswerException.class, "busy", BusyException.class);
 
     @TempDir
     static Path folders;
@@ -179,6 +184,11 @@ class CasesTest {
             fields.put("detail", no.detail());
             fields.put("requestId", no.requestId());
             fields.put("seconds", no.seconds());
+            assertSame(fails, GSON.toJsonTree(fields), "");
+        } else if (error instanceof BusyException busy) {
+            var fields = new HashMap<String, Object>();
+            fields.put("seconds", busy.seconds());
+            fields.put("address", busy.address().toString());
             assertSame(fails, GSON.toJsonTree(fields), "");
         } else {
             assertEquals(Set.of(), fails.keySet());
@@ -316,7 +326,7 @@ class CasesTest {
                     var name = step.get("call").getAsString();
                     assertTrue(METHODS.containsKey(name), "This runner doesn't know the call " + name);
                     assertTrue(step.has("gives") != step.has("fails"), "A call either gives something or fails");
-                    if (step.has("fails")) allowOnly(step.getAsJsonObject("fails"), "error", "type", "status", "detail", "requestId", "seconds");
+                    if (step.has("fails")) allowOnly(step.getAsJsonObject("fails"), "error", "type", "status", "detail", "requestId", "seconds", "address");
                 }
             }
         }

@@ -38,14 +38,15 @@ class SharedCases(unittest.TestCase):
     client: type[Client] | type[AsyncClient] = Client
 
     def run_case(self, text: str) -> None:
+        not_in = json.loads(text).get("notIn", {})
+        if "python" in not_in:
+            self.skipTest(not_in["python"])
         check_known(json.loads(text))
         server = StandIn()
         self.addCleanup(server.close)
         for place, address in server.addresses.items():
             text = text.replace(f"{{{place}}}", address)
         case = json.loads(text.replace("{library}", LIBRARY))
-        if "python" in case.get("notIn", {}):
-            self.skipTest(case["notIn"]["python"])
         requests = server.expected = case.get("requests", [])
 
         settings = in_python(case.get("client", {}))

@@ -19,6 +19,7 @@ import java.time.InstantSource;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -104,6 +105,11 @@ final class Asker {
         return URLEncoder.encode(text, StandardCharsets.UTF_8).replace("+", "%20");
     }
 
+    /** As our API writes names and UUIDs when it asks Wynncraft. */
+    static String encodedSmall(String text) {
+        return encoded(text.toLowerCase(Locale.ROOT));
+    }
+
     static String time(Instant time) {
         return time == null ? null : time.truncatedTo(ChronoUnit.MILLIS).toString();
     }
@@ -121,6 +127,13 @@ final class Asker {
             separator = '&';
         }
         return ask(url.toString(), (body) -> part.apply(json(body, type)), true);
+    }
+
+    /** Like `get`, for what Wynncraft can answer too. `atWynncraft` is where: we only pass it on. */
+    <Whole, Part> CompletableFuture<Part> lookUp(String atWynncraft, String path, Class<Whole> type, Function<Whole, Part> part, String... query) {
+        var result = new CompletableFuture<Part>();
+        get(path, type, part, query).whenComplete((answer, error) -> finish(result, answer, BusyException.orSame(error, atWynncraft)));
+        return result;
     }
 
     /**

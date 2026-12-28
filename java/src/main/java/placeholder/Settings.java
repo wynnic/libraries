@@ -16,7 +16,7 @@ public final class Settings {
     String dataAddress = About.DATA_ADDRESS;
     Path folder;
 
-    /** A key of your project. Open data needs none. Never put a secret key in a mod. */
+    /** A key of your project. Open data needs none. A program that others download gets a public key. A secret key is only for your own server: never put it in a mod. */
     public Settings key(String key) {
         this.key = key;
         return this;

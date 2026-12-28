@@ -26,7 +26,7 @@ Every open dataset of the API has a case with an ordinary answer and with all th
 3. The stand-in answers the first request with the first answer in `requests`, the second with the second, and so on.
 4. At the end, compare what came with `requests`. **It is the whole list, in order.** One request more or less is a failure, so a kept answer or a new try shows in how many there are.
 5. After each error, print it as fully as the language can. The key, the word `Authorization` and the library's name for `User-Agent` must not be in it.
-6. **Stop at a field or value that you don't know.** Otherwise a case could pass without being checked.
+6. **Stop at a field or value that you don't know,** unless `notIn` skips the case. Otherwise a case could pass without being checked.
 
 ## Fields
 
@@ -58,7 +58,7 @@ Every open dataset of the API has a case with an ordinary answer and with all th
 | `call` | Subject and method as in TypeScript. Other languages change the spelling, so `changesSince` is `changes_since` in Python |
 | `with` | The arguments in order. A time is text here. An object is a set of named arguments |
 | `gives` | The result. Compare only the fields that are named, at every depth. Lists must have the same length. `null` means null |
-| `fails` | `error` is `api` (an answer that says no), `limit` (a kind of `api`) or `no-answer`. Compare the fields that are named: `type`, `status`, `detail`, `requestId`, and `seconds`, which is how long to wait and null if the answer didn't say |
+| `fails` | `error` is `api` (an answer that says no), `limit` (a kind of `api`), `no-answer`, or `busy`, which only lookups in Java have. Compare the fields that are named: `type`, `status`, `detail`, `requestId`, and `seconds`, which is how long to wait and null if the answer didn't say. `busy` only has `seconds` and `address`: where Wynncraft answers the same |
 | `take` | Only for a method whose results come in pages. Stop after this many. Without it, read all of them. `gives` is a list either way |
 | `byPage` | `true`, also only for such a method: read whole pages, so `gives` is a list of pages |
 | `within` | The result comes in fewer seconds than this. This shows that an error came at once |
@@ -77,13 +77,5 @@ Every open dataset of the API has a case with an ordinary answer and with all th
 |---|---|
 | `{library}` | Name and version for `User-Agent`, such as `placeholder-typescript/0.0.0` |
 | `{api}`, `{data}`, `{elsewhere}` | The three addresses of the stand-in, such as `http://127.0.0.1:50123` |
-
-## Agreed, but not used yet
-
-No case has these yet, so no runner knows them. Whoever writes the first case with one adds it to the runners that exist, and moves it to the tables above.
-
-| Where | Field | Meaning |
-|---|---|---|
-| `fails` | `error: "busy"` | For lookups in Java, with `seconds` and `address` |
 
 A SHA-256 is always of `text` or `base64`, never of `body`, because languages write JSON differently.

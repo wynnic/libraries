@@ -21,6 +21,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -32,6 +33,7 @@ import org.junit.jupiter.api.io.TempDir;
 class ReadmeTest {
     private static final Pattern EXAMPLE = Pattern.compile("```java\n(.+?)```", Pattern.DOTALL);
     private static final String IMPORTS = "import java.time.*;\nimport placeholder.*;\n";
+    private static final String GUILD = "0dd24dcc-370c-4e27-a1b4-2dfa92e76667";
 
     @TempDir
     Path folder;
@@ -54,8 +56,16 @@ class ReadmeTest {
 
     @Test
     void theExampleForAModGoesBackToTheThreadOfTheGame() throws Exception {
-        assertEquals("Aequitas\nAnother Guild\n", run("MyMod", examples.get(1), "MyMod.showGuilds(\"Aeq\"); net.minecraft.client.Minecraft.DONE.get(10, java.util.concurrent.TimeUnit.SECONDS);"));
-        assertTrue(Minecraft.DONE.isDone());
+        assertEquals("ExamplePlayer\n", runInAMod(StandIn.answer(200, null, "{\"data\":[{\"player\":{\"name\":\"ExamplePlayer\"}}]}")));
+        assertEquals("The API can't answer now. Try again in 20 s. Or ask https://api.wynncraft.com/v3/guild/uuid/" + GUILD + "?identifier=uuid\n",
+                runInAMod(StandIn.answer(503, Map.of("Retry-After", "20"), "")));
+        assertFalse(runInAMod(StandIn.answer(404, null, "")).contains("wynncraft"));
+    }
+
+    private String runInAMod(StandIn.Answer answer) throws Exception {
+        Minecraft.start();
+        var statements = "MyMod.showMembers(\"" + GUILD + "\"); net.minecraft.client.Minecraft.awaitTask();";
+        return run("MyMod", examples.get(1), statements, List.of(new StandIn.Request(null, "/guilds/v1/" + GUILD + "/members", null, null, null, answer)));
     }
 
     @Test
@@ -89,10 +99,14 @@ class ReadmeTest {
         for (var address : List.of(About.API_ADDRESS, About.DATA_ADDRESS)) assertTrue(sentence.contains(URI.create(address).getHost()), address);
     }
 
-    /** Compiles an example and runs it with the answers of the shared cases. Only the addresses are changed. */
     private String run(String name, String example, String statements) throws Exception {
+        return run(name, example, statements, answersInCases());
+    }
+
+    /** Compiles an example and runs it. Only the addresses are changed. */
+    private String run(String name, String example, String statements, List<StandIn.Request> answers) throws Exception {
         try (var server = new StandIn()) {
-            server.answerFrom(answersInCases());
+            server.answerFrom(answers);
             var here = "new Settings().apiAddress(\"" + server.api + "\").dataAddress(\"" + server.data + "\")";
             var run = IMPORTS + "public class Run { public static void run() throws Exception {\n" + statements + "\n} }";
             var files = new ArrayList<String>(List.of("-Xlint:all", "-Werror", "--release", "17", "-proc:none", "-d", folder.toString(), "-cp", System.getProperty("java.class.path")));

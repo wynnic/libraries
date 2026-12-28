@@ -94,7 +94,7 @@ def pull_request(before: dict[str, Any], now: dict[str, Any]) -> str:
         title = "feat!: write the types from descriptions that take something away"
         lines = [
             "> [!WARNING]",
-            "> **This takes something away.** Perhaps an older version of the API or of the data files is running. Then don't merge this.",
+            "> **This takes something away.** Perhaps an older version of the API or of the data files is running. Then don't merge this, but leave it open.",
             "",
         ]
     lines += gone + new + changed

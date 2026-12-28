@@ -16,20 +16,13 @@ def read(name: str) -> Description:
     return description
 
 
-def types_of(description: Description, answer_names: dict[str, str], header: str = "") -> str:
-    """One type for each schema and for each answer. `answer_names` names the answers that the description doesn't."""
-    schemas = dict(description["components"]["schemas"])
+def types_of(description: Description, header: str = "") -> str:
+    """One type for each schema. Every answer has to be one of them, so that no name is made up here."""
     for operation in (one for path in description.get("paths", {}).values() for one in path.values()):
         answer = operation["responses"].get("200", {}).get("content", {}).get("application/json", {}).get("schema")
-        if not answer or "$ref" in answer:
-            continue
-        name = answer_names.get(operation["operationId"])
-        if not name:
+        if answer and "$ref" not in answer and answer.get("format") != "binary":
             raise ValueError(f"The answer of {operation['operationId']} has no name")
-        if name in schemas:
-            raise ValueError(f"Two types are called {name}")
-        schemas[name] = answer
-    only_types = {"openapi": "3.1.0", "info": {"title": "", "version": ""}, "paths": {}, "components": {"schemas": schemas}}
+    only_types = {"openapi": "3.1.0", "info": {"title": "", "version": ""}, "paths": {}, "components": description["components"]}
     options = [
         *("--input-file-type", "openapi", "--output-model-type", "typing.TypedDict", "--target-python-version", "3.11"),
         # New values can appear at any time, so a list of them stays plain text.
@@ -42,17 +35,17 @@ def types_of(description: Description, answer_names: dict[str, str], header: str
     return subprocess.run(writer, input=json.dumps(only_types), capture_output=True, check=True, encoding="utf-8").stdout
 
 
-def written(name: str, description: Description, answer_names: dict[str, str]) -> str:
-    return types_of(description, answer_names, f"# Written by scripts/write_types.py from descriptions/{name}. Don't change it by hand.")
+def written(name: str, description: Description) -> str:
+    return types_of(description, f"# Written by scripts/write_types.py from descriptions/{name}. Don't change it by hand.")
 
 
 def all_types() -> dict[Path, str]:
     package = HERE / "src/placeholder"
-    # Every type of the data files has a name in their description, so only those are written.
+    # Most of its answers are lists, which need no name.
     named = {"components": read("data.json")["components"]}
     return {
-        package / "live.py": written("api.json", read("api.json"), read("answer-names.json")),
-        package / "data.py": written("data.json", named, {}),
+        package / "live.py": written("api.json", read("api.json")),
+        package / "data.py": written("data.json", named),
         package / "_async_client.py": async_client(),
     }
 

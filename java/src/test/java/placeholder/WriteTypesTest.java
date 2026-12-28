@@ -22,7 +22,8 @@ class WriteTypesTest {
 
     @Test
     void valuesThatCanGrowArePlainText() {
-        assertField("String kind", "{'type':'string','enum':['sell','buy']}");
+        assertField("String kind", "{'type':'string','enum':['sell','buy'],'x-extensible-enum':true}");
+        assertField("String kind", "{'type':['string','null'],'enum':['sell',null],'x-extensible-enum':true}");
     }
 
     @Test
@@ -42,7 +43,7 @@ class WriteTypesTest {
 
     @Test
     void aReservedWordHasAnotherNameInCode() {
-        var types = typesWith("{'type':'object','properties':{'class':{'type':'string','description':'Such as mage.'}},'required':['class']}", false);
+        var types = WriteTypes.typesOf(describing(json("{'Thing':{'type':'object','properties':{'class':{'type':'string','description':'Such as mage.'}}}}")), false);
         assertTrue(types.contains("@SerializedName(\"class\") String playerClass"), types);
         assertTrue(types.contains("@param playerClass Such as mage."), types);
     }
@@ -52,8 +53,8 @@ class WriteTypesTest {
         "{'type':'tuple'}",
         "{'description':'Anything'}",
         "{'type':['string','integer']}",
-        "{'type':'object','properties':{'inside':{'oneOf':[{'type':'string'}]}}}",
-        "{'type':'object','properties':{'switch':{'type':'string'}}}",
+        "{'oneOf':[{'type':'string'}]}",
+        "{'type':'object','properties':{'id':{'type':'string'}}}",
         "{'anyOf':[{'type':'string'}],'properties':{}}",
         "{'$ref':'https://example.com/schema.json'}",
     })
@@ -63,11 +64,10 @@ class WriteTypesTest {
     }
 
     @Test
-    void theWriterStopsAtTwoDifferentObjectsWithOneName() {
-        var schemas = json("""
-            {'AdvertItem':{'type':'object','properties':{'id':{'type':'string'}}},
-             'Advert':{'type':'object','properties':{'item':{'type':'object','properties':{'name':{'type':'string'}}}}}}""");
-        assertThrows(IllegalArgumentException.class, () -> WriteTypes.typesOf(describing(schemas), new JsonObject(), false));
+    void theWriterStopsAtANameThatJavaDoesNotAllow() {
+        var schemas = json("{'Thing':{'type':'object','properties':{'switch':{'type':'string'}}}}");
+        var error = assertThrows(IllegalArgumentException.class, () -> WriteTypes.typesOf(describing(schemas), false));
+        assertTrue(error.getMessage().contains("Thing.switch"), error.getMessage());
     }
 
     @Test
@@ -75,7 +75,7 @@ class WriteTypesTest {
         var description = json("""
             {'components':{'schemas':{}},'paths':{'/new/v1':{'get':{'operationId':'getNew','responses':{'200':
              {'content':{'application/json':{'schema':{'type':'object','properties':{}}}}}}}}}}""");
-        var error = assertThrows(IllegalArgumentException.class, () -> WriteTypes.typesOf(description, new JsonObject(), false));
+        var error = assertThrows(IllegalArgumentException.class, () -> WriteTypes.typesOf(description, false));
         assertTrue(error.getMessage().contains("getNew"));
     }
 
@@ -86,7 +86,7 @@ class WriteTypesTest {
 
     private static String typesWith(String kind, boolean anyValues) {
         var schemas = json("{'Thing':{'type':'object','properties':{'kind':" + kind + "},'required':['kind']}}");
-        return WriteTypes.typesOf(describing(schemas), new JsonObject(), anyValues);
+        return WriteTypes.typesOf(describing(schemas), anyValues);
     }
 
     private static JsonObject describing(JsonObject schemas) {

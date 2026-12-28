@@ -40,6 +40,7 @@ test('every published data file has a method', async (t) => {
     const requests = [...(path.includes('{version}') ? [{ path: `/${dataset}/v1/manifest.json`, answer: manifest(`${file}.json`) }] : []), { path: asked, answer: { text: '[]' } }]
     server.expect([...server.came.map(() => ({ path: '', answer: {} })), ...requests])
     const files = new Client({ dataAddress: server.data }).files as any
+    assert.ok(files[method], `${path} has no method`)
     assert.deepEqual(await files[method](...(method === 'changelog' ? [dataset] : [])), [], path)
     assert.equal(server.came.at(-1)!.path, asked)
   }

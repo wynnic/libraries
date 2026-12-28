@@ -37,9 +37,9 @@ public final class Data {
      */
     public record ManifestFile(
             String path,
-            double size,
+            long size,
             String sha256,
-            Double rows,
+            Long rows,
             List<String> sources) {}
 
     /**
@@ -76,13 +76,13 @@ public final class Data {
             String type,
             String subType,
             String tier,
-            double level,
+            long level,
             @SerializedName("class") String playerClass,
             String quest,
-            Map<String, Double> skillPoints,
+            Map<String, Long> skillPoints,
             String attackSpeed,
             Double averageDps,
-            Double powderSlots,
+            Long powderSlots,
             List<String> elements,
             Map<String, Stat> base,
             Map<String, Stat> identifications,
@@ -168,6 +168,22 @@ public final class Data {
             Object value) {}
 
     /**
+     * @param id The Minecraft item
+     * @param customModelData As in the JSON: a {@code String}, {@code Long}, {@code Double}, {@code Boolean}, {@code List} or {@code Map}.
+     */
+    public record IconItem(
+            String id,
+            String name,
+            Object customModelData) {}
+
+    /**
+     * @param select Can be null.
+     */
+    public record CustomModelData(
+            List<Double> rangeDispatch,
+            List<String> select) {}
+
+    /**
      * A gathering tool
      *
      * @param id Wynncraft's internal name. It stays the same when the shown name changes
@@ -186,7 +202,7 @@ public final class Data {
             List<EarlierName> earlierNames,
             String subType,
             String tier,
-            double level,
+            long level,
             double gatheringSpeed,
             double durability,
             String restriction,
@@ -212,7 +228,7 @@ public final class Data {
             String name,
             List<EarlierName> earlierNames,
             String tier,
-            double level,
+            long level,
             List<String> skills,
             Map<String, Stat> identifications,
             Map<String, Double> itemOnly,
@@ -251,7 +267,7 @@ public final class Data {
             String name,
             List<EarlierName> earlierNames,
             String subType,
-            double level,
+            long level,
             Map<String, Double> chances,
             List<Text> lore,
             String emblem,
@@ -270,7 +286,7 @@ public final class Data {
             String id,
             String type,
             String skill,
-            Range level,
+            WholeRange level,
             List<RecipeMaterial> materials,
             Range healthOrDamage,
             Range durability,
@@ -278,12 +294,16 @@ public final class Data {
             Range basicDuration,
             double xp) {}
 
+    public record WholeRange(
+            long min,
+            long max) {}
+
     /**
      * @param material An ID in materials.json
      */
     public record RecipeMaterial(
             String material,
-            double amount) {}
+            long amount) {}
 
     public record Range(
             double min,
@@ -327,7 +347,7 @@ public final class Data {
             List<EarlierName> earlierNames,
             String subType,
             String tier,
-            double level,
+            long level,
             String oldCopyOf,
             Map<String, Stat> identifications,
             String restriction,
@@ -353,7 +373,7 @@ public final class Data {
             String name,
             List<EarlierName> earlierNames,
             String tier,
-            double level,
+            long level,
             Map<String, Stat> base,
             Map<String, Stat> identifications,
             String restriction,
@@ -385,8 +405,8 @@ public final class Data {
             String label,
             String unit,
             boolean lowerIsBetter,
-            double order,
-            Double wynntilsNumber) {}
+            long order,
+            Long wynntilsNumber) {}
 
     /**
      * @param id Wynncraft's own key, as in the {@code attackSpeed} of gear
@@ -412,22 +432,6 @@ public final class Data {
             Map<String, ChangelogFile> files) {}
 
     /**
-     * @param changed By ID, then by field. A missing "from" or "to" means the field was not there
-     */
-    public record ChangelogFile(
-            List<String> added,
-            List<String> removed,
-            Map<String, Map<String, ChangedField>> changed) {}
-
-    /**
-     * @param from Can be null. As in the JSON: a {@code String}, {@code Long}, {@code Double}, {@code Boolean}, {@code List} or {@code Map}.
-     * @param to Can be null. As in the JSON: a {@code String}, {@code Long}, {@code Double}, {@code Boolean}, {@code List} or {@code Map}.
-     */
-    public record ChangedField(
-            Object from,
-            Object to) {}
-
-    /**
      * A single mistake in Wynncraft's data that is right in our files. When the field is a list, {@code wynncraft} and {@code ours} are one entry of it, unless they are lists themselves
      *
      * @param file The dataset and the file, such as "items/gear"
@@ -446,6 +450,22 @@ public final class Data {
             Object ours,
             String reason,
             String proof) {}
+
+    /**
+     * @param changed By ID, then by field. A missing "from" or "to" means the field was not there
+     */
+    public record ChangelogFile(
+            List<String> added,
+            List<String> removed,
+            Map<String, Map<String, ChangedField>> changed) {}
+
+    /**
+     * @param from Can be null. As in the JSON: a {@code String}, {@code Long}, {@code Double}, {@code Boolean}, {@code List} or {@code Map}.
+     * @param to Can be null. As in the JSON: a {@code String}, {@code Long}, {@code Double}, {@code Boolean}, {@code List} or {@code Map}.
+     */
+    public record ChangedField(
+            Object from,
+            Object to) {}
 
     /**
      * @param recorded The times that we have copies of, and where they are from
@@ -516,18 +536,17 @@ public final class Data {
      * @param cost Ability points
      * @param links IDs of the abilities it is joined to in the tree
      * @param blocks IDs of abilities that can't be used together with it. A lock is always on both abilities
-     * @param position On its page: x 1 to 9, y 1 to 6
      */
     public record Ability(
             String id,
             String name,
             @SerializedName("class") String playerClass,
             String archetype,
-            double cost,
+            long cost,
             AbilityRequires requires,
             List<String> links,
             List<String> blocks,
-            double page,
+            long page,
             AbilityPosition position,
             List<Text> description,
             Icon icon) {}
@@ -540,15 +559,18 @@ public final class Data {
     public record AbilityRequires(
             List<String> abilities,
             AbilityRequiresArchetype archetype,
-            Double combatLevel) {}
+            Long combatLevel) {}
 
     public record AbilityRequiresArchetype(
             String id,
-            double amount) {}
+            long amount) {}
 
+    /**
+     * On its page: x 1 to 9, y 1 to 6
+     */
     public record AbilityPosition(
-            double x,
-            double y) {}
+            long x,
+            long y) {}
 
     /**
      * @param id Wynncraft's own key for the archetype
@@ -578,7 +600,7 @@ public final class Data {
      * @param threshold How many of this aspect the tier needs
      */
     public record AspectTier(
-            double threshold,
+            long threshold,
             List<Text> description) {}
 
     /**
@@ -604,7 +626,7 @@ public final class Data {
             String id,
             String resource,
             String type,
-            double level,
+            long level,
             double x,
             double y,
             double z,
@@ -623,11 +645,21 @@ public final class Data {
             String name,
             String lore,
             String difficulty,
-            Double level,
+            Long level,
             String length,
             List<Requirement> requirements,
             Map<String, List<String>> rewardsByLevel,
             List<WorldEventLocation> locations) {}
+
+    /**
+     * Names of quests are written as in items/v1
+     *
+     * @param type Such as "COMBAT_LEVEL" or "QUEST"
+     * @param value As in the JSON: a {@code String}, {@code Long}, {@code Double}, {@code Boolean}, {@code List} or {@code Map}.
+     */
+    public record Requirement(
+            String type,
+            Object value) {}
 
     /**
      * @param event Can be null.
@@ -642,16 +674,6 @@ public final class Data {
             Place reward,
             Double radius,
             Double spawnRadius) {}
-
-    /**
-     * Names of quests are written as in items/v1
-     *
-     * @param type Such as "COMBAT_LEVEL" or "QUEST"
-     * @param value As in the JSON: a {@code String}, {@code Long}, {@code Double}, {@code Boolean}, {@code List} or {@code Map}.
-     */
-    public record Requirement(
-            String type,
-            Object value) {}
 
     public record Place(
             double x,
@@ -675,7 +697,7 @@ public final class Data {
             String name,
             String lore,
             String difficulty,
-            Double level,
+            Long level,
             String length,
             List<Requirement> requirements,
             String subtitle,
@@ -683,7 +705,7 @@ public final class Data {
             Place location,
             List<String> mounts,
             Double timeLimit,
-            double checkpoints,
+            long checkpoints,
             List<TimeTrialMedal> medals,
             TimeTrialDailyRewards dailyRewards,
             List<String> rewards) {}
@@ -695,11 +717,11 @@ public final class Data {
             String name,
             Double requiredTime,
             double experience,
-            Range emeralds,
+            WholeRange emeralds,
             List<TimeTrialMedalChest> chests) {}
 
     public record TimeTrialMedalChest(
-            Range amount,
+            WholeRange amount,
             List<TimeTrialMedalChestItem> items) {}
 
     /**
@@ -712,11 +734,11 @@ public final class Data {
             String code,
             String type,
             String tier,
-            double amount) {}
+            long amount) {}
 
     public record TimeTrialDailyRewards(
             double experience,
-            Range emeralds,
+            WholeRange emeralds,
             List<TimeTrialDailyRewardsTrait> traits) {}
 
     /**
@@ -741,7 +763,7 @@ public final class Data {
             String name,
             String lore,
             String difficulty,
-            Double level,
+            Long level,
             String length,
             List<Requirement> requirements,
             Place location) {}
@@ -761,7 +783,7 @@ public final class Data {
             String name,
             String lore,
             String difficulty,
-            Double level,
+            Long level,
             String length,
             List<Requirement> requirements,
             Place location) {}
@@ -825,7 +847,7 @@ public final class Data {
             String file,
             String id,
             String tier,
-            double amount,
+            long amount,
             boolean always,
             Boolean shiny) {}
 
@@ -847,7 +869,7 @@ public final class Data {
     public record MountColour(
             String id,
             String name,
-            double wynntilsNumber,
+            long wynntilsNumber,
             List<MountColourMount> mounts) {}
 
     /**
@@ -868,7 +890,7 @@ public final class Data {
     public record ShinyStat(
             String id,
             String label,
-            double wynntilsNumber) {}
+            long wynntilsNumber) {}
 
     /**
      * A place that the V.S.S. Seaskipper sails to. Its dock is the marker called "Seaskipper Fast Travel" inside {@code area}
@@ -881,14 +903,8 @@ public final class Data {
     public record SeaskipperDestination(
             String id,
             String name,
-            double level,
-            SeaskipperDestinationArea area) {}
-
-    public record SeaskipperDestinationArea(
-            double minX,
-            double minZ,
-            double maxX,
-            double maxZ) {}
+            long level,
+            TerritoryArea area) {}
 
     /**
      * An item that has no source in Wynncraft's API, with the places it comes from
@@ -945,7 +961,7 @@ public final class Data {
      */
     public record Month(
             String month,
-            double revision,
+            long revision,
             String change,
             String madeAt,
             String startedAt,
@@ -963,10 +979,10 @@ public final class Data {
      * @param worldMinutes Minutes in which we didn't count the players
      */
     public record MonthNotRecorded(
-            double territoryMinutes,
-            double guildDays,
-            double raidRankings,
-            double worldMinutes) {}
+            long territoryMinutes,
+            long guildDays,
+            long raidRankings,
+            long worldMinutes) {}
 
     /**
      * @param path Where to get it, after the address
@@ -976,14 +992,14 @@ public final class Data {
      */
     public record MonthFile(
             String path,
-            double size,
+            long size,
             String sha256,
-            double rows) {}
+            long rows) {}
 
     /**
      * Every dataset that is published here
      *
-     * @param months The history of each finished month Can be null.
+     * @param months Can be null.
      */
     public record Index(
             String notice,
@@ -1010,6 +1026,8 @@ public final class Data {
             String checkedAt) {}
 
     /**
+     * The history of each finished month
+     *
      * @param list Where the list of all months is, seen from this index
      * @param newest The newest month, such as "2026-12". Missing before there is one Can be null.
      * @param license The licence of the files. Its text is in /LICENSE.txt

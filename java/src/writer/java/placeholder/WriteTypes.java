@@ -8,7 +8,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -16,7 +15,7 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 import javax.lang.model.SourceVersion;
 
-/** Writes one record for each object in the API's description, and for each answer. */
+/** Writes one record for each object in the API's description. All of them have a name there, so that none is made up here. */
 final class WriteTypes {
     static final Path LIVE = Path.of("src/main/java/placeholder/Live.java");
     static final Path DATA = Path.of("src/main/java/placeholder/Data.java");
@@ -25,37 +24,14 @@ final class WriteTypes {
 
     /** These say more about a value, but don't change its type. */
     private static final Set<String> REMARKS =
-            Set.of("description", "example", "default", "format", "pattern", "minLength", "minimum", "maximum", "exclusiveMinimum", "minItems");
+            Set.of("description", "example", "default", "format", "pattern", "minLength", "minimum", "maximum", "exclusiveMinimum", "minItems", "x-extensible-enum");
 
     /** What Java doesn't allow as a name of a field gets this one in code, and keeps its own in the JSON. */
     private static final Map<String, String> OTHER_NAMES = Map.of("class", "playerClass");
 
-    /**
-     * An object inside another one has no name in the description. It gets that of the outer one with that of its field, without the "s" of a list:
-     * `Month.files` has the type `MonthFile`. These are the exceptions. Two objects can only share a name if they are the same.
-     */
-    private static final Map<String, String> INNER_NAMES = Map.ofEntries(
-            Map.entry("TerritoryLocation.start", "Corner"),
-            Map.entry("TerritoryLocation.end", "Corner"),
-            Map.entry("TerritoryChangePage.recorded", "Period"),
-            Map.entry("WorldHourPage.recorded", "Period"),
-            Map.entry("GuildWithNames.names", "GuildName"),
-            Map.entry("GuildDay.raidTotals", "TotalsByRaid"),
-            Map.entry("GuildTotals.raidTotals", "TotalsByRaid"),
-            Map.entry("GuildDay.raidsReadAt", "TimesByRaid"),
-            Map.entry("AllGuildsDay.raidsReadAt", "TimesByRaid"),
-            Map.entry("AdvertWithPlayer.item", "AdvertItem"),
-            Map.entry("AdvertWithPlayer.rolls", "AdvertRoll"),
-            Map.entry("AdvertWithPlayer.player", "AdvertPlayer"),
-            Map.entry("ItemSet.bonuses", "ItemSetBonus"),
-            Map.entry("Changelog.files", "ChangelogFile"),
-            Map.entry("ChangelogFile.changed", "ChangedField"),
-            Map.entry("HistoryChange.fields", "ChangedField"));
-
     private static final String ANY_VALUE =
             "As in the JSON: a {@code String}, {@code Long}, {@code Double}, {@code Boolean}, {@code List} or {@code Map}.";
 
-    private final Map<String, String> records = new LinkedHashMap<>();
     private final boolean anyValues;
 
     private WriteTypes(boolean anyValues) {
@@ -69,15 +45,15 @@ final class WriteTypes {
 
     static String liveTypes() throws IOException {
         return classOf("Live", "api.json", "What the API answers. Times and days are text, as the API writes them. What can be missing is null.",
-                typesOf(read("api.json"), read("answer-names.json"), false));
+                typesOf(read("api.json"), false));
     }
 
-    /** Every type of the data files has a name in their description, so its answers are left out. */
+    /** Most of its answers are lists, which need no name. */
     static String dataTypes() throws IOException {
         var description = read("data.json");
         description.add("paths", new JsonObject());
         return classOf("Data", "data.json", "What the data files have. Times are text, as the files write them. What can be missing is null.",
-                typesOf(description, new JsonObject(), true));
+                typesOf(description, true));
     }
 
     private static String classOf(String name, String from, String about, String records) {
@@ -105,26 +81,22 @@ final class WriteTypes {
     }
 
     /**
-     * `answerNames` names the answers that the description doesn't. With `anyValues`, a value that can have several types,
-     * or of which the schema says nothing, is an Object, as the data files mean it.
+     * With `anyValues`, a value that can have several types, or of which the schema says nothing, is an Object, as the data files mean it.
      */
-    static String typesOf(JsonObject description, JsonObject answerNames, boolean anyValues) {
-        var types = new LinkedHashMap<String, JsonObject>();
-        description.getAsJsonObject("components").getAsJsonObject("schemas").asMap().forEach((name, schema) -> types.put(name, schema.getAsJsonObject()));
+    static String typesOf(JsonObject description, boolean anyValues) {
         for (var path : description.getAsJsonObject("paths").asMap().values()) {
             for (var operation : path.getAsJsonObject().asMap().values()) {
                 var answer = answerOf(operation.getAsJsonObject());
-                if (answer == null || answer.has("$ref")) continue;
-                var id = operation.getAsJsonObject().get("operationId").getAsString();
-                if (!answerNames.has(id)) throw new IllegalArgumentException("The answer of " + id + " has no name");
-                var name = answerNames.get(id).getAsString();
-                if (types.put(name, answer) != null) throw new IllegalArgumentException("Two types are called " + name);
+                if (answer == null || answer.has("$ref") || isBinary(answer)) continue;
+                throw new IllegalArgumentException("The answer of " + operation.getAsJsonObject().get("operationId").getAsString() + " has no name");
             }
         }
 
         var writer = new WriteTypes(anyValues);
-        types.forEach((name, schema) -> writer.typeOf(schema, name, name));
-        return String.join("\n", writer.records.values());
+        var records = new ArrayList<String>();
+        description.getAsJsonObject("components").getAsJsonObject("schemas").asMap()
+                .forEach((name, schema) -> records.add(writer.recordOf(schema.getAsJsonObject(), name)));
+        return String.join("\n", records);
     }
 
     private static JsonObject answerOf(JsonObject operation) {
@@ -134,8 +106,12 @@ final class WriteTypes {
         return json == null ? null : json.getAsJsonObject("schema");
     }
 
-    /** `where` is for the message when we have to stop, `name` for an object that has no name yet. */
-    private String typeOf(JsonObject schema, String where, String name) {
+    private static boolean isBinary(JsonObject schema) {
+        return schema.has("format") && schema.get("format").getAsString().equals("binary");
+    }
+
+    /** `where` is for the message when we have to stop. */
+    private String typeOf(JsonObject schema, String where) {
         if (anyValues && isAnything(schema)) return "Object";
         if (schema.has("$ref")) {
             allowOnly(schema, where, "$ref");
@@ -147,7 +123,7 @@ final class WriteTypes {
             allowOnly(schema, where, "anyOf");
             var options = new ArrayList<JsonObject>();
             schema.getAsJsonArray("anyOf").forEach((option) -> options.add(option.getAsJsonObject()));
-            return typeOrNull(options, where, name);
+            return typeOrNull(options, where);
         }
         if (schema.has("type") && schema.get("type").isJsonArray()) {
             var options = new ArrayList<JsonObject>();
@@ -156,7 +132,7 @@ final class WriteTypes {
                 option.add("type", type);
                 options.add(option);
             }
-            return typeOrNull(options, where, name);
+            return typeOrNull(options, where);
         }
 
         switch (schema.has("type") ? schema.get("type").getAsString() : "") {
@@ -175,22 +151,22 @@ final class WriteTypes {
                 return "boolean";
             case "array":
                 allowOnly(schema, where, "type", "items");
-                return "List<" + boxed(typeOf(schema.getAsJsonObject("items"), where, name.replaceFirst("s$", ""))) + ">";
+                return "List<" + boxed(typeOf(schema.getAsJsonObject("items"), where)) + ">";
             case "object":
-                if (schema.has("properties")) return writeRecord(schema, where, name);
+                if (schema.has("properties")) throw new IllegalArgumentException(where + ": this object has no name");
                 allowOnly(schema, where, "type", "additionalProperties", "propertyNames");
                 if (!schema.has("additionalProperties")) throw new IllegalArgumentException(where + ": nothing says what is in this object");
-                return "Map<String, " + boxed(typeOf(schema.getAsJsonObject("additionalProperties"), where, name)) + ">";
+                return "Map<String, " + boxed(typeOf(schema.getAsJsonObject("additionalProperties"), where)) + ">";
             default:
                 throw new IllegalArgumentException(where + ": unknown kind of schema " + schema);
         }
     }
 
-    private String typeOrNull(List<JsonObject> options, String where, String name) {
+    private String typeOrNull(List<JsonObject> options, String where) {
         var others = options.stream().filter((option) -> !isNull(option)).toList();
         if (others.size() > 1 && anyValues) return "Object";
         if (others.size() != 1) throw new IllegalArgumentException(where + ": Java has no type for one of several");
-        var type = typeOf(others.get(0), where, name);
+        var type = typeOf(others.get(0), where);
         return others.size() < options.size() ? boxed(type) : type;
     }
 
@@ -216,9 +192,9 @@ final class WriteTypes {
         };
     }
 
-    private String writeRecord(JsonObject schema, String where, String name) {
-        allowOnly(schema, where, "type", "properties", "required");
-        records.putIfAbsent(name, "");
+    private String recordOf(JsonObject schema, String name) {
+        if (!schema.has("properties")) throw new IllegalArgumentException(name + ": only an object can be a record");
+        allowOnly(schema, name, "type", "properties", "required");
         var required = new TreeSet<String>();
         if (schema.has("required")) schema.getAsJsonArray("required").forEach((field) -> required.add(field.getAsString()));
 
@@ -228,8 +204,7 @@ final class WriteTypes {
             var place = name + "." + field;
             var nameInCode = OTHER_NAMES.getOrDefault(field, field);
             if (!SourceVersion.isName(nameInCode)) throw new IllegalArgumentException(place + ": Java doesn't allow this name");
-            var inner = INNER_NAMES.getOrDefault(place, name + field.substring(0, 1).toUpperCase() + field.substring(1));
-            var type = typeOf(value.getAsJsonObject(), place, inner);
+            var type = typeOf(value.getAsJsonObject(), place);
             fields.add("            " + (nameInCode.equals(field) ? "" : "@SerializedName(\"" + field + "\") ") + (required.contains(field) ? type : boxed(type)) + " " + nameInCode);
             var text = explanationOf(value.getAsJsonObject());
             if ((!required.contains(field) || canBeNull(value.getAsJsonObject())) && !text.toLowerCase().contains("null")) text = (text + " Can be null.").trim();
@@ -237,14 +212,10 @@ final class WriteTypes {
             if (!text.isEmpty()) explained.add("     * @param " + nameInCode + " " + text + "\n");
         });
 
-        // The explanation of an inner object is with the field that has it.
-        var about = where.equals(name) ? explanationOf(schema) : "";
+        var about = explanationOf(schema);
         if (!about.isEmpty()) explained.add(0, "     * " + about + "\n" + (explained.isEmpty() ? "" : "     *\n"));
         var comment = explained.isEmpty() ? "" : "    /**\n" + String.join("", explained) + "     */\n";
-        var written = comment + "    public record " + name + "(\n" + String.join(",\n", fields) + ") {}\n";
-        var before = records.put(name, written);
-        if (!"".equals(before) && !written.equals(before)) throw new IllegalArgumentException(where + ": two different objects are called " + name);
-        return name;
+        return comment + "    public record " + name + "(\n" + String.join(",\n", fields) + ") {}\n";
     }
 
     /** The explanation can also be at one of the options, as it is for `Territory.exact`. */

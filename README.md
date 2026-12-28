@@ -34,9 +34,9 @@ api.guilds().find(new GuildSearch().prefix("Aeq")).thenAccept(guilds -> System.o
 | `typescript` | The library for TypeScript and JavaScript |
 | `java` | The library for Java 17 and newer. It needs Gson 2.10 or newer, and no call holds up the thread that makes it |
 | `python` | The library for Python 3.11 and newer, with nothing but the standard library. It has a plain client and one for `async` |
-| `scripts` | What a [release](RELEASING.md) needs |
+| `scripts` | What a [release](RELEASING.md) needs, and what fetches the descriptions |
 | `cases` | [Shared cases](cases/README.md) that every language is tested with |
-| `descriptions` | Copies of the descriptions of the API and of the data files (`data.json`), from which the types are written. `answer-names.json` names the answers that have no name in it yet |
+| `descriptions` | Copies of the descriptions of the API and of the data files (`data.json`), from which the types are written. Every name of a type comes from there. Examples and the introductions are left out |
 
 ## Work on it
 
@@ -67,5 +67,34 @@ uv run scripts/write_types.py            # writes live.py, data.py and the async
 ```
 
 The oldest Python that has to work is the oldest one that [still gets security fixes](https://devguide.python.org/versions/) on the day of a release. It is in `pyproject.toml` twice, `scripts/write_types.py`, `python/README.md`, the table above and both Python workflows.
+
+## Keep up with the API
+
+Two jobs run every day, and by hand under "Actions". Neither merges or releases anything.
+
+| Job | What it does |
+|---|---|
+| New descriptions | Fetches both descriptions, writes the types of every language again, and opens a pull request if something changed. It lists what is new, changed or gone |
+| Real API | Uses each library against the real API and files, without a key |
+
+- **The checks fail** if the types aren't what the descriptions give, or if open data or a data file has no method yet. They name it. Add the method in the branch of that pull request: the job adds to the branch and keeps your commits.
+- **Data that needs a key** and has no method yet is only listed as "todo" in the TypeScript checks. Take `todo` out of `typescript/test/open-data.test.ts` to make it fail.
+- **If something is gone,** the pull request begins with a warning. Usually an older API is running then. Leave it open until the new one runs. If you close it, it comes again the next day.
+- **A new language** adds its own step to `descriptions.yml` and its own job to `real-api.yml`.
+
+The same by hand, for example with a description from your own computer:
+
+```sh
+python3 scripts/descriptions.py    # or with two addresses, such as http://127.0.0.1:3000/openapi.json and file:///tmp/openapi.json
+```
+
+**What a person has to switch on,** once:
+
+1. In the organisation's settings, and then in the repository's: Actions, General, "Allow GitHub Actions to create and approve pull requests". It is off in a new organisation. The job needs no other token.
+2. Each time the job opens or updates its pull request, [choose "Approve workflows to run"](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs) in it. Until then its checks don't start.
+3. In your own [notification settings](https://github.com/settings/notifications), under "Actions", choose email and "Only notify for failed workflows". GitHub tells [only one person](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs) about a scheduled job: whoever last changed its `cron` line, or whoever last switched the job off and on again under "Actions". So the maintainer who wants to hear of it does that with both jobs.
+4. Watch the repository's pull requests, to hear about new types.
+
+In a public repository, GitHub stops scheduled jobs after 60 days without activity. Switch them on again under "Actions".
 
 **To release a version,** follow [RELEASING.md](RELEASING.md). It also says how the libraries get their name.

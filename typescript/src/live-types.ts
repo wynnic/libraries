@@ -1,42 +1,55 @@
 // Written by "npm run types" from descriptions/api.json. Don't change it by hand.
 
+export type TerritoryMap = {
+  /** The moment this map shows. For the map now, this is when Wynncraft's list was last read, so it also says how old the answer is. */
+  at: string
+  /** False when that moment was not recorded, or when we haven't read the list for 10 minutes. The map then shows the last we know, and captures may be missing. The last minute or two always counts as not recorded when you ask for it with `at`. */
+  recorded: boolean
+  /** When our recording began. A map from before then is empty. Null when nothing has been recorded yet. */
+  recordingStartedAt: string | null
+  /** Send this as `since` to `/territories/v1/changes` to get everything that came after this map. Null for a past moment. */
+  since: string | null
+  data: Array<Territory>
+}
+
 export type Territory = {
   name: string
   /** Who holds it, by the name the guild had then. Null when nobody does, or when we don't know: see `guildKnown`. */
-  guild: Guild | null
+  guild: GuildOnMap | null
   /** False when we have no record of who held it at that moment. */
   guildKnown: boolean
   /** When this guild took it. Null when we don't know. */
   acquiredAt: string | null
   /** False when the time is the one at which we noticed, because Wynncraft gave none we could use. */
   exact: boolean | null
-  /** Two opposite corners, in block coordinates. Either one can be the larger. */
-  location: {
-    start: {
-      x: number
-      z: number
-    }
-    end: {
-      x: number
-      z: number
-    }
-  }
+  location: TerritoryLocation
   /** The territories it is connected to. */
   links: Array<string>
 }
 
-export type Guild = {
+export type GuildOnMap = {
   /** Stays the same when the guild is renamed. */
   uuid: string
   name: string
   /** Not unique: two guilds can have the same one. */
   prefix: string
-  /** Only in `/territories/v1`, and always there: the guild's colour on the map of Wynntils as it is now, also when you ask for a past moment. Null when nobody chose one, when we can't tell whether somebody did or which guild is meant, and when our copy of the list is too old. Credit Wynntils if you use it. `/guild-colors/v1` says more. */
-  color?: string | null
+  /** The guild's colour on the map of Wynntils as it is now, also when you ask for a past moment. Null when nobody chose one, when we can't tell whether somebody did or which guild is meant, and when our copy of the list is too old. Credit Wynntils if you use it. `/guild-colors/v1` says more. */
+  color: string | null
+}
+
+/** Two opposite corners, in block coordinates. Either one can be the larger. */
+export type TerritoryLocation = {
+  start: Corner
+  end: Corner
+}
+
+export type Corner = {
+  x: number
+  z: number
 }
 
 export type Problem = {
-  /** What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are `/errors#invalid-request`, `/errors#unknown-number`, `/errors#key-needed`, `/errors#key-refused`, `/errors#no-access`, `/errors#unknown-territory`, `/errors#unknown-guild`, `/errors#unknown-world`, `/errors#day-not-recorded`, `/errors#unknown-file`, `/errors#unknown-address`, `/errors#read-only`, `/errors#too-many-requests`, `/errors#server-error`, `/errors#keys-not-checked`, `/errors#adverts-not-known`, `/errors#source-silent`, `/errors#nothing-recorded`. */
+  /** What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are `/errors#invalid-request`, `/errors#unknown-number`, `/errors#key-needed`, `/errors#key-refused`, `/errors#no-access`, `/errors#secret-key-needed`, `/errors#rules-not-accepted`, `/errors#unknown-territory`, `/errors#unknown-guild`, `/errors#unknown-player`, `/errors#unknown-world`, `/errors#day-not-recorded`, `/errors#unknown-file`, `/errors#unknown-address`, `/errors#read-only`, `/errors#too-many-requests`, `/errors#server-error`, `/errors#keys-not-checked`, `/errors#adverts-not-known`, `/errors#source-silent`, `/errors#wynncraft-silent`, `/errors#lookups-used-up`, `/errors#players-not-ready`, `/errors#nothing-recorded`. */
   type: string
   /** The same for every problem of this type. */
   title: string
@@ -45,6 +58,16 @@ export type Problem = {
   detail: string
   /** The same as in `X-Request-Id`. */
   requestId: string
+}
+
+export type TerritoryChangePage = {
+  data: Array<TerritoryChange>
+  /** Send this as `after` to get the next page. Null on the last one. If you asked with `since`, send it as `since` next time: it is never null then. */
+  next: string | null
+  /** The recorded times within the period you asked for. With `since`, they start at the change you sent. The last minute or two is never in them yet. Anything outside these times was not recorded, and changes there may be missing. If you ask for one territory, the times when it wasn't in Wynncraft's list are left out too. */
+  recorded: Array<Period>
+  /** When our recording began. From before then, we only know the last capture of each territory. Null when nothing has been recorded yet. */
+  recordingStartedAt: string | null
 }
 
 export type TerritoryChange = {
@@ -62,6 +85,23 @@ export type TerritoryChange = {
   previousGuildKnown: boolean
 }
 
+export type Guild = {
+  /** Stays the same when the guild is renamed. */
+  uuid: string
+  name: string
+  /** Not unique: two guilds can have the same one. */
+  prefix: string
+}
+
+export type Period = {
+  startedAt: string
+  endedAt: string
+}
+
+export type GuildList = {
+  data: Array<GuildDetails>
+}
+
 export type GuildDetails = {
   /** Stays the same when the guild is renamed. */
   uuid: string
@@ -72,6 +112,10 @@ export type GuildDetails = {
   createdAt: string | null
   /** The first day it was missing from Wynncraft's list, because it disbanded. Null while it exists. */
   goneOn: string | null
+}
+
+export type GuildAnswer = {
+  data: GuildWithNames
 }
 
 export type GuildWithNames = {
@@ -85,11 +129,19 @@ export type GuildWithNames = {
   /** The first day it was missing from Wynncraft's list, because it disbanded. Null while it exists. */
   goneOn: string | null
   /** Every name we have recorded, newest first. A rename can be recorded up to a day late. */
-  names: Array<{
-    name: string
-    prefix: string
-    firstSeenAt: string
-  }>
+  names: Array<GuildName>
+}
+
+export type GuildName = {
+  name: string
+  prefix: string
+  firstSeenAt: string
+}
+
+export type GuildDayPage = {
+  data: Array<GuildDay>
+  /** Send this as `after` to get the next page. Null on the last one. */
+  next: string | null
 }
 
 export type GuildDay = {
@@ -105,33 +157,28 @@ export type GuildDay = {
   wars: number | null
   /** Guild raids completed. Null when the guild wasn't on the raid leaderboard. */
   raids: number | null
-  /** Each guild raid on its own. */
-  raidTotals: {
-    /** Nest of the Grootslangs. Null when the guild wasn't in this ranking, which doesn't mean zero, or when we didn't read it. `raidsRead` says which. */
-    grootslang: RaidTotals | null
-    /** Orphion's Nexus of Light. Null when the guild wasn't in this ranking, which doesn't mean zero, or when we didn't read it. `raidsRead` says which. */
-    orphion: RaidTotals | null
-    /** The Canyon Colossus. Null when the guild wasn't in this ranking, which doesn't mean zero, or when we didn't read it. `raidsRead` says which. */
-    colossus: RaidTotals | null
-    /** The Nameless Anomaly. Null when the guild wasn't in this ranking, which doesn't mean zero, or when we didn't read it. `raidsRead` says which. */
-    nameless: RaidTotals | null
-    /** The Wartorn Palace. Null when the guild wasn't in this ranking, which doesn't mean zero, or when we didn't read it. `raidsRead` says which. */
-    fruma: RaidTotals | null
-  }
-  /** The raids whose ranking we read on this day. Any other was not recorded, and is null in `raidTotals` for every guild. */
+  raidTotals: TotalsByRaid
+  /** The raids whose ranking we read on this day. Any other was not recorded, and is null in `raidTotals` for every guild. New raids can appear. */
   raidsRead: Array<string>
-  /** When we read each raid's ranking, normally seconds after `readAt`. Null when we didn't read it, or didn't note when, as in the first days. `raidsRead` says which. */
-  raidsReadAt: {
-    grootslang: string | null
-    orphion: string | null
-    colossus: string | null
-    nameless: string | null
-    fruma: string | null
-  }
+  raidsReadAt: TimesByRaid
   /** The season that was running. Null between seasons. */
   season: number | null
   /** In that season. Null when the guild wasn't on its leaderboard. */
   seasonRating: number | null
+}
+
+/** Each guild raid on its own. */
+export type TotalsByRaid = {
+  /** Nest of the Grootslangs. Null when the guild wasn't in this ranking, which doesn't mean zero, or when we didn't read it. `raidsRead` says which. */
+  grootslang: RaidTotals | null
+  /** Orphion's Nexus of Light. Null when the guild wasn't in this ranking, which doesn't mean zero, or when we didn't read it. `raidsRead` says which. */
+  orphion: RaidTotals | null
+  /** The Canyon Colossus. Null when the guild wasn't in this ranking, which doesn't mean zero, or when we didn't read it. `raidsRead` says which. */
+  colossus: RaidTotals | null
+  /** The Nameless Anomaly. Null when the guild wasn't in this ranking, which doesn't mean zero, or when we didn't read it. `raidsRead` says which. */
+  nameless: RaidTotals | null
+  /** The Wartorn Palace. Null when the guild wasn't in this ranking, which doesn't mean zero, or when we didn't read it. `raidsRead` says which. */
+  fruma: RaidTotals | null
 }
 
 export type RaidTotals = {
@@ -141,6 +188,28 @@ export type RaidTotals = {
   gambits: number
   /** What Wynncraft ranks by: 200 for a completion, and 10, 20 or 30 more for each gambit. */
   score: number
+}
+
+/** When we read each raid's ranking, normally seconds after `readAt`. Null when we didn't read it, or didn't note when, as in the first days. `raidsRead` says which. */
+export type TimesByRaid = {
+  grootslang: string | null
+  orphion: string | null
+  colossus: string | null
+  nameless: string | null
+  fruma: string | null
+}
+
+export type AllGuildsDay = {
+  /** In UTC. A day that is missing was not recorded. */
+  day: string
+  /** When we read the totals, normally just after midnight. */
+  readAt: string
+  /** The raids whose ranking we read on this day. Any other was not recorded, and is null in `raidTotals` for every guild. New raids can appear. */
+  raidsRead: Array<string>
+  raidsReadAt: TimesByRaid
+  /** The season that was running. Null between seasons. */
+  season: number | null
+  data: Array<GuildTotals>
 }
 
 export type GuildTotals = {
@@ -153,21 +222,19 @@ export type GuildTotals = {
   wars: number | null
   /** Guild raids completed. Null when the guild wasn't on the raid leaderboard. */
   raids: number | null
-  /** Each guild raid on its own. */
-  raidTotals: {
-    /** Nest of the Grootslangs. Null when the guild wasn't in this ranking, which doesn't mean zero, or when we didn't read it. `raidsRead` says which. */
-    grootslang: RaidTotals | null
-    /** Orphion's Nexus of Light. Null when the guild wasn't in this ranking, which doesn't mean zero, or when we didn't read it. `raidsRead` says which. */
-    orphion: RaidTotals | null
-    /** The Canyon Colossus. Null when the guild wasn't in this ranking, which doesn't mean zero, or when we didn't read it. `raidsRead` says which. */
-    colossus: RaidTotals | null
-    /** The Nameless Anomaly. Null when the guild wasn't in this ranking, which doesn't mean zero, or when we didn't read it. `raidsRead` says which. */
-    nameless: RaidTotals | null
-    /** The Wartorn Palace. Null when the guild wasn't in this ranking, which doesn't mean zero, or when we didn't read it. `raidsRead` says which. */
-    fruma: RaidTotals | null
-  }
+  raidTotals: TotalsByRaid
   /** In that season. Null when the guild wasn't on its leaderboard. */
   seasonRating: number | null
+}
+
+export type WorldList = {
+  /** When Wynncraft made the list that this comes from. */
+  at: string
+  /** False when we haven't had a new list for two and a half minutes. The answer is then the last we know. */
+  recorded: boolean
+  /** All players, as Wynncraft counts them, hidden ones included. */
+  total: number
+  data: Array<World>
 }
 
 export type World = {
@@ -180,28 +247,46 @@ export type World = {
   startKnown: boolean
 }
 
+export type WorldHourPage = {
+  data: Array<WorldHour>
+  /** Send this as `after` to get the next page. Null on the last one. */
+  next: string | null
+  /** The recorded times within the period you asked for. Anything outside these times was not recorded. */
+  recorded: Array<Period>
+}
+
 export type WorldHour = {
   /** When the hour starts. An hour that is missing was not recorded. */
   hour: string
   /** How often we looked, which is about 60 times in a full hour. With fewer, a part of the hour was not recorded, or it is still going on. */
   looks: number
-  /** All players, as Wynncraft counts them. This is complete, because hidden players are in it too. */
-  total: {
-    least: number
-    most: number
-    /** Of all looks that count, with one decimal. */
-    average: number
-  }
+  total: WorldHourTotal
   /** Players on each world. Players can hide from the list, so this is lower than the real number. */
-  worlds: Array<{
-    name: string
-    /** In how many of the looks the world was in the list. Only these count here. */
-    looks: number
-    least: number
-    most: number
-    /** Of all looks that count, with one decimal. */
-    average: number
-  }>
+  worlds: Array<WorldHourWorld>
+}
+
+/** All players, as Wynncraft counts them. This is complete, because hidden players are in it too. */
+export type WorldHourTotal = {
+  least: number
+  most: number
+  /** Of all looks that count, with one decimal. */
+  average: number
+}
+
+export type WorldHourWorld = {
+  name: string
+  /** In how many of the looks the world was in the list. Only these count here. */
+  looks: number
+  least: number
+  most: number
+  /** Of all looks that count, with one decimal. */
+  average: number
+}
+
+export type WorldRunPage = {
+  data: Array<WorldRun>
+  /** Send this as `after` to get the next page. Null on the last one. */
+  next: string | null
 }
 
 export type WorldRun = {
@@ -214,6 +299,11 @@ export type WorldRun = {
   lastSeenAt: string
   /** False while the world is still there, and when we stopped watching before it went. */
   endKnown: boolean
+}
+
+export type WorldEventList = {
+  source: Source
+  data: Array<WorldEvent>
 }
 
 export type Source = {
@@ -240,13 +330,20 @@ export type WorldEvent = {
   length: string | null
   level: number | null
   /** The middle of each place where it can happen, in block coordinates. */
-  places: Array<{
-    x: number
-    y: number
-    z: number
-  }>
+  places: Array<WorldEventPlace>
   /** The next start. Null while Wynncraft has not announced one. */
   startsAt: string | null
+}
+
+export type WorldEventPlace = {
+  x: number
+  y: number
+  z: number
+}
+
+export type AnnihilationAnswer = {
+  source: Source
+  data: Annihilation
 }
 
 export type Annihilation = {
@@ -256,6 +353,11 @@ export type Annihilation = {
   guess: boolean
   /** When Wynnpool last worked this out. */
   workedOutAt: string
+}
+
+export type WeightList = {
+  source: Source
+  data: Array<Weight>
 }
 
 export type Weight = {
@@ -269,17 +371,28 @@ export type Weight = {
   bonuses: Record<string, number>
 }
 
+export type GuildColorList = {
+  source: Source
+  data: Array<GuildColor>
+}
+
 export type GuildColor = {
-  guild: {
-    /** Null when we can't be sure which guild is meant: when we don't know the name with this prefix, when the guild has another name now, or when two guilds have had this name. */
-    uuid: string | null
-    name: string
-    prefix: string
-  }
+  guild: NamedGuild
   /** As `#rrggbb`. Null when the guild has none. */
   color: string | null
   /** True when somebody chose the colour. False when there is none, or when it is one of the 161 reds that Wynntils' server makes up for a guild without one. */
   setByHand: boolean
+}
+
+export type NamedGuild = {
+  /** Null when we can't be sure which guild is meant: when we don't know the name with this prefix, when the guild has another name now, or when two guilds have had this name. */
+  uuid: string | null
+  name: string
+  prefix: string
+}
+
+export type MonthList = {
+  data: Array<Month>
 }
 
 export type Month = {
@@ -295,201 +408,245 @@ export type Month = {
   endedAt: string
   /** True when nothing of the month is missing. If it is false, `notRecorded` says how much is. */
   whole: boolean
-  /** What is missing, counted from the first of the month. */
-  notRecorded: {
-    /** Minutes in which we may have missed captures. */
-    territoryMinutes: number
-    /** Days without guild totals. */
-    guildDays: number
-    /** Rankings of a single raid that we have no numbers of. There are five a day. */
-    raidRankings: number
-    /** Minutes in which we didn't count the players. */
-    worldMinutes: number
-  }
+  notRecorded: MonthNotRecorded
   /** Its text is at `/LICENSE.txt`. */
   license: string
   notice: string
-  files: Array<{
-    /** Where to get it, after our address. */
-    path: string
-    /** In bytes. */
-    size: number
-    /** Of the file as you download it, before you unpack it. */
-    sha256: string
-    /** Without the line that names the columns. */
-    rows: number
-  }>
+  files: Array<MonthFile>
 }
 
-export type Advert = {
-  /** Made up for this advert, and the same until it closes. It says nothing about who posted it, or which other adverts are theirs. */
-  id: string
-  /** Whether the player wants to sell this item or buy one. */
-  type: string
-  item: {
-    /** Which of game-data's files it is in, such as `gear`. */
-    kind: string
-    /** Its ID in that file. */
-    id: string
-    name: string
-  }
-  /** Whether the item for sale is identified. Null when someone wants to buy, or when the item has gone from the game since. */
-  identified: boolean | null
-  /** The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases. */
-  rolls: Array<{
-    /** The bonus, by its ID in game-data's `bonuses.json`. */
-    bonus: string
-    value: number
-    /** How good the roll is, from 0 to 100, with one decimal. */
-    percent: number
-  }> | null
-  /** For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald. */
-  price: number
-  /** When it was posted, to the minute. */
-  postedAt: string
+/** What is missing, counted from the first of the month. */
+export type MonthNotRecorded = {
+  /** Minutes in which we may have missed captures. */
+  territoryMinutes: number
+  /** Days without guild totals. */
+  guildDays: number
+  /** Rankings of a single raid that we have no numbers of. There are five a day. */
+  raidRankings: number
+  /** Minutes in which we didn't count the players. */
+  worldMinutes: number
 }
 
-export type AdvertWithPlayer = {
-  /** Made up for this advert, and the same until it closes. It says nothing about who posted it, or which other adverts are theirs. */
-  id: string
-  /** Whether the player wants to sell this item or buy one. */
-  type: string
-  item: {
-    /** Which of game-data's files it is in, such as `gear`. */
-    kind: string
-    /** Its ID in that file. */
-    id: string
-    name: string
-  }
-  /** Whether the item for sale is identified. Null when someone wants to buy, or when the item has gone from the game since. */
-  identified: boolean | null
-  /** The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases. */
-  rolls: Array<{
-    /** The bonus, by its ID in game-data's `bonuses.json`. */
-    bonus: string
-    value: number
-    /** How good the roll is, from 0 to 100, with one decimal. */
-    percent: number
-  }> | null
-  /** For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald. */
-  price: number
-  /** When it was posted, to the minute. */
-  postedAt: string
-  /** Who posted it. The name is from when they did. */
-  player: {
-    uuid: string
-    name: string
-  }
+export type MonthFile = {
+  /** Where to get it, after our address. */
+  path: string
+  /** In bytes. */
+  size: number
+  /** Of the file as you download it, before you unpack it. */
+  sha256: string
+  /** Without the line that names the columns. */
+  rows: number
 }
 
-export type TerritoryMap = {
-  /** The moment this map shows. For the map now, this is when Wynncraft's list was last read, so it also says how old the answer is. */
-  at: string
-  /** False when that moment was not recorded, or when we haven't read the list for 10 minutes. The map then shows the last we know, and captures may be missing. The last minute or two always counts as not recorded when you ask for it with `at`. */
-  recorded: boolean
-  /** When our recording began. A map from before then is empty. Null when nothing has been recorded yet. */
-  recordingStartedAt: string | null
-  /** Send this as `since` to `/territories/v1/changes` to get everything that came after this map. Null for a past moment. */
-  since: string | null
-  data: Array<Territory>
-}
-
-export type TerritoryChangePage = {
-  data: Array<TerritoryChange>
-  /** Send this as `after` to get the next page. Null on the last one. If you asked with `since`, send it as `since` next time: it is never null then. */
-  next: string | null
-  /** The recorded times within the period you asked for. With `since`, they start at the change you sent. The last minute or two is never in them yet. Anything outside these times was not recorded, and changes there may be missing. If you ask for one territory, the times when it wasn't in Wynncraft's list are left out too. */
-  recorded: Array<{
-    startedAt: string
-    endedAt: string
-  }>
-  /** When our recording began. From before then, we only know the last capture of each territory. Null when nothing has been recorded yet. */
-  recordingStartedAt: string | null
-}
-
-export type GuildList = {
-  data: Array<GuildDetails>
-}
-
-export type GuildAnswer = {
-  data: GuildWithNames
-}
-
-export type GuildDayPage = {
-  data: Array<GuildDay>
-  /** Send this as `after` to get the next page. Null on the last one. */
-  next: string | null
-}
-
-export type AllGuildsDay = {
-  /** In UTC. A day that is missing was not recorded. */
-  day: string
-  /** When we read the totals, normally just after midnight. */
+export type GuildMemberList = {
+  /** When Wynncraft made this answer. Normally that is 2 minutes ago at most, and up to 10 when Wynncraft doesn't answer us or we have used up our requests to it. */
   readAt: string
-  /** The raids whose ranking we read on this day. Any other was not recorded, and is null in `raidTotals` for every guild. */
-  raidsRead: Array<string>
-  /** When we read each raid's ranking, normally seconds after `readAt`. Null when we didn't read it, or didn't note when, as in the first days. `raidsRead` says which. */
-  raidsReadAt: {
-    grootslang: string | null
-    orphion: string | null
-    colossus: string | null
-    nameless: string | null
-    fruma: string | null
-  }
-  /** The season that was running. Null between seasons. */
-  season: number | null
-  data: Array<GuildTotals>
+  guild: GuildNow
+  /** How many members aren't in `data`, because they asked us to leave them out. */
+  leftOut: number
+  data: Array<GuildMember>
 }
 
-export type WorldList = {
-  /** When Wynncraft made the list that this comes from. */
-  at: string
-  /** False when we haven't had a new list for two and a half minutes. The answer is then the last we know. */
-  recorded: boolean
-  /** All players, as Wynncraft counts them, hidden ones included. */
+export type GuildNow = {
+  uuid: string
+  name: string
+  prefix: string
+  level: number
+  /** How much of the next level it has, from 0 to 100. */
+  xpPercent: number
+  territories: number
+  wars: number
+  /** Guild raids completed. */
+  raids: number
+  createdAt: string
+}
+
+export type GuildMember = {
+  player: Player
+  /** Their rank in the guild. New ones can appear. */
+  rank: string
+  /** Their rank on the server, such as `Player` or a rank of the staff. It has nothing to do with the guild. */
+  serverRank: string | null
+  /** The rank that they bought: `vip`, `vipplus`, `hero`, `heroplus` or `champion`. New ones can appear. Null when there is none. */
+  supportRank: string | null
+  /** When they joined the guild. */
+  joinedAt: string | null
+  /** XP that they gave to the guild. Null when they hide their totals. */
+  xpGiven: number | null
+  /** Null when the player hides it. */
+  online: boolean | null
+  /** The world that they are on, such as `EU3`. Null when they are offline, and when they hide it: `online` says which. */
+  world: string | null
+  /** When they last joined. Null when they hide it, and when Wynncraft doesn't say. */
+  lastSeenAt: string | null
+  /** What they have done in the game. All of it is null when they hide it. A single null means that Wynncraft doesn't say, and never 0. */
+  totals: MemberTotals | null
+  /** What the player hides at Wynncraft. If Wynncraft doesn't say that something is shown, it counts as hidden. `totals`: everything in `totals`. `lastSeen`: whether they are online, where, and when they last were. New values can appear. */
+  hides: Array<string>
+}
+
+export type Player = {
+  /** Stays the same when the player changes their name. Store this one. */
+  uuid: string
+  /** The name that Wynncraft knows. After a change it can be the old one until the player joins again. */
+  name: string
+}
+
+export type MemberTotals = {
+  hoursPlayed: number | null
+  /** The levels of all their characters and professions together. */
+  totalLevel: number | null
+  /** Wars that they fought in. */
+  wars: number | null
+  /** Quests completed. */
+  quests: number | null
+  /** Dungeons completed. */
+  dungeons: number | null
+  /** Raids completed, alone or in any group. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists. */
+  raids: RaidCounts | null
+  /** Guild raids completed, with every guild that they were ever in. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists. */
+  raidsWithAnyGuild: RaidCounts | null
+  /** World events completed. */
+  worldEvents: number | null
+  /** Lootruns completed. */
+  lootruns: number | null
+  /** Caves completed. */
+  caves: number | null
+  /** Wynncraft's own count of the content that they completed. */
+  contentCompletion: number | null
+  /** Mobs killed. */
+  mobsKilled: number | null
+  /** Chests found. */
+  chestsFound: number | null
+  /** Guild raids completed with this guild. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists. */
+  raidsWithThisGuild: RaidCounts | null
+}
+
+export type RaidCounts = {
   total: number
-  data: Array<World>
+  /** Nest of the Grootslangs */
+  grootslang: number | null
+  /** Orphion's Nexus of Light */
+  orphion: number | null
+  /** The Canyon Colossus */
+  colossus: number | null
+  /** The Nameless Anomaly */
+  nameless: number | null
+  /** The Wartorn Palace */
+  fruma: number | null
 }
 
-export type WorldHourPage = {
-  data: Array<WorldHour>
-  /** Send this as `after` to get the next page. Null on the last one. */
-  next: string | null
-  /** The recorded times within the period you asked for. Anything outside these times was not recorded. */
-  recorded: Array<{
-    startedAt: string
-    endedAt: string
-  }>
+export type PlayerList = {
+  /** When Wynncraft made this answer. Normally that is 2 minutes ago at most, and up to 10 when Wynncraft doesn't answer us or we have used up our requests to it. */
+  readAt: string
+  data: Array<Player>
 }
 
-export type WorldRunPage = {
-  data: Array<WorldRun>
-  /** Send this as `after` to get the next page. Null on the last one. */
-  next: string | null
+export type PlayerAnswer = {
+  /** When Wynncraft made this answer. Normally that is 2 minutes ago at most, and up to 10 when Wynncraft doesn't answer us or we have used up our requests to it. */
+  readAt: string
+  data: PlayerDetails
 }
 
-export type WorldEventList = {
-  source: Source
-  data: Array<WorldEvent>
+export type PlayerDetails = {
+  /** Stays the same when the player changes their name. Store this one. */
+  uuid: string
+  /** The name that Wynncraft knows. After a change it can be the old one until the player joins again. */
+  name: string
+  /** Their rank on the server, such as `Player` or a rank of the staff. It has nothing to do with the guild. */
+  serverRank: string | null
+  /** The rank that they bought: `vip`, `vipplus`, `hero`, `heroplus` or `champion`. New ones can appear. Null when there is none. */
+  supportRank: string | null
+  /** Null when they are in none. Wynncraft can be about 12 hours behind here when the player is offline. */
+  guild: PlayerGuild | null
+  /** Null when the player hides it. */
+  online: boolean | null
+  /** The world that they are on, such as `EU3`. Null when they are offline, and when they hide it: `online` says which. */
+  world: string | null
+  /** When they last joined. Null when they hide it, and when Wynncraft doesn't say. */
+  lastSeenAt: string | null
+  /** When they first joined Wynncraft. Null when they hide their totals. */
+  firstSeenAt: string | null
+  /** What they have done in the game, with all their characters. All of it is null when they hide it. A single null means that Wynncraft doesn't say, and never 0. */
+  totals: PlayerTotals | null
+  /** What the player hides at Wynncraft. If Wynncraft doesn't say that something is shown, it counts as hidden. `totals`: everything in `totals`. `lastSeen`: whether they are online, where, and when they last were. New values can appear. `characters`: which characters they have. `characterDetails`: what the characters have done. `huntedCharacters`: those in the game mode Hunted, which is what Wynncraft does unless the player changes it. */
+  hides: Array<string>
 }
 
-export type AnnihilationAnswer = {
-  source: Source
-  data: Annihilation
+export type PlayerGuild = {
+  uuid: string
+  name: string
+  prefix: string
+  /** Their rank in the guild. New ones can appear. */
+  rank: string | null
 }
 
-export type WeightList = {
-  source: Source
-  data: Array<Weight>
+export type PlayerTotals = {
+  hoursPlayed: number | null
+  /** The levels of all their characters and professions together. */
+  totalLevel: number | null
+  /** Wars that they fought in. */
+  wars: number | null
+  /** Quests completed. */
+  quests: number | null
+  /** Dungeons completed. */
+  dungeons: number | null
+  /** Raids completed, alone or in any group. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists. */
+  raids: RaidCounts | null
+  /** Guild raids completed, with every guild that they were ever in. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists. */
+  raidsWithAnyGuild: RaidCounts | null
+  /** World events completed. */
+  worldEvents: number | null
+  /** Lootruns completed. */
+  lootruns: number | null
+  /** Caves completed. */
+  caves: number | null
+  /** Wynncraft's own count of the content that they completed. */
+  contentCompletion: number | null
+  /** Mobs killed. */
+  mobsKilled: number | null
+  /** Chests found. */
+  chestsFound: number | null
 }
 
-export type GuildColorList = {
-  source: Source
-  data: Array<GuildColor>
+export type CharacterList = {
+  /** When Wynncraft made this answer. Normally that is 2 minutes ago at most, and up to 10 when Wynncraft doesn't answer us or we have used up our requests to it. */
+  readAt: string
+  player: Player
+  /** What the player hides at Wynncraft. If Wynncraft doesn't say that something is shown, it counts as hidden. `totals`: everything in `totals`. `lastSeen`: whether they are online, where, and when they last were. New values can appear. `characters`: which characters they have. `characterDetails`: what the characters have done. `huntedCharacters`: those in the game mode Hunted, which is what Wynncraft does unless the player changes it. */
+  hides: Array<string>
+  /** Null when the player hides their characters, or Wynncraft doesn't say. */
+  data: Array<Character> | null
 }
 
-export type MonthList = {
-  data: Array<Month>
+export type Character = {
+  uuid: string
+  /** `archer`, `assassin`, `mage`, `shaman` or `warrior`. New ones can appear. */
+  class: string | null
+  /** Their combat level. */
+  level: number | null
+  /** Such as `ironman`, `hardcore` or `hunted`. Empty for a normal character. */
+  gameModes: Array<string> | null
+  /** By Wynncraft's name for them, such as `fishing`. */
+  professions: Record<string, Profession> | null
+  /** Dungeons completed, by the name in the game. */
+  dungeons: DungeonCounts | null
+  /** Raids completed. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists. */
+  raids: RaidCounts | null
+  /** The quests that they have completed, by the name in the game. */
+  quests: Array<string> | null
+  /** Which of the fields here are null because the player hides them. Any other null means that Wynncraft doesn't say. New values can appear. */
+  hides: Array<string>
+}
+
+export type Profession = {
+  level: number
+  xpPercent: number
+}
+
+export type DungeonCounts = {
+  total: number
+  byName: Record<string, number>
 }
 
 export type AdvertPage = {
@@ -498,8 +655,63 @@ export type AdvertPage = {
   next: string | null
 }
 
+export type Advert = {
+  /** Made up for this advert, and the same until it closes. It says nothing about who posted it, or which other adverts are theirs. */
+  id: string
+  /** Whether the player wants to sell this item or buy one. New values can appear. */
+  type: string
+  item: AdvertItem
+  /** Whether the item for sale is identified. Null when someone wants to buy, or when the item has gone from the game since. */
+  identified: boolean | null
+  /** The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases. */
+  rolls: Array<AdvertRoll> | null
+  /** For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald. */
+  price: number
+  /** When it was posted, to the minute. */
+  postedAt: string
+}
+
+export type AdvertItem = {
+  /** Which of game-data's files it is in, such as `gear`. */
+  kind: string
+  /** Its ID in that file. */
+  id: string
+  name: string
+}
+
+export type AdvertRoll = {
+  /** The bonus, by its ID in game-data's `bonuses.json`. */
+  bonus: string
+  value: number
+  /** How good the roll is, from 0 to 100, with one decimal. */
+  percent: number
+}
+
 export type AdvertWithPlayerPage = {
   data: Array<AdvertWithPlayer>
   /** Send this as `after` to get the next page. Null on the last one. */
   next: string | null
+}
+
+export type AdvertWithPlayer = {
+  /** Made up for this advert, and the same until it closes. It says nothing about who posted it, or which other adverts are theirs. */
+  id: string
+  /** Whether the player wants to sell this item or buy one. New values can appear. */
+  type: string
+  item: AdvertItem
+  /** Whether the item for sale is identified. Null when someone wants to buy, or when the item has gone from the game since. */
+  identified: boolean | null
+  /** The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases. */
+  rolls: Array<AdvertRoll> | null
+  /** For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald. */
+  price: number
+  /** When it was posted, to the minute. */
+  postedAt: string
+  player: AdvertPlayer
+}
+
+/** Who posted it. The name is from when they did. */
+export type AdvertPlayer = {
+  uuid: string
+  name: string
 }

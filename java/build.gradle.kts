@@ -58,7 +58,8 @@ tasks.jar {
 }
 
 tasks.withType<Test>().configureEach {
-    useJUnitPlatform()
+    val asksTheRealApi = name == "real"
+    useJUnitPlatform { if (asksTheRealApi) includeTags("real") else excludeTags("real") }
     systemProperty("library", "${project.name}-java/$version")
     dependsOn(tasks.jar)
     systemProperty("jar", tasks.jar.get().archiveFile.get().asFile.path)
@@ -72,6 +73,13 @@ tasks.withType<Test>().configureEach {
 val testWithNewestGson = tasks.register<Test>("testWithNewestGson") {
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.test.get().output + sourceSets.main.get().output + withNewestGson
+}
+
+tasks.register<Test>("real") {
+    description = "Asks the real API and the real files a few times."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    outputs.upToDateWhen { false }
 }
 
 publishing {

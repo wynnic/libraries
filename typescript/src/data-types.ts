@@ -10,18 +10,20 @@ export type Manifest = {
   /** The SPDX name of the licence of the files. It is not MIT for every dataset. `notice` in manifest.json says who else gets credit */
   license: string
   notice: string
-  files: Array<{
-    /** Seen from this manifest */
-    path: string
-    /** Bytes */
-    size: number
-    sha256: string
-    rows?: number
-    /** The addresses it was made from */
-    sources?: Array<string>
-  }>
+  files: Array<ManifestFile>
   /** Every version still served, oldest first */
   versions: Array<string>
+}
+
+export type ManifestFile = {
+  /** Seen from this manifest */
+  path: string
+  /** Bytes */
+  size: number
+  sha256: string
+  rows?: number
+  /** The addresses it was made from */
+  sources?: Array<string>
 }
 
 /** A weapon, a piece of armour or an accessory */
@@ -110,27 +112,33 @@ export type DropSource = {
   name?: string
   event?: string
   /** Missing when it has no single place, such as for guild rewards */
-  location?: {
-    x: number
-    y: number
-    z: number
-    radius?: number
-  }
+  location?: DropSourceLocation
+}
+
+export type DropSourceLocation = {
+  x: number
+  y: number
+  z: number
+  radius?: number
 }
 
 export type Icon = {
   /** "attribute" for a Minecraft item with model data, "skin" for a player head */
   format: string
   /** The skin ID of a player head */
-  value: string | {
-    /** The Minecraft item */
-    id: string
-    name: string
-    customModelData: number | {
-      rangeDispatch: Array<number>
-      select?: Array<string>
-    }
-  }
+  value: string | IconItem
+}
+
+export type IconItem = {
+  /** The Minecraft item */
+  id: string
+  name: string
+  customModelData: number | CustomModelData
+}
+
+export type CustomModelData = {
+  rangeDispatch: Array<number>
+  select?: Array<string>
 }
 
 /** A gathering tool */
@@ -188,12 +196,14 @@ export type EnemyDrop = {
   /** The enemy, without colour codes */
   name: string
   /** Empty when Wynncraft doesn't say where */
-  locations: Array<{
-    x: number
-    y: number
-    z: number
-    radius: number
-  }>
+  locations: Array<EnemyDropLocation>
+}
+
+export type EnemyDropLocation = {
+  x: number
+  y: number
+  z: number
+  radius: number
 }
 
 /** A refined gathering material, used in recipes */
@@ -222,12 +232,8 @@ export type Recipe = {
   type: string
   /** The profession that crafts it */
   skill: string
-  level: Range
-  materials: Array<{
-    /** An ID in materials.json */
-    material: string
-    amount: number
-  }>
+  level: WholeRange
+  materials: Array<RecipeMaterial>
   /** Missing for rings, bracelets and necklaces */
   healthOrDamage?: Range
   /** In thousandths: 1000 is one point. Only for gear */
@@ -237,6 +243,17 @@ export type Recipe = {
   /** The duration when no ingredient is used */
   basicDuration?: Range
   xp: number
+}
+
+export type WholeRange = {
+  min: number
+  max: number
+}
+
+export type RecipeMaterial = {
+  /** An ID in materials.json */
+  material: string
+  amount: number
 }
 
 export type Range = {
@@ -252,11 +269,13 @@ export type ItemSet = {
   /** IDs in gear.json. Empty for sets whose parts Wynncraft doesn't list */
   parts: Array<string>
   /** The total bonus, by how many parts are worn */
-  bonuses: Record<string, {
-    /** IDs in major-ids.json */
-    majorIds: Array<string>
-    identifications: Record<string, number>
-  }>
+  bonuses: Record<string, ItemSetBonus>
+}
+
+export type ItemSetBonus = {
+  /** IDs in major-ids.json */
+  majorIds: Array<string>
+  identifications: Record<string, number>
 }
 
 export type Tome = {
@@ -350,15 +369,7 @@ export type Changelog = {
   /** Those of corrections.json that this version has */
   corrections?: Array<Correction>
   /** By file. Files that stayed the same are left out */
-  files: Record<string, {
-    added: Array<string>
-    removed: Array<string>
-    /** By ID, then by field. A missing "from" or "to" means the field was not there */
-    changed: Record<string, Record<string, {
-      from?: unknown
-      to?: unknown
-    }>>
-  }>
+  files: Record<string, ChangelogFile>
 }
 
 /** A single mistake in Wynncraft's data that is right in our files. When the field is a list, `wynncraft` and `ours` are one entry of it, unless they are lists themselves */
@@ -379,21 +390,35 @@ export type Correction = {
   proof: string
 }
 
+export type ChangelogFile = {
+  added: Array<string>
+  removed: Array<string>
+  /** By ID, then by field. A missing "from" or "to" means the field was not there */
+  changed: Record<string, Record<string, ChangedField>>
+}
+
+export type ChangedField = {
+  from?: unknown
+  to?: unknown
+}
+
 export type History = {
   notice: string
   /** The times that we have copies of, and where they are from */
-  recorded: Array<{
-    files: Array<string>
-    /** The first copy. What an item was like before is unknown */
-    from: string
-    /** The last copy. Missing for the one that goes on */
-    until?: string
-    source: string
-  }>
+  recorded: Array<HistoryRecorded>
   /** What isn't listed, although it differs between two copies, with the reason */
   leftOut: Array<LeftOut>
   /** Every item that was added, removed or changed, or that has `firstSeenAt`. One that is not here stayed the same, except for what `leftOut` names */
   items: Array<ItemHistory>
+}
+
+export type HistoryRecorded = {
+  files: Array<string>
+  /** The first copy. What an item was like before is unknown */
+  from: string
+  /** The last copy. Missing for the one that goes on */
+  until?: string
+  source: string
 }
 
 export type LeftOut = {
@@ -429,10 +454,7 @@ export type HistoryChange = {
   /** The newest version in the Wynncraft news at `seenAt`. Missing before October 2025, because the news goes back no further */
   gameVersion?: string
   /** By path in the row, as in changelog.json. A missing "from" or "to" means the field was not there. Only for "changed" */
-  fields?: Record<string, {
-    from?: unknown
-    to?: unknown
-  }>
+  fields?: Record<string, ChangedField>
 }
 
 /** One ability in a class tree */
@@ -446,27 +468,33 @@ export type Ability = {
   archetype?: string
   /** Ability points */
   cost: number
-  requires: {
-    /** IDs of abilities that must be unlocked */
-    abilities: Array<string>
-    archetype?: {
-      id: string
-      amount: number
-    }
-    combatLevel?: number
-  }
+  requires: AbilityRequires
   /** IDs of the abilities it is joined to in the tree */
   links: Array<string>
   /** IDs of abilities that can't be used together with it. A lock is always on both abilities */
   blocks: Array<string>
   page: number
-  /** On its page: x 1 to 9, y 1 to 6 */
-  position: {
-    x: number
-    y: number
-  }
+  position: AbilityPosition
   description: Array<Text>
   icon: Icon
+}
+
+export type AbilityRequires = {
+  /** IDs of abilities that must be unlocked */
+  abilities: Array<string>
+  archetype?: AbilityRequiresArchetype
+  combatLevel?: number
+}
+
+export type AbilityRequiresArchetype = {
+  id: string
+  amount: number
+}
+
+/** On its page: x 1 to 9, y 1 to 6 */
+export type AbilityPosition = {
+  x: number
+  y: number
 }
 
 export type Archetype = {
@@ -487,12 +515,14 @@ export type Aspect = {
   /** archer, assassin, mage, shaman or warrior */
   class: string
   rarity: string
-  tiers: Array<{
-    /** How many of this aspect the tier needs */
-    threshold: number
-    description: Array<Text>
-  }>
+  tiers: Array<AspectTier>
   icon: Icon
+}
+
+export type AspectTier = {
+  /** How many of this aspect the tier needs */
+  threshold: number
+  description: Array<Text>
 }
 
 /** A place on the official map */
@@ -533,13 +563,7 @@ export type WorldEvent = {
   requirements: Array<Requirement>
   /** Reward text, by the level from which it applies */
   rewardsByLevel: Record<string, Array<string>>
-  locations: Array<{
-    event?: Place
-    spawn?: Place
-    reward?: Place
-    radius?: number
-    spawnRadius?: number
-  }>
+  locations: Array<WorldEventLocation>
 }
 
 /** Names of quests are written as in items/v1 */
@@ -547,6 +571,14 @@ export type Requirement = {
   /** Such as "COMBAT_LEVEL" or "QUEST" */
   type: string
   value: string | number
+}
+
+export type WorldEventLocation = {
+  event?: Place
+  spawn?: Place
+  reward?: Place
+  radius?: number
+  spawnRadius?: number
 }
 
 export type Place = {
@@ -571,35 +603,45 @@ export type TimeTrial = {
   /** Seconds */
   timeLimit?: number
   checkpoints: number
-  medals: Array<{
-    name: string
-    /** Seconds */
-    requiredTime?: number
-    experience: number
-    emeralds: Range
-    chests: Array<{
-      amount: Range
-      items: Array<{
-        /** The name to show. "Unknown reward" when Wynncraft only gives a code that we can't read */
-        name: string
-        /** What Wynncraft sends when it gives no name, such as "GROOT IngredientBag1". Two rewards can share a name and differ only here, such as the crafter bags of two raids */
-        code?: string
-        type: string
-        tier?: string
-        amount: number
-      }>
-    }>
-  }>
-  dailyRewards: {
-    experience: number
-    emeralds: Range
-    traits: Array<{
-      trait: string
-      limit?: number
-    }>
-  }
+  medals: Array<TimeTrialMedal>
+  dailyRewards: TimeTrialDailyRewards
   /** Reward text from the Content Book */
   rewards: Array<string>
+}
+
+export type TimeTrialMedal = {
+  name: string
+  /** Seconds */
+  requiredTime?: number
+  experience: number
+  emeralds: WholeRange
+  chests: Array<TimeTrialMedalChest>
+}
+
+export type TimeTrialMedalChest = {
+  amount: WholeRange
+  items: Array<TimeTrialMedalChestItem>
+}
+
+export type TimeTrialMedalChestItem = {
+  /** The name to show. "Unknown reward" when Wynncraft only gives a code that we can't read */
+  name: string
+  /** What Wynncraft sends when it gives no name, such as "GROOT IngredientBag1". Two rewards can share a name and differ only here, such as the crafter bags of two raids */
+  code?: string
+  type: string
+  tier?: string
+  amount: number
+}
+
+export type TimeTrialDailyRewards = {
+  experience: number
+  emeralds: WholeRange
+  traits: Array<TimeTrialDailyRewardsTrait>
+}
+
+export type TimeTrialDailyRewardsTrait = {
+  trait: string
+  limit?: number
 }
 
 /** A lootrun camp. What it drops is in loot/v1 */
@@ -635,21 +677,25 @@ export type Territory = {
   id: string
   name: string
   /** A rectangle on the map, from its north-west corner to its south-east corner */
-  area: {
-    minX: number
-    minZ: number
-    maxX: number
-    maxZ: number
-  }
+  area: TerritoryArea
   /** IDs of the territories it is joined to by a trading route */
   neighbours: Array<string>
   /** What it makes */
-  resources: Array<{
-    /** EMERALD, ORE, WOOD, FISH or CROP */
-    type: string
-    /** Before any upgrade of the guild that holds it */
-    perHour: number
-  }>
+  resources: Array<TerritoryResource>
+}
+
+export type TerritoryArea = {
+  minX: number
+  minZ: number
+  maxX: number
+  maxZ: number
+}
+
+export type TerritoryResource = {
+  /** EMERALD, ORE, WOOD, FISH or CROP */
+  type: string
+  /** Before any upgrade of the guild that holds it */
+  perHour: number
 }
 
 /** What a lootrun camp or a raid gives now. The rewards rotate, so an old copy is wrong. `fetchedAt` in manifest.json says how old this one is */
@@ -696,12 +742,14 @@ export type MountColour = {
   /** Its number in items shared from Wynntils */
   wynntilsNumber: number
   /** The mounts that can have it, and as which of their two colours */
-  mounts: Array<{
-    /** horse, wyvern or adasaur */
-    mount: string
-    /** primary or secondary */
-    type: string
-  }>
+  mounts: Array<MountColourMount>
+}
+
+export type MountColourMount = {
+  /** horse, wyvern or adasaur */
+  mount: string
+  /** primary or secondary */
+  type: string
 }
 
 /** Something that a shiny mythic can count, such as "Raids Won" */
@@ -723,12 +771,7 @@ export type SeaskipperDestination = {
   /** The combat level that Wynntils shows for it. We don't know whether the game asks for it */
   level: number
   /** A rectangle on the map, from its north-west corner to its south-east corner */
-  area: {
-    minX: number
-    minZ: number
-    maxX: number
-    maxZ: number
-  }
+  area: TerritoryArea
 }
 
 /** An item that has no source in Wynncraft's API, with the places it comes from */
@@ -737,12 +780,14 @@ export type ItemSources = {
   file: string
   /** Its ID in that file */
   id: string
-  sources: Array<{
-    /** Such as "raid" or "merchant". The same words as `types` in `dropSource` of gear, and some more */
-    type: string
-    /** Of the place, enemy, quest or event. Missing when there is no single one */
-    name?: string
-  }>
+  sources: Array<ItemSourcesSource>
+}
+
+export type ItemSourcesSource = {
+  /** Such as "raid" or "merchant". The same words as `types` in `dropSource` of gear, and some more */
+  type: string
+  /** Of the place, enemy, quest or event. Missing when there is no single one */
+  name?: string
 }
 
 /** A task that a lootrun can lead to */
@@ -780,58 +825,66 @@ export type Month = {
   /** True when nothing of the month is missing. If it is false, `notRecorded` says how much is */
   whole: boolean
   /** What is missing, counted from the first of the month */
-  notRecorded: {
-    /** Minutes in which we may have missed captures */
-    territoryMinutes: number
-    /** Days without guild totals */
-    guildDays: number
-    /** Rankings of a single raid that we have no numbers of. There are five a day */
-    raidRankings: number
-    /** Minutes in which we didn't count the players */
-    worldMinutes: number
-  }
+  notRecorded: MonthNotRecorded
   /** The licence of the files. Its text is in /LICENSE.txt */
   license: string
   notice: string
-  files: Array<{
-    /** Where to get it, after the address */
-    path: string
-    /** Bytes */
-    size: number
-    /** Of the file as you download it, before you unpack it */
-    sha256: string
-    /** Without the line that names the columns */
-    rows: number
-  }>
+  files: Array<MonthFile>
+}
+
+export type MonthNotRecorded = {
+  /** Minutes in which we may have missed captures */
+  territoryMinutes: number
+  /** Days without guild totals */
+  guildDays: number
+  /** Rankings of a single raid that we have no numbers of. There are five a day */
+  raidRankings: number
+  /** Minutes in which we didn't count the players */
+  worldMinutes: number
+}
+
+export type MonthFile = {
+  /** Where to get it, after the address */
+  path: string
+  /** Bytes */
+  size: number
+  /** Of the file as you download it, before you unpack it */
+  sha256: string
+  /** Without the line that names the columns */
+  rows: number
 }
 
 /** Every dataset that is published here */
 export type Index = {
   notice: string
-  datasets: Array<{
-    dataset: string
-    /** The form of the data, such as "v1" */
-    version: string
-    /** Where its manifest is, seen from this index */
-    manifest: string
-    /** The newest version, and the name of its folder */
-    current: string
-    /** The newest game version Wynncraft had announced when this was fetched */
-    gameVersion: string
-    /** The SPDX name of the licence of the files. It is not MIT for every dataset. `notice` in manifest.json says who else gets credit */
-    license: string
-    /** When the newest version was fetched */
-    fetchedAt: string
-    /** When its source was last seen to give this same data. An old time means that updates have stopped or wait for a person */
-    checkedAt: string
-  }>
-  /** The history of each finished month */
-  months?: {
-    /** Where the list of all months is, seen from this index */
-    list: string
-    /** The newest month, such as "2026-12". Missing before there is one */
-    newest?: string
-    /** The licence of the files. Its text is in /LICENSE.txt */
-    license: string
-  }
+  datasets: Array<IndexDataset>
+  months?: IndexMonths
+}
+
+export type IndexDataset = {
+  dataset: string
+  /** The form of the data, such as "v1" */
+  version: string
+  /** Where its manifest is, seen from this index */
+  manifest: string
+  /** The newest version, and the name of its folder */
+  current: string
+  /** The newest game version Wynncraft had announced when this was fetched */
+  gameVersion: string
+  /** The SPDX name of the licence of the files. It is not MIT for every dataset. `notice` in manifest.json says who else gets credit */
+  license: string
+  /** When the newest version was fetched */
+  fetchedAt: string
+  /** When its source was last seen to give this same data. An old time means that updates have stopped or wait for a person */
+  checkedAt: string
+}
+
+/** The history of each finished month */
+export type IndexMonths = {
+  /** Where the list of all months is, seen from this index */
+  list: string
+  /** The newest month, such as "2026-12". Missing before there is one */
+  newest?: string
+  /** The licence of the files. Its text is in /LICENSE.txt */
+  license: string
 }

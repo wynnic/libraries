@@ -10,23 +10,18 @@ export const DATA_TYPES = new URL('../src/data-types.ts', import.meta.url)
 
 const REFERENCE = '#/components/schemas/'
 /** These say more about a value, but don't change its type. */
-const REMARKS = ['description', 'example', 'default', 'format', 'pattern', 'minLength', 'minimum', 'maximum', 'exclusiveMinimum', 'minItems']
+const REMARKS = ['description', 'example', 'default', 'format', 'pattern', 'minLength', 'minimum', 'maximum', 'exclusiveMinimum', 'minItems', 'x-extensible-enum']
 
 /**
- * One exported type for each schema, and for each answer. `answerNames` names the answers that the description doesn't.
+ * One exported type for each schema. Every answer has to be one of them, so that no name is made up here.
  * With `anyValues`, a schema that says nothing about the value is `unknown`, as the data files mean it.
  */
-export function typesOf(description: Pick<Description, 'components'> & Partial<Description>, answerNames: Record<string, string>, anyValues = false): string {
-  const types = { ...description.components.schemas }
+export function typesOf(description: Pick<Description, 'components'> & Partial<Description>, anyValues = false): string {
   for (const { operationId, responses } of Object.values(description.paths ?? {}).flatMap((path) => Object.values(path))) {
     const answer = responses[200]?.content?.['application/json']?.schema
-    if (!answer || answer.$ref) continue
-    const name = answerNames[operationId]
-    if (!name) throw new Error(`The answer of ${operationId} has no name`)
-    if (types[name]) throw new Error(`Two types are called ${name}`)
-    types[name] = answer
+    if (answer && !answer.$ref && answer.format !== 'binary') throw new Error(`The answer of ${operationId} has no name`)
   }
-  return Object.entries(types)
+  return Object.entries(description.components.schemas)
     .map(([name, schema]) => `${comment(schema, '')}export type ${name} = ${typeOf(schema, name, '', anyValues)}\n`)
     .join('\n')
 }
@@ -43,7 +38,7 @@ function typeOf(schema: Schema, where: string, indent: string, anyValues: boolea
     allowOnly(schema, where, 'anyOf')
     return schema.anyOf.map((option: Schema) => typeOf(option, where, indent, anyValues)).join(' | ')
   }
-  if (Array.isArray(schema.type)) return schema.type.map((type) => typeOf({ ...schema, type }, where, indent, anyValues)).join(' | ')
+  if (Array.isArray(schema.type)) return schema.type.map((type) => type === 'null' ? type : typeOf({ ...schema, type }, where, indent, anyValues)).join(' | ')
 
   switch (schema.type) {
     case 'string':
@@ -97,9 +92,9 @@ function comment(schema: Schema, indent: string): string {
 const read = (file: string) => JSON.parse(readFileSync(new URL(file, DESCRIPTIONS), 'utf8'))
 const written = (from: string, types: string) => `// Written by "npm run types" from descriptions/${from}. Don't change it by hand.\n\n${types}`
 
-export const liveTypes = () => written('api.json', typesOf(read('api.json'), read('answer-names.json')))
-/** Every type of the data files has a name in their description, so only those are written. */
-export const dataTypes = () => written('data.json', typesOf({ components: read('data.json').components }, {}, true))
+export const liveTypes = () => written('api.json', typesOf(read('api.json')))
+/** Most of its answers are lists, which need no name. */
+export const dataTypes = () => written('data.json', typesOf({ components: read('data.json').components }, true))
 
 if (import.meta.main) {
   writeFileSync(LIVE_TYPES, liveTypes())

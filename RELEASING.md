@@ -95,6 +95,7 @@ In each README, take out "It is not released yet" and "Later you install it with
 
 - Two rulesets. One for `main`: changes only by pull request, with green checks. One for tags `*-v*`: only admins may create, move or delete them.
 - An environment named `pypi`, with yourself as required reviewer, only for tags `python-v*`, and without "Allow administrators to bypass". **Make it before step 5.** If a workflow names an environment that isn't there, GitHub makes one that asks nobody.
+- What the README lists under "Keep up with the API".
 - A passkey or security key as second factor, here and at the registries.
 
 **3. Accounts.** Use an address of the project, not a person's: npm shows it with every package, and a signing key shows it to everyone. Add a second owner everywhere.

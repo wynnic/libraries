@@ -17,7 +17,7 @@ Each file is one case: what a program calls, what the library then sends, what t
 }
 ```
 
-Every open dataset of the API has a case with an ordinary answer and with all that it can be asked for. A check in `typescript` compares that with `descriptions/api.json`.
+Every open dataset of the API has a case with an ordinary answer and with all that it can be asked for. A check in `typescript` compares that with `descriptions/api.json`. For data that needs a key it only lists what is missing.
 
 ## Rules for a runner
 

@@ -1,0 +1,49 @@
+{
+  "about": "A lookup without a key fails before anything is sent.",
+  "requests": [],
+  "calls": [
+    {
+      "call": "guilds.members",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "fails": {
+        "error": "no-key"
+      }
+    },
+    {
+      "call": "players.find",
+      "with": [
+        "ExamplePlayer"
+      ],
+      "fails": {
+        "error": "no-key"
+      }
+    },
+    {
+      "call": "players.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "fails": {
+        "error": "no-key"
+      }
+    },
+    {
+      "call": "players.characters",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "fails": {
+        "error": "no-key"
+      }
+    },
+    {
+      "call": "adverts.withPlayers",
+      "with": [],
+      "fails": {
+        "error": "no-key"
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "about": "No guild fits, and that is an empty list.",
+  "requests": [
+    {
+      "path": "/guilds/v1",
+      "query": {
+        "name": "Nobody"
+      },
+      "answer": {
+        "body": {
+          "data": []
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.find",
+      "with": [
+        {
+          "name": "Nobody"
+        }
+      ],
+      "gives": []
+    }
+  ]
+}

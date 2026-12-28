@@ -1,0 +1,93 @@
+{
+  "about": "A page in HTML in place of a file doesn't match its SHA-256, so it is no answer and is not kept.",
+  "requests": [
+    {
+      "to": "data",
+      "path": "/months/v1/2026-12/1/manifest.json",
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=86400"
+        },
+        "body": {
+          "month": "2026-12",
+          "revision": 1,
+          "files": [
+            {
+              "path": "/months/v1/2026-12/1/changes.csv.gz",
+              "sha256": "9838caef0ebdd235c2e90eba8e554f22e0d9df339a077932d91553d9f1c6d6d0"
+            },
+            {
+              "path": "/months/v1/2026-12/1/coverage.csv",
+              "sha256": "af7e77cac753807f17836c19606677fbebec574d97b46bea4961decc0f9db3d1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/months/v1/2026-12/1/changes.csv.gz",
+      "answer": {
+        "headers": {
+          "Content-Type": "text/html",
+          "Cache-Control": "max-age=300"
+        },
+        "text": "<!doctype html><title>Sign in to this network</title>"
+      },
+      "to": "data"
+    },
+    {
+      "path": "/months/v1/2026-12/1/coverage.csv",
+      "answer": {
+        "headers": {
+          "Content-Type": "text/html",
+          "Cache-Control": "max-age=300"
+        },
+        "text": "<!doctype html><title>Sign in to this network</title>"
+      },
+      "to": "data"
+    },
+    {
+      "path": "/months/v1/2026-12/1/coverage.csv",
+      "answer": {
+        "headers": {
+          "Content-Type": "text/csv"
+        },
+        "text": "dataset,startedAt,endedAt\nterritories,2026-12-25T02:17:35.000Z,2027-01-01T00:00:00.000Z\nworlds,2026-12-26T18:42:15.000Z,2027-01-01T00:00:00.000Z\n"
+      },
+      "to": "data"
+    }
+  ],
+  "calls": [
+    {
+      "call": "months.file",
+      "with": [
+        "2026-12",
+        1,
+        "changes.csv.gz"
+      ],
+      "fails": {
+        "error": "no-answer"
+      }
+    },
+    {
+      "call": "months.file",
+      "with": [
+        "2026-12",
+        1,
+        "coverage.csv"
+      ],
+      "fails": {
+        "error": "no-answer"
+      }
+    },
+    {
+      "call": "months.file",
+      "with": [
+        "2026-12",
+        1,
+        "coverage.csv"
+      ],
+      "gives": "dataset,startedAt,endedAt\nterritories,2026-12-25T02:17:35.000Z,2027-01-01T00:00:00.000Z\nworlds,2026-12-26T18:42:15.000Z,2027-01-01T00:00:00.000Z\n"
+    }
+  ]
+}

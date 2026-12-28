@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "wynnic",
+  "version": "${version}",
+  "name": "Wynnic",
+  "license": "MIT"
+}

@@ -1,0 +1,43 @@
+{
+  "about": "The API is down and asks for a wait that is too long. The error comes at once and has the seconds, but is not about a limit.",
+  "client": {
+    "longestWait": 60
+  },
+  "requests": [
+    {
+      "path": "/adverts/v1",
+      "query": {
+        "limit": "1000"
+      },
+      "answer": {
+        "status": 503,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Retry-After": "61"
+        },
+        "body": {
+          "type": "/errors#adverts-not-known",
+          "title": "We don't know which adverts are open",
+          "status": 503,
+          "detail": "We haven't heard from the bot for 5 minutes.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "adverts.all",
+      "with": [],
+      "fails": {
+        "error": "api",
+        "type": "/errors#adverts-not-known",
+        "status": 503,
+        "detail": "We haven't heard from the bot for 5 minutes.",
+        "requestId": "only-for-this-case",
+        "seconds": 61
+      },
+      "within": 0.9
+    }
+  ]
+}

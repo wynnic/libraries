@@ -1,0 +1,59 @@
+{
+  "about": "The longest wait counts for the manifest and the file together.",
+  "client": {
+    "longestWait": 2
+  },
+  "requests": [
+    {
+      "path": "/items/v1/manifest.json",
+      "to": "data",
+      "answer": {
+        "status": 429,
+        "headers": {
+          "Retry-After": "1"
+        }
+      }
+    },
+    {
+      "path": "/items/v1/manifest.json",
+      "to": "data",
+      "after": 0.9,
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=300"
+        },
+        "body": {
+          "dataset": "items",
+          "current": "1.0-aaaaaaaa",
+          "files": [
+            {
+              "path": "1.0-aaaaaaaa/gear.json",
+              "sha256": "2e264dc748c602ad51bee18c5d458549b7ddeadd62aee15a27b4f9a9075ad896"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/items/v1/1.0-aaaaaaaa/gear.json",
+      "to": "data",
+      "answer": {
+        "status": 429,
+        "headers": {
+          "Retry-After": "2"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "files.gear",
+      "with": [],
+      "fails": {
+        "error": "limit",
+        "seconds": 2
+      },
+      "within": 1.9
+    }
+  ]
+}

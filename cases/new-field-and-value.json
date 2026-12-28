@@ -1,0 +1,118 @@
+{
+  "about": "The API can add fields and values, and nothing breaks.",
+  "requests": [
+    {
+      "path": "/territories/v1",
+      "answer": {
+        "body": {
+          "at": "2026-12-26T21:46:34.000Z",
+          "recorded": true,
+          "recordingStartedAt": "2026-12-25T02:17:35.000Z",
+          "since": "4100",
+          "data": [
+            {
+              "name": "Ragni",
+              "guild": {
+                "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+                "name": "Aequitas",
+                "prefix": "Aeq",
+                "color": "#12ab9f"
+              },
+              "guildKnown": true,
+              "acquiredAt": "2026-12-26T19:38:33.336Z",
+              "exact": true,
+              "location": {
+                "start": {
+                  "x": -955,
+                  "z": -1415
+                },
+                "end": {
+                  "x": -756,
+                  "z": -1748
+                }
+              },
+              "links": [
+                "Ragni Main Entrance",
+                "Ragni North Entrance"
+              ],
+              "bannerPattern": {
+                "layers": [
+                  "cross"
+                ]
+              }
+            }
+          ],
+          "season": 31
+        }
+      }
+    },
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+      "answer": {
+        "status": 418,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "/errors#something-new",
+          "status": 418,
+          "detail": "uuid: We don't know a guild with this UUID.",
+          "requestId": "3f0c9a52-6a0e-4c0b-9b43-0f3f8f3c2f11",
+          "title": "New",
+          "hint": "A new field"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "territories.now",
+      "with": [],
+      "gives": {
+        "at": "2026-12-26T21:46:34.000Z",
+        "recorded": true,
+        "recordingStartedAt": "2026-12-25T02:17:35.000Z",
+        "since": "4100",
+        "data": [
+          {
+            "name": "Ragni",
+            "guild": {
+              "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+              "name": "Aequitas",
+              "prefix": "Aeq",
+              "color": "#12ab9f"
+            },
+            "guildKnown": true,
+            "acquiredAt": "2026-12-26T19:38:33.336Z",
+            "exact": true,
+            "location": {
+              "start": {
+                "x": -955,
+                "z": -1415
+              },
+              "end": {
+                "x": -756,
+                "z": -1748
+              }
+            },
+            "links": [
+              "Ragni Main Entrance",
+              "Ragni North Entrance"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call": "guilds.get",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "fails": {
+        "error": "api",
+        "type": "/errors#something-new",
+        "status": 418
+      }
+    }
+  ]
+}

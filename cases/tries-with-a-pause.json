@@ -1,0 +1,44 @@
+{
+  "about": "It pauses a little before it tries again.",
+  "client": {
+    "longestWait": 60
+  },
+  "requests": [
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+      "answer": {
+        "status": 504,
+        "headers": {
+          "Content-Type": "text/html"
+        },
+        "text": "<h1>Not now</h1>"
+      }
+    },
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+      "after": 0.2,
+      "answer": {
+        "body": {
+          "data": {
+            "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+            "name": "Aequitas",
+            "prefix": "Aeq"
+          }
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.get",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "gives": {
+        "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+        "name": "Aequitas",
+        "prefix": "Aeq"
+      }
+    }
+  ]
+}

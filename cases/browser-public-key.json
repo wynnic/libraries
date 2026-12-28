@@ -1,0 +1,97 @@
+{
+  "about": "A web page can have a public key, but no User-Agent of its own.",
+  "in": "browser",
+  "notIn": {
+    "java": "Java does not run in a web page.",
+    "python": "Python does not run in a web page."
+  },
+  "client": {
+    "key": "platform_public_only-for-these-cases",
+    "program": "my-page/1.0"
+  },
+  "requests": [
+    {
+      "path": "/territories/v1",
+      "headers": {
+        "Authorization": "Bearer platform_public_only-for-these-cases",
+        "User-Agent": null
+      },
+      "answer": {
+        "body": {
+          "at": "2026-12-26T21:46:34.000Z",
+          "recorded": true,
+          "recordingStartedAt": "2026-12-25T02:17:35.000Z",
+          "since": "4100",
+          "data": [
+            {
+              "name": "Ragni",
+              "guild": {
+                "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+                "name": "Aequitas",
+                "prefix": "Aeq",
+                "color": "#12ab9f"
+              },
+              "guildKnown": true,
+              "acquiredAt": "2026-12-26T19:38:33.336Z",
+              "exact": true,
+              "location": {
+                "start": {
+                  "x": -955,
+                  "z": -1415
+                },
+                "end": {
+                  "x": -756,
+                  "z": -1748
+                }
+              },
+              "links": [
+                "Ragni Main Entrance",
+                "Ragni North Entrance"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "territories.now",
+      "with": [],
+      "gives": {
+        "at": "2026-12-26T21:46:34.000Z",
+        "recorded": true,
+        "recordingStartedAt": "2026-12-25T02:17:35.000Z",
+        "since": "4100",
+        "data": [
+          {
+            "name": "Ragni",
+            "guild": {
+              "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+              "name": "Aequitas",
+              "prefix": "Aeq",
+              "color": "#12ab9f"
+            },
+            "guildKnown": true,
+            "acquiredAt": "2026-12-26T19:38:33.336Z",
+            "exact": true,
+            "location": {
+              "start": {
+                "x": -955,
+                "z": -1415
+              },
+              "end": {
+                "x": -756,
+                "z": -1748
+              }
+            },
+            "links": [
+              "Ragni Main Entrance",
+              "Ragni North Entrance"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

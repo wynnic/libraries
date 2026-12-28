@@ -1,0 +1,35 @@
+{
+  "about": "An answer that takes too long is no answer. It does not try again, because each try would take as long.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases",
+    "longestWait": 0,
+    "timeout": 0.2
+  },
+  "requests": [
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+      "answer": {
+        "body": {
+          "data": {
+            "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+            "name": "Aequitas",
+            "prefix": "Aeq"
+          }
+        },
+        "delay": 1
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.get",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "fails": {
+        "error": "no-answer"
+      },
+      "within": 0.9
+    }
+  ]
+}

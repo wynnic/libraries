@@ -1,0 +1,58 @@
+{
+  "about": "The colours of guilds, with where they are from and their licence.",
+  "requests": [
+    {
+      "path": "/guild-colors/v1",
+      "answer": {
+        "body": {
+          "source": {
+            "name": "Wynntils",
+            "url": "https://wynntils.com",
+            "licence": "Free to use with credit to Wynntils",
+            "licenceUrl": null,
+            "readAt": "2026-12-27T14:35:20.000Z",
+            "changedAt": "2026-12-26T20:33:51.000Z"
+          },
+          "data": [
+            {
+              "guild": {
+                "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+                "name": "Aequitas",
+                "prefix": "Aeq"
+              },
+              "color": "#12ab9f",
+              "setByHand": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guildColors.all",
+      "with": [],
+      "gives": {
+        "source": {
+          "name": "Wynntils",
+          "url": "https://wynntils.com",
+          "licence": "Free to use with credit to Wynntils",
+          "licenceUrl": null,
+          "readAt": "2026-12-27T14:35:20.000Z",
+          "changedAt": "2026-12-26T20:33:51.000Z"
+        },
+        "data": [
+          {
+            "guild": {
+              "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+              "name": "Aequitas",
+              "prefix": "Aeq"
+            },
+            "color": "#12ab9f",
+            "setByHand": true
+          }
+        ]
+      }
+    }
+  ]
+}

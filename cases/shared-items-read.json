@@ -1,0 +1,135 @@
+{
+  "about": "An item that a player shared from Wynntils, with all that comes with it. Its characters arrive exactly, and the answer is kept as long as the API says.",
+  "requests": [
+    {
+      "path": "/shared-items/v1",
+      "query": {
+        "item": "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff"
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "private, max-age=300"
+        },
+        "body": {
+          "item": {
+            "kind": "gear",
+            "id": "Masterwork Lament",
+            "name": "Lament"
+          },
+          "identified": true,
+          "rolls": [
+            {
+              "bonus": "1stSpellCost",
+              "value": -34,
+              "percent": 96.3
+            },
+            {
+              "bonus": "lifeSteal",
+              "value": -732,
+              "percent": 13.3
+            }
+          ],
+          "overall": 54.8,
+          "powders": [
+            {
+              "element": "water",
+              "tier": 7
+            }
+          ],
+          "rerolls": 4,
+          "shiny": {
+            "stat": null,
+            "amount": 80271
+          },
+          "changed": false,
+          "format": 4,
+          "itemFiles": "2.2.7_5-13e00303"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "sharedItems.read",
+      "with": [
+        "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff"
+      ],
+      "gives": {
+        "item": {
+          "kind": "gear",
+          "id": "Masterwork Lament",
+          "name": "Lament"
+        },
+        "identified": true,
+        "rolls": [
+          {
+            "bonus": "1stSpellCost",
+            "value": -34,
+            "percent": 96.3
+          },
+          {
+            "bonus": "lifeSteal",
+            "value": -732,
+            "percent": 13.3
+          }
+        ],
+        "overall": 54.8,
+        "powders": [
+          {
+            "element": "water",
+            "tier": 7
+          }
+        ],
+        "rerolls": 4,
+        "shiny": {
+          "stat": null,
+          "amount": 80271
+        },
+        "changed": false,
+        "format": 4,
+        "itemFiles": "2.2.7_5-13e00303"
+      }
+    },
+    {
+      "call": "sharedItems.read",
+      "with": [
+        "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff"
+      ],
+      "gives": {
+        "item": {
+          "kind": "gear",
+          "id": "Masterwork Lament",
+          "name": "Lament"
+        },
+        "identified": true,
+        "rolls": [
+          {
+            "bonus": "1stSpellCost",
+            "value": -34,
+            "percent": 96.3
+          },
+          {
+            "bonus": "lifeSteal",
+            "value": -732,
+            "percent": 13.3
+          }
+        ],
+        "overall": 54.8,
+        "powders": [
+          {
+            "element": "water",
+            "tier": 7
+          }
+        ],
+        "rerolls": 4,
+        "shiny": {
+          "stat": null,
+          "amount": 80271
+        },
+        "changed": false,
+        "format": 4,
+        "itemFiles": "2.2.7_5-13e00303"
+      }
+    }
+  ]
+}

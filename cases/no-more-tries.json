@@ -1,0 +1,33 @@
+{
+  "about": "With moreTries 0 it asks once, and says at once that the API is not there.",
+  "client": {
+    "moreTries": 0,
+    "longestWait": 60
+  },
+  "requests": [
+    {
+      "path": "/guilds/v1/00000000-0000-0000-0000-000000000000",
+      "answer": {
+        "status": 503,
+        "headers": {
+          "Retry-After": "5"
+        },
+        "text": "away"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.get",
+      "with": [
+        "00000000-0000-0000-0000-000000000000"
+      ],
+      "within": 2,
+      "fails": {
+        "error": "api",
+        "status": 503,
+        "seconds": 5
+      }
+    }
+  ]
+}

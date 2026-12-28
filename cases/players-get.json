@@ -1,0 +1,76 @@
+{
+  "about": "One player, whole. What they hide is null, and hides names it.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases"
+  },
+  "requests": [
+    {
+      "path": "/players/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "headers": {
+        "Authorization": "Bearer platform_secret_only-for-these-cases"
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "private, max-age=120",
+          "ETag": "\"one\""
+        },
+        "body": {
+          "readAt": "2026-12-28T10:00:00.000Z",
+          "data": {
+            "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+            "name": "ExamplePlayer",
+            "serverRank": "Player",
+            "supportRank": "champion",
+            "guild": {
+              "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+              "name": "Aequitas",
+              "prefix": "Aeq",
+              "rank": "CHIEF"
+            },
+            "online": null,
+            "world": null,
+            "lastSeenAt": null,
+            "firstSeenAt": "2019-11-24T19:20:05.860Z",
+            "totals": null,
+            "hides": [
+              "totals",
+              "lastSeen"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "players.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "gives": {
+        "readAt": "2026-12-28T10:00:00.000Z",
+        "data": {
+          "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+          "name": "ExamplePlayer",
+          "serverRank": "Player",
+          "supportRank": "champion",
+          "guild": {
+            "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+            "name": "Aequitas",
+            "prefix": "Aeq",
+            "rank": "CHIEF"
+          },
+          "online": null,
+          "world": null,
+          "lastSeenAt": null,
+          "firstSeenAt": "2019-11-24T19:20:05.860Z",
+          "totals": null,
+          "hides": [
+            "totals",
+            "lastSeen"
+          ]
+        }
+      }
+    }
+  ]
+}

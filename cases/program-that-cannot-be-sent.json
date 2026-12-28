@@ -1,0 +1,7 @@
+{
+  "about": "A header can only have plain characters, so another name of the program is refused at once.",
+  "client": {
+    "program": "地図/1.0"
+  },
+  "refused": true
+}

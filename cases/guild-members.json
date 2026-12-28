@@ -1,0 +1,100 @@
+{
+  "about": "The members of a guild, with how many asked to be left out.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases"
+  },
+  "requests": [
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667/members",
+      "headers": {
+        "Authorization": "Bearer platform_secret_only-for-these-cases"
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "private, max-age=120",
+          "ETag": "\"one\""
+        },
+        "body": {
+          "readAt": "2026-12-28T10:00:00.000Z",
+          "guild": {
+            "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+            "name": "Aequitas",
+            "prefix": "Aeq",
+            "level": 101,
+            "xpPercent": 12,
+            "territories": 3,
+            "wars": 4000,
+            "raids": 900,
+            "createdAt": "2019-11-24T19:20:05.860Z"
+          },
+          "leftOut": 1,
+          "data": [
+            {
+              "player": {
+                "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+                "name": "ExamplePlayer"
+              },
+              "rank": "owner",
+              "serverRank": "Player",
+              "supportRank": null,
+              "joinedAt": "2019-11-24T19:20:05.860Z",
+              "xpGiven": null,
+              "online": null,
+              "world": null,
+              "lastSeenAt": null,
+              "totals": null,
+              "hides": [
+                "totals",
+                "lastSeen"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.members",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "gives": {
+        "readAt": "2026-12-28T10:00:00.000Z",
+        "guild": {
+          "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+          "name": "Aequitas",
+          "prefix": "Aeq",
+          "level": 101,
+          "xpPercent": 12,
+          "territories": 3,
+          "wars": 4000,
+          "raids": 900,
+          "createdAt": "2019-11-24T19:20:05.860Z"
+        },
+        "leftOut": 1,
+        "data": [
+          {
+            "player": {
+              "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+              "name": "ExamplePlayer"
+            },
+            "rank": "owner",
+            "serverRank": "Player",
+            "supportRank": null,
+            "joinedAt": "2019-11-24T19:20:05.860Z",
+            "xpGiven": null,
+            "online": null,
+            "world": null,
+            "lastSeenAt": null,
+            "totals": null,
+            "hides": [
+              "totals",
+              "lastSeen"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

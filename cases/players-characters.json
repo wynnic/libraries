@@ -1,0 +1,50 @@
+{
+  "about": "A player who hides their characters. The list is null, not empty.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases"
+  },
+  "requests": [
+    {
+      "path": "/players/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d/characters",
+      "headers": {
+        "Authorization": "Bearer platform_secret_only-for-these-cases"
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "private, max-age=120",
+          "ETag": "\"one\""
+        },
+        "body": {
+          "readAt": "2026-12-28T10:00:00.000Z",
+          "player": {
+            "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+            "name": "ExamplePlayer"
+          },
+          "hides": [
+            "characters"
+          ],
+          "data": null
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "players.characters",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "gives": {
+        "readAt": "2026-12-28T10:00:00.000Z",
+        "player": {
+          "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+          "name": "ExamplePlayer"
+        },
+        "hides": [
+          "characters"
+        ],
+        "data": null
+      }
+    }
+  ]
+}

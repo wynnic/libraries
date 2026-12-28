@@ -1,0 +1,58 @@
+{
+  "about": "How much each bonus of an item counts, with where it is from and its licence.",
+  "requests": [
+    {
+      "path": "/weights/v1",
+      "answer": {
+        "body": {
+          "source": {
+            "name": "Wynnpool",
+            "url": "https://www.wynnpool.com/item/weight",
+            "licence": "MIT",
+            "licenceUrl": "/LICENSE-WYNNPOOL.txt",
+            "readAt": "2026-12-27T12:00:03.000Z",
+            "changedAt": "2026-12-10T18:00:02.000Z"
+          },
+          "data": [
+            {
+              "item": "Example Wand",
+              "name": "Healer",
+              "changedAt": "2026-12-10T14:21:07.512Z",
+              "bonuses": {
+                "healingEfficiency": 0.7,
+                "walkSpeed": -0.3
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "weights.all",
+      "with": [],
+      "gives": {
+        "source": {
+          "name": "Wynnpool",
+          "url": "https://www.wynnpool.com/item/weight",
+          "licence": "MIT",
+          "licenceUrl": "/LICENSE-WYNNPOOL.txt",
+          "readAt": "2026-12-27T12:00:03.000Z",
+          "changedAt": "2026-12-10T18:00:02.000Z"
+        },
+        "data": [
+          {
+            "item": "Example Wand",
+            "name": "Healer",
+            "changedAt": "2026-12-10T14:21:07.512Z",
+            "bonuses": {
+              "healingEfficiency": 0.7,
+              "walkSpeed": -0.3
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

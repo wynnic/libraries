@@ -1,0 +1,108 @@
+name: New descriptions
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency: descriptions
+jobs:
+  # Runs the code of others, so it can only read.
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      changed: ${{ steps.result.outputs.changed }}
+      pull-request: ${{ steps.open.outputs.number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Go on in the pull request that is open
+        id: open
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(gh pr list --base main --head descriptions --json number,isCrossRepository --jq 'map(select(.isCrossRepository | not))[0].number // empty')
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          if [ -n "$number" ]; then git switch descriptions; fi
+      - run: mkdir "$RUNNER_TEMP/new" && python3 scripts/descriptions.py --against origin/main > "$RUNNER_TEMP/new/pull-request.md"
+
+      # One step for each language. If one stops, the pull request still comes, and its checks fail.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - name: TypeScript
+        continue-on-error: true
+        working-directory: typescript
+        run: npm ci --ignore-scripts && npm run types
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 27
+      - name: Java
+        continue-on-error: true
+        working-directory: java
+        run: ./gradlew types
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.14.0
+          enable-cache: false
+      - name: Python
+        continue-on-error: true
+        working-directory: python
+        run: uv run --locked scripts/write_types.py
+
+      - id: result
+        run: |
+          git add --all
+          if git diff --cached --quiet; then exit; fi
+          git diff --cached --binary > "$RUNNER_TEMP/new/changes.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - if: steps.result.outputs.changed
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: new
+          path: ${{ runner.temp }}/new
+
+  # Runs nothing but git and gh, because it can write.
+  propose:
+    needs: write
+    if: needs.write.outputs.changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.write.outputs.pull-request && 'descriptions' || 'main' }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: new
+          path: ${{ runner.temp }}/new
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ needs.write.outputs.pull-request }}
+        run: |
+          title=$(head -n 1 "$RUNNER_TEMP/new/pull-request.md")
+          tail -n +2 "$RUNNER_TEMP/new/pull-request.md" > "$RUNNER_TEMP/body.md"
+          git apply --index "$RUNNER_TEMP/new/changes.patch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --quiet --message "$title"
+          if [ -n "$NUMBER" ]; then
+            git push origin HEAD:refs/heads/descriptions
+            gh api --silent --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" --raw-field title="$title" --field body=@"$RUNNER_TEMP/body.md"
+          else
+            # Nothing is open, so what is left in this branch is old.
+            git push --force origin HEAD:refs/heads/descriptions
+            gh pr create --base main --head descriptions --title "$title" --body-file "$RUNNER_TEMP/body.md" ||
+              { echo '::error::The branch "descriptions" is there, but no pull request. Does the organisation let GitHub Actions create them? See "Keep up with the API" in the README.'; exit 1; }
+          fi

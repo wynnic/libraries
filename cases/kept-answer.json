@@ -1,0 +1,80 @@
+{
+  "about": "An answer is kept for max-age minus Age, and then asked for again.",
+  "requests": [
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=300",
+          "Age": "200"
+        },
+        "body": {
+          "data": {
+            "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+            "name": "Aequitas",
+            "prefix": "Aeq"
+          }
+        }
+      }
+    },
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+      "headers": {
+        "If-None-Match": null
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=300"
+        },
+        "body": {
+          "data": {
+            "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+            "name": "Renamed",
+            "prefix": "Aeq"
+          }
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.get",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "gives": {
+        "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+        "name": "Aequitas",
+        "prefix": "Aeq"
+      }
+    },
+    {
+      "pass": 95
+    },
+    {
+      "call": "guilds.get",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "gives": {
+        "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+        "name": "Aequitas",
+        "prefix": "Aeq"
+      }
+    },
+    {
+      "pass": 10
+    },
+    {
+      "call": "guilds.get",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "gives": {
+        "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+        "name": "Renamed",
+        "prefix": "Aeq"
+      }
+    }
+  ]
+}

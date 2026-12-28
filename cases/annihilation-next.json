@@ -1,0 +1,46 @@
+{
+  "about": "The next start of Prelude to Annihilation, with where it is from.",
+  "requests": [
+    {
+      "path": "/annihilation/v1",
+      "answer": {
+        "body": {
+          "source": {
+            "name": "Wynnpool",
+            "url": "https://www.wynnpool.com/annihilation",
+            "licence": "MIT",
+            "licenceUrl": "/LICENSE-WYNNPOOL.txt",
+            "readAt": "2026-12-27T15:01:12.000Z",
+            "changedAt": "2026-12-27T09:21:10.000Z"
+          },
+          "data": {
+            "startsAt": "2026-12-30T10:40:00.000Z",
+            "guess": true,
+            "workedOutAt": "2026-12-27T14:58:41.207Z"
+          }
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "annihilation.next",
+      "with": [],
+      "gives": {
+        "source": {
+          "name": "Wynnpool",
+          "url": "https://www.wynnpool.com/annihilation",
+          "licence": "MIT",
+          "licenceUrl": "/LICENSE-WYNNPOOL.txt",
+          "readAt": "2026-12-27T15:01:12.000Z",
+          "changedAt": "2026-12-27T09:21:10.000Z"
+        },
+        "data": {
+          "startsAt": "2026-12-30T10:40:00.000Z",
+          "guess": true,
+          "workedOutAt": "2026-12-27T14:58:41.207Z"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "about": "No answer at all, also after two more tries, is another kind of error. It does not show the key either.",
+  "notIn": {
+    "java": "Java's own HTTP client asks 1 to 4 more times by itself, depending on its version. The Java library has its own test for this."
+  },
+  "client": {
+    "key": "platform_secret_only-for-these-cases",
+    "longestWait": 0
+  },
+  "requests": [
+    {
+      "path": "/territories/v1",
+      "answer": {
+        "drop": true
+      }
+    },
+    {
+      "path": "/territories/v1",
+      "answer": {
+        "drop": true
+      }
+    },
+    {
+      "path": "/territories/v1",
+      "answer": {
+        "drop": true
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "territories.now",
+      "with": [],
+      "fails": {
+        "error": "no-answer"
+      }
+    }
+  ]
+}

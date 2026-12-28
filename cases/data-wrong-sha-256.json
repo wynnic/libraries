@@ -1,0 +1,89 @@
+{
+  "about": "A file that does not match its SHA-256 is not given out and not kept.",
+  "client": {
+    "folder": true
+  },
+  "requests": [
+    {
+      "path": "/items/v1/manifest.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=300"
+        },
+        "body": {
+          "dataset": "items",
+          "current": "1.0-aaaaaaaa",
+          "files": [
+            {
+              "path": "1.0-aaaaaaaa/gear.json",
+              "sha256": "2e264dc748c602ad51bee18c5d458549b7ddeadd62aee15a27b4f9a9075ad896"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/items/v1/1.0-aaaaaaaa/gear.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=31536000, immutable"
+        },
+        "text": "[{\"id\":\"Warp\",\"name\":\"Warp\"}]"
+      }
+    },
+    {
+      "path": "/items/v1/manifest.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=300"
+        },
+        "body": {
+          "dataset": "items",
+          "current": "1.0-aaaaaaaa",
+          "files": [
+            {
+              "path": "1.0-aaaaaaaa/gear.json",
+              "sha256": "2e264dc748c602ad51bee18c5d458549b7ddeadd62aee15a27b4f9a9075ad896"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/items/v1/1.0-aaaaaaaa/gear.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=31536000, immutable"
+        },
+        "text": "[{\"id\":\"Az\",\"name\":\"Az\"}]"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "files.gear",
+      "with": [],
+      "fails": {
+        "error": "no-answer"
+      }
+    },
+    {
+      "restart": true
+    },
+    {
+      "call": "files.gear",
+      "with": [],
+      "gives": [
+        {
+          "id": "Az"
+        }
+      ]
+    }
+  ]
+}

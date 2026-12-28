@@ -1,0 +1,23 @@
+{
+  "about": "A page from something in between, such as the sign-in of a hotel, is no answer from the API.",
+  "requests": [
+    {
+      "path": "/territories/v1",
+      "answer": {
+        "headers": {
+          "Content-Type": "text/html"
+        },
+        "text": "<h1>Welcome to our Wi-Fi</h1>"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "territories.now",
+      "with": [],
+      "fails": {
+        "error": "no-answer"
+      }
+    }
+  ]
+}

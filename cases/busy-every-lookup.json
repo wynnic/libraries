@@ -1,0 +1,150 @@
+{
+  "about": "While our own requests to Wynncraft are used up, each lookup says at once how long to wait, and where Wynncraft answers the same.",
+  "notIn": {
+    "python": "Only Java has the answer \"busy\", for mods on the computers of players.",
+    "typescript": "Only Java has the answer \"busy\", for mods on the computers of players."
+  },
+  "client": {
+    "key": "platform_public_only-for-these-cases",
+    "longestWait": 0
+  },
+  "requests": [
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667/members",
+      "headers": {
+        "Authorization": "Bearer platform_public_only-for-these-cases"
+      },
+      "answer": {
+        "status": 503,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store",
+          "Retry-After": "20"
+        },
+        "body": {
+          "type": "/errors#lookups-used-up",
+          "title": "We have used up our own requests to Wynncraft",
+          "status": 503,
+          "detail": "We have used up our own requests to Wynncraft. Wait for the number of seconds in Retry-After.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    },
+    {
+      "path": "/players/v1",
+      "query": {
+        "name": "ExamplePlayer"
+      },
+      "headers": {
+        "Authorization": "Bearer platform_public_only-for-these-cases"
+      },
+      "answer": {
+        "status": 503,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store",
+          "Retry-After": "21"
+        },
+        "body": {
+          "type": "/errors#lookups-used-up",
+          "title": "We have used up our own requests to Wynncraft",
+          "status": 503,
+          "detail": "We have used up our own requests to Wynncraft. Wait for the number of seconds in Retry-After.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    },
+    {
+      "path": "/players/v1/7d2f4c1e-0b6a-4f0e-9c55-1a2b3c4d5e6f",
+      "headers": {
+        "Authorization": "Bearer platform_public_only-for-these-cases"
+      },
+      "answer": {
+        "status": 503,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store",
+          "Retry-After": "22"
+        },
+        "body": {
+          "type": "/errors#lookups-used-up",
+          "title": "We have used up our own requests to Wynncraft",
+          "status": 503,
+          "detail": "We have used up our own requests to Wynncraft. Wait for the number of seconds in Retry-After.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    },
+    {
+      "path": "/players/v1/7d2f4c1e-0b6a-4f0e-9c55-1a2b3c4d5e6f/characters",
+      "headers": {
+        "Authorization": "Bearer platform_public_only-for-these-cases"
+      },
+      "answer": {
+        "status": 503,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store",
+          "Retry-After": "23"
+        },
+        "body": {
+          "type": "/errors#lookups-used-up",
+          "title": "We have used up our own requests to Wynncraft",
+          "status": 503,
+          "detail": "We have used up our own requests to Wynncraft. Wait for the number of seconds in Retry-After.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.members",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "fails": {
+        "error": "busy",
+        "seconds": 20,
+        "address": "https://api.wynncraft.com/v3/guild/uuid/0dd24dcc-370c-4e27-a1b4-2dfa92e76667?identifier=uuid"
+      },
+      "within": 0.9
+    },
+    {
+      "call": "players.find",
+      "with": [
+        "ExamplePlayer"
+      ],
+      "fails": {
+        "error": "busy",
+        "seconds": 21,
+        "address": "https://api.wynncraft.com/v3/player/exampleplayer"
+      },
+      "within": 0.9
+    },
+    {
+      "call": "players.get",
+      "with": [
+        "7d2f4c1e-0b6a-4f0e-9c55-1a2b3c4d5e6f"
+      ],
+      "fails": {
+        "error": "busy",
+        "seconds": 22,
+        "address": "https://api.wynncraft.com/v3/player/7d2f4c1e-0b6a-4f0e-9c55-1a2b3c4d5e6f"
+      },
+      "within": 0.9
+    },
+    {
+      "call": "players.characters",
+      "with": [
+        "7d2f4c1e-0b6a-4f0e-9c55-1a2b3c4d5e6f"
+      ],
+      "fails": {
+        "error": "busy",
+        "seconds": 23,
+        "address": "https://api.wynncraft.com/v3/player/7d2f4c1e-0b6a-4f0e-9c55-1a2b3c4d5e6f?fullResult"
+      },
+      "within": 0.9
+    }
+  ]
+}

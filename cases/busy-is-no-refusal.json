@@ -1,0 +1,188 @@
+{
+  "about": "What Wynncraft can't help with is an ordinary error: a wrong question, a refused key, a missing right, an unknown player, and data that isn't a lookup.",
+  "notIn": {
+    "python": "Only Java has the answer \"busy\", for mods on the computers of players.",
+    "typescript": "Only Java has the answer \"busy\", for mods on the computers of players."
+  },
+  "client": {
+    "key": "platform_public_only-for-these-cases",
+    "longestWait": 0,
+    "moreTries": 0
+  },
+  "requests": [
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667/members",
+      "answer": {
+        "status": 400,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/errors#invalid-request",
+          "title": "Something you asked for isn't possible",
+          "status": 400,
+          "detail": "uuid: This isn't the UUID of a guild.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    },
+    {
+      "path": "/players/v1",
+      "query": {
+        "name": "ExamplePlayer"
+      },
+      "answer": {
+        "status": 401,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/errors#key-refused",
+          "title": "We don't accept this key",
+          "status": 401,
+          "detail": "This key is wrong, removed or disabled, or all keys of its project are disabled.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    },
+    {
+      "path": "/players/v1/7d2f4c1e-0b6a-4f0e-9c55-1a2b3c4d5e6f",
+      "answer": {
+        "status": 403,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/errors#no-access",
+          "title": "Your project can't read this data",
+          "status": 403,
+          "detail": "Your project can't read players.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    },
+    {
+      "path": "/players/v1/7d2f4c1e-0b6a-4f0e-9c55-1a2b3c4d5e6f/characters",
+      "answer": {
+        "status": 404,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/errors#unknown-player",
+          "title": "We don't have this player",
+          "status": 404,
+          "detail": "uuid: We don't have a player with this UUID. Either there is none on Wynncraft, or they asked us to leave them out.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    },
+    {
+      "path": "/adverts/v1/with-players",
+      "query": {
+        "limit": "1000"
+      },
+      "answer": {
+        "status": 503,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/errors#adverts-not-known",
+          "title": "We don't know which adverts are open",
+          "status": 503,
+          "detail": "We don't know which adverts are open. Try again in a minute.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    },
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+      "answer": {
+        "status": 429,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store",
+          "Retry-After": "7"
+        },
+        "body": {
+          "type": "/errors#too-many-requests",
+          "title": "Too many requests",
+          "status": 429,
+          "detail": "Too many requests from your IP address. Wait for the number of seconds in Retry-After.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.members",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "fails": {
+        "error": "api",
+        "status": 400,
+        "type": "/errors#invalid-request"
+      }
+    },
+    {
+      "call": "players.find",
+      "with": [
+        "ExamplePlayer"
+      ],
+      "fails": {
+        "error": "api",
+        "status": 401,
+        "type": "/errors#key-refused"
+      }
+    },
+    {
+      "call": "players.get",
+      "with": [
+        "7d2f4c1e-0b6a-4f0e-9c55-1a2b3c4d5e6f"
+      ],
+      "fails": {
+        "error": "api",
+        "status": 403,
+        "type": "/errors#no-access"
+      }
+    },
+    {
+      "call": "players.characters",
+      "with": [
+        "7d2f4c1e-0b6a-4f0e-9c55-1a2b3c4d5e6f"
+      ],
+      "fails": {
+        "error": "api",
+        "status": 404,
+        "type": "/errors#unknown-player"
+      }
+    },
+    {
+      "call": "adverts.withPlayers",
+      "with": [],
+      "fails": {
+        "error": "api",
+        "status": 503,
+        "type": "/errors#adverts-not-known"
+      }
+    },
+    {
+      "call": "guilds.get",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "fails": {
+        "error": "limit",
+        "seconds": 7
+      }
+    }
+  ]
+}

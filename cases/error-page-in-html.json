@@ -1,0 +1,32 @@
+{
+  "about": "An error that does not come from our program still has a status, and the ID if there is one.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases"
+  },
+  "requests": [
+    {
+      "path": "/territories/v1",
+      "answer": {
+        "status": 500,
+        "headers": {
+          "Content-Type": "text/html",
+          "X-Request-Id": "from-the-header"
+        },
+        "text": "<h1>Internal Server Error</h1>"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "territories.now",
+      "with": [],
+      "fails": {
+        "error": "api",
+        "type": "about:blank",
+        "status": 500,
+        "detail": "The API answered with status 500.",
+        "requestId": "from-the-header"
+      }
+    }
+  ]
+}

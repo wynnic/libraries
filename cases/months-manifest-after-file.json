@@ -1,0 +1,46 @@
+{
+  "about": "The manifest of a month can also be read as text, after the library read it itself to check another file.",
+  "requests": [
+    {
+      "to": "data",
+      "path": "/months/v1/2026-12/1/manifest.json",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=86400"
+        },
+        "text": "{\"month\": \"2026-12\", \"revision\": 1, \"files\": [{\"path\": \"/months/v1/2026-12/1/coverage.csv\", \"sha256\": \"8582600a3c667069305e3825951d6e8a3b7c6fab9b2f7e615e17f73cf28cda2b\"}]}"
+      }
+    },
+    {
+      "to": "data",
+      "path": "/months/v1/2026-12/1/coverage.csv",
+      "answer": {
+        "headers": {
+          "Content-Type": "text/csv"
+        },
+        "text": "day\n2026-12-25\n"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "months.file",
+      "with": [
+        "2026-12",
+        1,
+        "coverage.csv"
+      ],
+      "gives": "day\n2026-12-25\n"
+    },
+    {
+      "call": "months.file",
+      "with": [
+        "2026-12",
+        1,
+        "manifest.json"
+      ],
+      "gives": "{\"month\": \"2026-12\", \"revision\": 1, \"files\": [{\"path\": \"/months/v1/2026-12/1/coverage.csv\", \"sha256\": \"8582600a3c667069305e3825951d6e8a3b7c6fab9b2f7e615e17f73cf28cda2b\"}]}"
+    }
+  ]
+}

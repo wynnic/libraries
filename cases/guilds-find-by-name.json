@@ -1,0 +1,40 @@
+{
+  "about": "One guild fits, and that is a list too. The name has characters that mean something in an address.",
+  "requests": [
+    {
+      "path": "/guilds/v1",
+      "query": {
+        "name": "Salt & Pepper+é"
+      },
+      "answer": {
+        "body": {
+          "data": [
+            {
+              "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+              "name": "Salt & Pepper+é",
+              "prefix": "Aeq",
+              "createdAt": "2019-11-24T19:20:05.860Z",
+              "goneOn": null
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.find",
+      "with": [
+        {
+          "name": "Salt & Pepper+é"
+        }
+      ],
+      "gives": [
+        {
+          "uuid": "0dd24dcc-370c-4e27-a1b4-2dfa92e76667",
+          "name": "Salt & Pepper+é"
+        }
+      ]
+    }
+  ]
+}

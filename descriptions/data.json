@@ -1,0 +1,4073 @@
+{
+  "openapi": "3.1.0",
+  "paths": {
+    "/items/v1/manifest.json": {
+      "get": {
+        "operationId": "getItemsV1Manifest",
+        "summary": "manifest.json",
+        "description": "The newest version, and its files with their size and SHA-256. The example shows only one file and one version",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Manifest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/v1/{version}/gear.json": {
+      "get": {
+        "operationId": "getItemsV1Gear",
+        "summary": "gear.json",
+        "description": "Weapons, armour and accessories",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/items/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Gear"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/v1/{version}/tools.json": {
+      "get": {
+        "operationId": "getItemsV1Tools",
+        "summary": "tools.json",
+        "description": "Gathering tools",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/items/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Tool"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/v1/{version}/ingredients.json": {
+      "get": {
+        "operationId": "getItemsV1Ingredients",
+        "summary": "ingredients.json",
+        "description": "Crafting ingredients and the enemies that drop them",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/items/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Ingredient"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/v1/{version}/materials.json": {
+      "get": {
+        "operationId": "getItemsV1Materials",
+        "summary": "materials.json",
+        "description": "Refined gathering materials",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/items/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Material"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/v1/{version}/recipes.json": {
+      "get": {
+        "operationId": "getItemsV1Recipes",
+        "summary": "recipes.json",
+        "description": "Crafting recipes",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/items/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Recipe"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/v1/{version}/sets.json": {
+      "get": {
+        "operationId": "getItemsV1Sets",
+        "summary": "sets.json",
+        "description": "Item sets and their bonuses",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/items/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemSet"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/v1/{version}/tomes.json": {
+      "get": {
+        "operationId": "getItemsV1Tomes",
+        "summary": "tomes.json",
+        "description": "Tomes",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/items/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Tome"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/v1/{version}/charms.json": {
+      "get": {
+        "operationId": "getItemsV1Charms",
+        "summary": "charms.json",
+        "description": "Charms",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/items/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Charm"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/v1/{version}/major-ids.json": {
+      "get": {
+        "operationId": "getItemsV1MajorIds",
+        "summary": "major-ids.json",
+        "description": "Every major ID on gear or on sets, with its name and text",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/items/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MajorId"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/v1/{version}/bonuses.json": {
+      "get": {
+        "operationId": "getItemsV1Bonuses",
+        "summary": "bonuses.json",
+        "description": "The label, unit and order of each bonus in the game, whether lower is better, and its number in Wynntils. Kept by hand, because Wynncraft's API doesn't have it",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/items/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Bonus"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/v1/{version}/attack-speeds.json": {
+      "get": {
+        "operationId": "getItemsV1AttackSpeeds",
+        "summary": "attack-speeds.json",
+        "description": "The hits per second of each attack speed. Kept by hand, because Wynncraft's API doesn't have them",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/items/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttackSpeed"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/v1/{version}/changelog.json": {
+      "get": {
+        "operationId": "getItemsV1Changelog",
+        "summary": "changelog.json",
+        "description": "What was added, removed and changed since the version before",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/items/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Changelog"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/v1/history.json": {
+      "get": {
+        "operationId": "getItemsV1History",
+        "summary": "history.json",
+        "description": "How each row of gear.json, tomes.json, charms.json, ingredients.json changed since August 2024. The example shows only one item",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/History"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/v1/history-before-wynn-2.json": {
+      "get": {
+        "operationId": "getItemsV1HistoryBeforeWynn2",
+        "summary": "history-before-wynn-2.json",
+        "description": "How gear and ingredients changed before Wynn 2.0, from October 2017 to December 2021. The example shows only one item",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/History"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/abilities/v1/manifest.json": {
+      "get": {
+        "operationId": "getAbilitiesV1Manifest",
+        "summary": "manifest.json",
+        "description": "The newest version, and its files with their size and SHA-256. The example shows only one file and one version",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Manifest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/abilities/v1/{version}/abilities.json": {
+      "get": {
+        "operationId": "getAbilitiesV1Abilities",
+        "summary": "abilities.json",
+        "description": "Every ability in the five class trees. `cost` is in ability points. The mana a spell costs is only in the text of `description`",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/abilities/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Ability"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/abilities/v1/{version}/archetypes.json": {
+      "get": {
+        "operationId": "getAbilitiesV1Archetypes",
+        "summary": "archetypes.json",
+        "description": "The three archetypes of each class. An ID can differ from the name: `blitz` is shown as Riftwalker",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/abilities/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Archetype"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/abilities/v1/{version}/aspects.json": {
+      "get": {
+        "operationId": "getAbilitiesV1Aspects",
+        "summary": "aspects.json",
+        "description": "Aspects and what each tier does",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/abilities/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Aspect"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/abilities/v1/{version}/changelog.json": {
+      "get": {
+        "operationId": "getAbilitiesV1Changelog",
+        "summary": "changelog.json",
+        "description": "What was added, removed and changed since the version before",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/abilities/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Changelog"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/map/v1/manifest.json": {
+      "get": {
+        "operationId": "getMapV1Manifest",
+        "summary": "manifest.json",
+        "description": "The newest version, and its files with their size and SHA-256. The example shows only one file and one version",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Manifest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/map/v1/{version}/markers.json": {
+      "get": {
+        "operationId": "getMapV1Markers",
+        "summary": "markers.json",
+        "description": "Shops, crafting stations, quests and other icons on the official map",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/map/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Marker"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/map/v1/{version}/gathering-nodes.json": {
+      "get": {
+        "operationId": "getMapV1GatheringNodes",
+        "summary": "gathering-nodes.json",
+        "description": "Every ore, tree, crop and fish",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/map/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GatheringNode"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/map/v1/{version}/world-events.json": {
+      "get": {
+        "operationId": "getMapV1WorldEvents",
+        "summary": "world-events.json",
+        "description": "World events: where they are, what they need and what they give. Without their next start time",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/map/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorldEvent"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/map/v1/{version}/time-trials.json": {
+      "get": {
+        "operationId": "getMapV1TimeTrials",
+        "summary": "time-trials.json",
+        "description": "Mount time trials: where they are, what they need, and their medals and rewards",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/map/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TimeTrial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/map/v1/{version}/camps.json": {
+      "get": {
+        "operationId": "getMapV1Camps",
+        "summary": "camps.json",
+        "description": "Lootrun camps",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/map/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Camp"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/map/v1/{version}/raids.json": {
+      "get": {
+        "operationId": "getMapV1Raids",
+        "summary": "raids.json",
+        "description": "Raids",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/map/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Raid"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/map/v1/{version}/territories.json": {
+      "get": {
+        "operationId": "getMapV1Territories",
+        "summary": "territories.json",
+        "description": "The shape, neighbours and resources of each territory, for a war map. Without who holds it",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/map/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Territory"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/map/v1/{version}/changelog.json": {
+      "get": {
+        "operationId": "getMapV1Changelog",
+        "summary": "changelog.json",
+        "description": "What was added, removed and changed since the version before",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/map/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Changelog"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/loot/v1/manifest.json": {
+      "get": {
+        "operationId": "getLootV1Manifest",
+        "summary": "manifest.json",
+        "description": "The newest version, and its files with their size and SHA-256. The example shows only one file and one version",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Manifest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/loot/v1/{version}/pools.json": {
+      "get": {
+        "operationId": "getLootV1Pools",
+        "summary": "pools.json",
+        "description": "What each lootrun camp and raid drops now. It rotates, so look at how old it is",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/loot/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LootPool"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/loot/v1/{version}/changelog.json": {
+      "get": {
+        "operationId": "getLootV1Changelog",
+        "summary": "changelog.json",
+        "description": "What was added, removed and changed since the version before",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/loot/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Changelog"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/wynntils/v1/manifest.json": {
+      "get": {
+        "operationId": "getWynntilsV1Manifest",
+        "summary": "manifest.json",
+        "description": "The newest version, and its files with their size and SHA-256. The example shows only one file and one version. These tables are from Wynntils' Static-Storage. Their licence is in /LICENSE-WYNNTILS.txt.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Manifest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/wynntils/v1/{version}/mount-food.json": {
+      "get": {
+        "operationId": "getWynntilsV1MountFood",
+        "summary": "mount-food.json",
+        "description": "How much each material upgrades a mount that eats it. These tables are from Wynntils' Static-Storage. Their licence is in /LICENSE-WYNNTILS.txt.",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/wynntils/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MountFood"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/wynntils/v1/{version}/mount-colours.json": {
+      "get": {
+        "operationId": "getWynntilsV1MountColours",
+        "summary": "mount-colours.json",
+        "description": "The colours of mounts, with their numbers in items shared from Wynntils. These tables are from Wynntils' Static-Storage. Their licence is in /LICENSE-WYNNTILS.txt.",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/wynntils/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MountColour"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/wynntils/v1/{version}/shiny-stats.json": {
+      "get": {
+        "operationId": "getWynntilsV1ShinyStats",
+        "summary": "shiny-stats.json",
+        "description": "What a shiny mythic can count, with its number in items shared from Wynntils. These tables are from Wynntils' Static-Storage. Their licence is in /LICENSE-WYNNTILS.txt.",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/wynntils/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ShinyStat"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/wynntils/v1/{version}/seaskipper-destinations.json": {
+      "get": {
+        "operationId": "getWynntilsV1SeaskipperDestinations",
+        "summary": "seaskipper-destinations.json",
+        "description": "Where the V.S.S. Seaskipper sails to. These tables are from Wynntils' Static-Storage. Their licence is in /LICENSE-WYNNTILS.txt.",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/wynntils/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeaskipperDestination"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/wynntils/v1/{version}/changelog.json": {
+      "get": {
+        "operationId": "getWynntilsV1Changelog",
+        "summary": "changelog.json",
+        "description": "What was added, removed and changed since the version before. These tables are from Wynntils' Static-Storage. Their licence is in /LICENSE-WYNNTILS.txt.",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/wynntils/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Changelog"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/noncommercial/v1/manifest.json": {
+      "get": {
+        "operationId": "getNoncommercialV1Manifest",
+        "summary": "manifest.json",
+        "description": "The newest version, and its files with their size and SHA-256. The example shows only one file and one version. This data is not MIT. It is under CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/): give credit, make no commercial use of it, and share your changes under the same licence. Credit goes to the authors of the Wynncraft Wiki (https://wynncraft.wiki.gg/) and to Wynntils (https://github.com/Wynntils/Static-Storage). We changed the form. More is in /noncommercial/LICENSE.txt.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Manifest"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/noncommercial/v1/{version}/item-sources.json": {
+      "get": {
+        "operationId": "getNoncommercialV1ItemSources",
+        "summary": "item-sources.json",
+        "description": "Where items come from when Wynncraft's API doesn't say it. This data is not MIT. It is under CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/): give credit, make no commercial use of it, and share your changes under the same licence. Credit goes to the authors of the Wynncraft Wiki (https://wynncraft.wiki.gg/) and to Wynntils (https://github.com/Wynntils/Static-Storage). We changed the form. More is in /noncommercial/LICENSE.txt.",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/noncommercial/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ItemSources"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/noncommercial/v1/{version}/lootrun-tasks.json": {
+      "get": {
+        "operationId": "getNoncommercialV1LootrunTasks",
+        "summary": "lootrun-tasks.json",
+        "description": "The tasks of each lootrun camp, with their names and places. This data is not MIT. It is under CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/): give credit, make no commercial use of it, and share your changes under the same licence. Credit goes to the authors of the Wynncraft Wiki (https://wynncraft.wiki.gg/) and to Wynntils (https://github.com/Wynntils/Static-Storage). We changed the form. More is in /noncommercial/LICENSE.txt.",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/noncommercial/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LootrunTask"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/noncommercial/v1/{version}/changelog.json": {
+      "get": {
+        "operationId": "getNoncommercialV1Changelog",
+        "summary": "changelog.json",
+        "description": "What was added, removed and changed since the version before. This data is not MIT. It is under CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/): give credit, make no commercial use of it, and share your changes under the same licence. Credit goes to the authors of the Wynncraft Wiki (https://wynncraft.wiki.gg/) and to Wynntils (https://github.com/Wynntils/Static-Storage). We changed the form. More is in /noncommercial/LICENSE.txt.",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "A version, such as `current` in `/noncommercial/v1/manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Changelog"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/months/v1/index.json": {
+      "get": {
+        "operationId": "getMonthsV1Index",
+        "summary": "index.json",
+        "description": "Every finished month, with its files, their size and SHA-256. The [docs of the live API](https://api-test.scyu.dev/docs?api=api#tag/monthly-files) explain each file and its columns",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/index.json": {
+      "get": {
+        "operationId": "getIndex",
+        "summary": "index.json",
+        "description": "Every dataset, with its manifest, newest version, licence and age",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Index"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/corrections.json": {
+      "get": {
+        "operationId": "getCorrections",
+        "summary": "corrections.json",
+        "description": "Every mistake of Wynncraft's that is right here, with the reason and the proof",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Correction"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Manifest": {
+        "type": "object",
+        "properties": {
+          "dataset": {
+            "type": "string"
+          },
+          "current": {
+            "type": "string",
+            "description": "The newest version, and the name of its folder"
+          },
+          "gameVersion": {
+            "type": "string",
+            "description": "The newest game version Wynncraft had announced when this was fetched"
+          },
+          "fetchedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "license": {
+            "type": "string",
+            "description": "The SPDX name of the licence of the files. It is not MIT for every dataset. `notice` in manifest.json says who else gets credit"
+          },
+          "notice": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManifestFile"
+            }
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every version still served, oldest first"
+          }
+        },
+        "required": [
+          "dataset",
+          "current",
+          "gameVersion",
+          "fetchedAt",
+          "license",
+          "notice",
+          "files",
+          "versions"
+        ]
+      },
+      "ManifestFile": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Seen from this manifest"
+          },
+          "size": {
+            "type": "integer",
+            "description": "Bytes",
+            "format": "int64"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The addresses it was made from"
+          }
+        },
+        "required": [
+          "path",
+          "size",
+          "sha256"
+        ]
+      },
+      "Gear": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's internal name. It stays the same when the shown name changes"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name shown in the game. Two items can share one"
+          },
+          "otherName": {
+            "type": "string",
+            "description": "Only for ascended mythics, such as \"Ascended Warp\" for the ID \"Masterwork Warp\". The item itself shows only \"Warp\" in the game, but items shared from Wynntils say \"Ascended Warp\". Before version 4.2.15 of Wynntils they said \"Masterwork Warp\""
+          },
+          "earlierNames": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EarlierName"
+            },
+            "description": "Names that it was shown with before, the oldest first. They come from our own versions, so nothing from before game version 2.2.7_5 is here. Such a name can belong to another item now: \"Paradox\" is the name of the item with the ID \"One For All\", and the ID of the one called \"Dragon Dance\". So look for an item by its present name first"
+          },
+          "type": {
+            "type": "string",
+            "description": "weapon, armour or accessory"
+          },
+          "subType": {
+            "type": "string",
+            "description": "Such as \"bow\", \"helmet\" or \"ring\""
+          },
+          "tier": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "description": "The combat level it needs",
+            "format": "int64"
+          },
+          "class": {
+            "type": "string",
+            "description": "The only class that can use it"
+          },
+          "quest": {
+            "type": "string",
+            "description": "The quest it needs, written as in the requirements in map/v1"
+          },
+          "skillPoints": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "The skill points it needs"
+          },
+          "attackSpeed": {
+            "type": "string"
+          },
+          "averageDps": {
+            "type": "number"
+          },
+          "powderSlots": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "base": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Stat"
+            },
+            "description": "Damage, health and defences before any bonus"
+          },
+          "identifications": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Stat"
+            },
+            "description": "The bonuses it gives, by name"
+          },
+          "identified": {
+            "type": "boolean",
+            "description": "True when there is nothing to identify: you get it identified, or none of its bonuses vary"
+          },
+          "majorIds": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/GearMajorId"
+            },
+            "description": "By ID, such as \"PHANTOM_SLIP\". Wynncraft uses these IDs for sets. For gear it gives only the shown name, so we make the ID from that: in capitals, without apostrophes, and with _ between words"
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "IDs in sets.json"
+          },
+          "restriction": {
+            "type": "string",
+            "description": "Such as \"untradable\". Missing when there is none"
+          },
+          "dropRestriction": {
+            "type": "string",
+            "description": "Where it drops, such as \"normal\", \"lootchest\" or \"never\""
+          },
+          "dropSource": {
+            "$ref": "#/components/schemas/DropSource"
+          },
+          "allowCraftsman": {
+            "type": "boolean"
+          },
+          "lore": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Text"
+            }
+          },
+          "emblem": {
+            "type": "string"
+          },
+          "icon": {
+            "$ref": "#/components/schemas/Icon"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "earlierNames",
+          "type",
+          "subType",
+          "tier",
+          "level",
+          "skillPoints",
+          "elements",
+          "base",
+          "identifications",
+          "identified",
+          "majorIds",
+          "sets",
+          "dropRestriction",
+          "lore",
+          "emblem",
+          "icon"
+        ],
+        "description": "A weapon, a piece of armour or an accessory"
+      },
+      "EarlierName": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "until": {
+            "type": "string",
+            "description": "The game version in which we first saw another name"
+          }
+        },
+        "required": [
+          "name",
+          "until"
+        ]
+      },
+      "Stat": {
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "raw": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "min",
+          "max",
+          "raw"
+        ],
+        "description": "For a bonus, min is the worst roll, max the best and raw the value before rolling. A cost has a higher min than max. For weapon damage and for ingredients, min and max are the range, and raw is only the same as min. All three are equal when the value never varies"
+      },
+      "GearMajorId": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name shown in the game"
+          },
+          "description": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Text"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "description"
+        ]
+      },
+      "Text": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "description": "Like #ffaa00"
+          },
+          "bold": {
+            "type": "boolean"
+          },
+          "italic": {
+            "type": "boolean"
+          },
+          "underline": {
+            "type": "boolean"
+          },
+          "strikethrough": {
+            "type": "boolean"
+          },
+          "font": {
+            "type": "string",
+            "description": "Only for text that needs another Wynncraft font, such as the icons in \"common\""
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "description": "A piece of text in one style. Join every `text` for the plain text"
+      },
+      "DropSource": {
+        "type": "object",
+        "properties": {
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Such as \"raid\" or \"merchant\""
+          },
+          "name": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string"
+          },
+          "location": {
+            "description": "Missing when it has no single place, such as for guild rewards",
+            "$ref": "#/components/schemas/DropSourceLocation"
+          }
+        },
+        "required": [
+          "types"
+        ]
+      },
+      "DropSourceLocation": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "z": {
+            "type": "number"
+          },
+          "radius": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      "Icon": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "description": "\"attribute\" for a Minecraft item with model data, \"skin\" for a player head"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "The skin ID of a player head"
+              },
+              {
+                "$ref": "#/components/schemas/IconItem"
+              }
+            ]
+          }
+        },
+        "required": [
+          "format",
+          "value"
+        ]
+      },
+      "IconItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The Minecraft item"
+          },
+          "name": {
+            "type": "string"
+          },
+          "customModelData": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "$ref": "#/components/schemas/CustomModelData"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "customModelData"
+        ]
+      },
+      "CustomModelData": {
+        "type": "object",
+        "properties": {
+          "rangeDispatch": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "select": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "rangeDispatch"
+        ]
+      },
+      "Tool": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's internal name. It stays the same when the shown name changes"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name shown in the game. Two items can share one"
+          },
+          "earlierNames": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EarlierName"
+            },
+            "description": "Names that it was shown with before, the oldest first. They come from our own versions, so nothing from before game version 2.2.7_5 is here. Such a name can belong to another item now: \"Paradox\" is the name of the item with the ID \"One For All\", and the ID of the one called \"Dragon Dance\". So look for an item by its present name first"
+          },
+          "subType": {
+            "type": "string",
+            "description": "axe, pickaxe, rod or scythe"
+          },
+          "tier": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "description": "The gathering level it needs",
+            "format": "int64"
+          },
+          "gatheringSpeed": {
+            "type": "number"
+          },
+          "durability": {
+            "type": "number",
+            "description": "In points, not in thousandths as for recipes and ingredients"
+          },
+          "restriction": {
+            "type": "string",
+            "description": "Such as \"untradable\". Missing when there is none"
+          },
+          "dropRestriction": {
+            "type": "string",
+            "description": "Where it drops, such as \"normal\", \"lootchest\" or \"never\""
+          },
+          "allowCraftsman": {
+            "type": "boolean"
+          },
+          "emblem": {
+            "type": "string"
+          },
+          "icon": {
+            "$ref": "#/components/schemas/Icon"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "earlierNames",
+          "subType",
+          "tier",
+          "level",
+          "gatheringSpeed",
+          "durability",
+          "dropRestriction",
+          "emblem",
+          "icon"
+        ],
+        "description": "A gathering tool"
+      },
+      "Ingredient": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's internal name. It stays the same when the shown name changes"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name shown in the game. Two items can share one"
+          },
+          "earlierNames": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EarlierName"
+            },
+            "description": "Names that it was shown with before, the oldest first. They come from our own versions, so nothing from before game version 2.2.7_5 is here. Such a name can belong to another item now: \"Paradox\" is the name of the item with the ID \"One For All\", and the ID of the one called \"Dragon Dance\". So look for an item by its present name first"
+          },
+          "tier": {
+            "type": "string",
+            "description": "TIER_0 to TIER_3, the stars it has"
+          },
+          "level": {
+            "type": "integer",
+            "description": "The crafting level it needs",
+            "format": "int64"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The professions that can use it"
+          },
+          "identifications": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Stat"
+            },
+            "description": "The bonuses it gives, by name"
+          },
+          "itemOnly": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Changes to crafted gear only. durabilityModifier is in thousandths: -1000 is one point less"
+          },
+          "consumableOnly": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Changes to food, potions and scrolls only"
+          },
+          "positionModifiers": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "How much stronger, in percent, it makes ingredients around it"
+          },
+          "droppedBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnemyDrop"
+            }
+          },
+          "emblem": {
+            "type": "string"
+          },
+          "icon": {
+            "$ref": "#/components/schemas/Icon"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "earlierNames",
+          "tier",
+          "level",
+          "skills",
+          "identifications",
+          "itemOnly",
+          "consumableOnly",
+          "positionModifiers",
+          "droppedBy",
+          "emblem",
+          "icon"
+        ]
+      },
+      "EnemyDrop": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The enemy, without colour codes"
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnemyDropLocation"
+            },
+            "description": "Empty when Wynncraft doesn't say where"
+          }
+        },
+        "required": [
+          "name",
+          "locations"
+        ]
+      },
+      "EnemyDropLocation": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "z": {
+            "type": "number"
+          },
+          "radius": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z",
+          "radius"
+        ]
+      },
+      "Material": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's internal name. It stays the same when the shown name changes"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name shown in the game. Two items can share one"
+          },
+          "earlierNames": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EarlierName"
+            },
+            "description": "Names that it was shown with before, the oldest first. They come from our own versions, so nothing from before game version 2.2.7_5 is here. Such a name can belong to another item now: \"Paradox\" is the name of the item with the ID \"One For All\", and the ID of the one called \"Dragon Dance\". So look for an item by its present name first"
+          },
+          "subType": {
+            "type": "string",
+            "description": "The profession that gathers it"
+          },
+          "level": {
+            "type": "integer",
+            "description": "The gathering level it needs",
+            "format": "int64"
+          },
+          "chances": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "The chance of each tier, as Wynncraft gives it"
+          },
+          "lore": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Text"
+            }
+          },
+          "emblem": {
+            "type": "string"
+          },
+          "icon": {
+            "$ref": "#/components/schemas/Icon"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "earlierNames",
+          "subType",
+          "level",
+          "chances",
+          "lore",
+          "emblem",
+          "icon"
+        ],
+        "description": "A refined gathering material, used in recipes"
+      },
+      "Recipe": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's internal name. It stays the same when the shown name changes"
+          },
+          "type": {
+            "type": "string",
+            "description": "What it makes, such as \"boots\" or \"food\""
+          },
+          "skill": {
+            "type": "string",
+            "description": "The profession that crafts it"
+          },
+          "level": {
+            "$ref": "#/components/schemas/WholeRange"
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeMaterial"
+            }
+          },
+          "healthOrDamage": {
+            "description": "Missing for rings, bracelets and necklaces",
+            "$ref": "#/components/schemas/Range"
+          },
+          "durability": {
+            "description": "In thousandths: 1000 is one point. Only for gear",
+            "$ref": "#/components/schemas/Range"
+          },
+          "duration": {
+            "description": "In seconds. Only for food, potions and scrolls",
+            "$ref": "#/components/schemas/Range"
+          },
+          "basicDuration": {
+            "description": "The duration when no ingredient is used",
+            "$ref": "#/components/schemas/Range"
+          },
+          "xp": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "skill",
+          "level",
+          "materials",
+          "xp"
+        ]
+      },
+      "WholeRange": {
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "max": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "min",
+          "max"
+        ]
+      },
+      "RecipeMaterial": {
+        "type": "object",
+        "properties": {
+          "material": {
+            "type": "string",
+            "description": "An ID in materials.json"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "material",
+          "amount"
+        ]
+      },
+      "Range": {
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "min",
+          "max"
+        ]
+      },
+      "ItemSet": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's internal name. It stays the same when the shown name changes"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name shown in the game"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "IDs in gear.json. Empty for sets whose parts Wynncraft doesn't list"
+          },
+          "bonuses": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ItemSetBonus"
+            },
+            "description": "The total bonus, by how many parts are worn"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "parts",
+          "bonuses"
+        ]
+      },
+      "ItemSetBonus": {
+        "type": "object",
+        "properties": {
+          "majorIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "IDs in major-ids.json"
+          },
+          "identifications": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "majorIds",
+          "identifications"
+        ]
+      },
+      "Tome": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's internal name. It stays the same when the shown name changes"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name shown in the game. Two items can share one"
+          },
+          "earlierNames": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EarlierName"
+            },
+            "description": "Names that it was shown with before, the oldest first. They come from our own versions, so nothing from before game version 2.2.7_5 is here. Such a name can belong to another item now: \"Paradox\" is the name of the item with the ID \"One For All\", and the ID of the one called \"Dragon Dance\". So look for an item by its present name first"
+          },
+          "subType": {
+            "type": "string",
+            "description": "Such as \"weapon_tome\""
+          },
+          "tier": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "description": "The combat level it needs",
+            "format": "int64"
+          },
+          "oldCopyOf": {
+            "type": "string",
+            "description": "Only for what looks like an old copy of another tome: the ID of the tome that has this name now. Players can still own a copy. Its other values are nearly always the same"
+          },
+          "identifications": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Stat"
+            },
+            "description": "The bonuses it gives, by name"
+          },
+          "restriction": {
+            "type": "string",
+            "description": "Such as \"untradable\". Missing when there is none"
+          },
+          "dropRestriction": {
+            "type": "string",
+            "description": "Where it drops, such as \"normal\", \"lootchest\" or \"never\""
+          },
+          "dropSource": {
+            "$ref": "#/components/schemas/DropSource"
+          },
+          "allowCraftsman": {
+            "type": "boolean"
+          },
+          "emblem": {
+            "type": "string"
+          },
+          "icon": {
+            "$ref": "#/components/schemas/Icon"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "earlierNames",
+          "subType",
+          "tier",
+          "level",
+          "identifications",
+          "dropRestriction",
+          "emblem",
+          "icon"
+        ]
+      },
+      "Charm": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's internal name. It stays the same when the shown name changes"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name shown in the game. Two items can share one"
+          },
+          "earlierNames": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EarlierName"
+            },
+            "description": "Names that it was shown with before, the oldest first. They come from our own versions, so nothing from before game version 2.2.7_5 is here. Such a name can belong to another item now: \"Paradox\" is the name of the item with the ID \"One For All\", and the ID of the one called \"Dragon Dance\". So look for an item by its present name first"
+          },
+          "tier": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "description": "The combat level it needs",
+            "format": "int64"
+          },
+          "base": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Stat"
+            },
+            "description": "What it always gives"
+          },
+          "identifications": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Stat"
+            },
+            "description": "The bonuses it gives, by name"
+          },
+          "restriction": {
+            "type": "string",
+            "description": "Such as \"untradable\". Missing when there is none"
+          },
+          "dropRestriction": {
+            "type": "string",
+            "description": "Where it drops, such as \"normal\", \"lootchest\" or \"never\""
+          },
+          "allowCraftsman": {
+            "type": "boolean"
+          },
+          "emblem": {
+            "type": "string"
+          },
+          "icon": {
+            "$ref": "#/components/schemas/Icon"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "earlierNames",
+          "tier",
+          "level",
+          "base",
+          "identifications",
+          "dropRestriction",
+          "emblem",
+          "icon"
+        ]
+      },
+      "MajorId": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Such as \"PHANTOM_SLIP\", the same as on gear and on sets. How it is made for gear is said there"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name shown in the game. Missing when only sets have it, because Wynncraft gives no more than an ID there"
+          },
+          "description": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Text"
+            },
+            "description": "What it does, in words. Missing for the same ones as `name`, and for the same reason"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "Bonus": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's own key, as in the `identifications` of items and sets and the `base` of charms"
+          },
+          "label": {
+            "type": "string",
+            "description": "As the game shows it. For a spell cost, items show the name of the spell instead, such as \"Heal Cost\". X-Y stands for the levels on the charm, which Wynncraft's API doesn't give"
+          },
+          "unit": {
+            "type": "string",
+            "description": "What comes right after the number, such as \"%\", \"/3s\" or \" tier\" with a space. Missing when there is none"
+          },
+          "lowerIsBetter": {
+            "type": "boolean",
+            "description": "True for spell costs and for damage taken from mobs. The best roll of a spell cost is its `max`, and of damage taken its `min`"
+          },
+          "order": {
+            "type": "integer",
+            "description": "Its place among the lines of an item in the game, from 1",
+            "format": "int64"
+          },
+          "wynntilsNumber": {
+            "type": "integer",
+            "description": "Its number in items shared from Wynntils. Missing when Wynntils has none",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "lowerIsBetter",
+          "order"
+        ]
+      },
+      "AttackSpeed": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's own key, as in the `attackSpeed` of gear"
+          },
+          "hitsPerSecond": {
+            "type": "number",
+            "description": "The average damage times this is `averageDps`"
+          }
+        },
+        "required": [
+          "id",
+          "hitsPerSecond"
+        ]
+      },
+      "Changelog": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "The version before this one, or null for the first",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "to": {
+            "type": "string"
+          },
+          "fetchedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When this version was fetched"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When the source was last seen to still give the version before"
+          },
+          "corrections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Correction"
+            },
+            "description": "Those of corrections.json that this version has"
+          },
+          "files": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ChangelogFile"
+            },
+            "description": "By file. Files that stayed the same are left out"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "fetchedAt",
+          "files"
+        ]
+      },
+      "Correction": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "The dataset and the file, such as \"items/gear\""
+          },
+          "id": {
+            "type": "string",
+            "description": "The ID of the row"
+          },
+          "field": {
+            "type": "string",
+            "description": "Written as in changelog.json, such as \"links\" or \"identifications.rawHealth\""
+          },
+          "wynncraft": {
+            "description": "Wynncraft's value, in the form of our files. Missing when it has none"
+          },
+          "ours": {
+            "description": "The value in our file. Missing when we leave it out"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Why we changed it"
+          },
+          "proof": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "How we know, with links. It says so when nobody has looked in the game"
+          }
+        },
+        "required": [
+          "file",
+          "id",
+          "field",
+          "reason",
+          "proof"
+        ],
+        "description": "A single mistake in Wynncraft's data that is right in our files. When the field is a list, `wynncraft` and `ours` are one entry of it, unless they are lists themselves"
+      },
+      "ChangelogFile": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "changed": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "$ref": "#/components/schemas/ChangedField"
+              }
+            },
+            "description": "By ID, then by field. A missing \"from\" or \"to\" means the field was not there"
+          }
+        },
+        "required": [
+          "added",
+          "removed",
+          "changed"
+        ]
+      },
+      "ChangedField": {
+        "type": "object",
+        "properties": {
+          "from": {},
+          "to": {}
+        }
+      },
+      "History": {
+        "type": "object",
+        "properties": {
+          "notice": {
+            "type": "string"
+          },
+          "recorded": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryRecorded"
+            },
+            "description": "The times that we have copies of, and where they are from"
+          },
+          "leftOut": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeftOut"
+            },
+            "description": "What isn't listed, although it differs between two copies, with the reason"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemHistory"
+            },
+            "description": "Every item that was added, removed or changed, or that has `firstSeenAt`. One that is not here stayed the same, except for what `leftOut` names"
+          }
+        },
+        "required": [
+          "notice",
+          "recorded",
+          "leftOut",
+          "items"
+        ]
+      },
+      "HistoryRecorded": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "The first copy. What an item was like before is unknown"
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "The last copy. Missing for the one that goes on"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "files",
+          "from",
+          "source"
+        ]
+      },
+      "LeftOut": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Paths in the row, with everything below them. * stands for any key"
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "Changes seen from this time on are left out. Missing for: from the start"
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "The last time that this counts for. Missing for: until today"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "files",
+          "fields",
+          "reason"
+        ]
+      },
+      "ItemHistory": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "The file that has or had the item, such as \"gear\" for gear.json"
+          },
+          "id": {
+            "type": "string",
+            "description": "The same ID as in that file. Before Wynn 2.0 it is the name, because items had no ID then"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name it is shown with now, or was when it went"
+          },
+          "firstSeenAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "The time of the first copy with this item, when we can't tell if it was added then. An older copy had another item with the same shown name, and could only hold one of them"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryChange"
+            },
+            "description": "The oldest first. Empty for an item that is only here because of `firstSeenAt`"
+          }
+        },
+        "required": [
+          "file",
+          "id",
+          "name",
+          "changes"
+        ]
+      },
+      "HistoryChange": {
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "string",
+            "enum": [
+              "added",
+              "removed",
+              "changed"
+            ]
+          },
+          "after": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When we last know that it was still as before. It happened between this time and `seenAt`"
+          },
+          "seenAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When we first saw it like this"
+          },
+          "gameVersion": {
+            "type": "string",
+            "description": "The newest version in the Wynncraft news at `seenAt`. Missing before October 2025, because the news goes back no further"
+          },
+          "fields": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ChangedField"
+            },
+            "description": "By path in the row, as in changelog.json. A missing \"from\" or \"to\" means the field was not there. Only for \"changed\""
+          }
+        },
+        "required": [
+          "what",
+          "after",
+          "seenAt"
+        ]
+      },
+      "Ability": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's own key for the ability"
+          },
+          "name": {
+            "type": "string"
+          },
+          "class": {
+            "type": "string",
+            "description": "archer, assassin, mage, shaman or warrior"
+          },
+          "archetype": {
+            "type": "string",
+            "description": "The archetype it counts towards, an ID in archetypes.json"
+          },
+          "cost": {
+            "type": "integer",
+            "description": "Ability points",
+            "format": "int64"
+          },
+          "requires": {
+            "$ref": "#/components/schemas/AbilityRequires"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "IDs of the abilities it is joined to in the tree"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "IDs of abilities that can't be used together with it. A lock is always on both abilities"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "position": {
+            "$ref": "#/components/schemas/AbilityPosition"
+          },
+          "description": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Text"
+            }
+          },
+          "icon": {
+            "$ref": "#/components/schemas/Icon"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "class",
+          "cost",
+          "requires",
+          "links",
+          "blocks",
+          "page",
+          "position",
+          "description",
+          "icon"
+        ],
+        "description": "One ability in a class tree"
+      },
+      "AbilityRequires": {
+        "type": "object",
+        "properties": {
+          "abilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "IDs of abilities that must be unlocked"
+          },
+          "archetype": {
+            "$ref": "#/components/schemas/AbilityRequiresArchetype"
+          },
+          "combatLevel": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "abilities"
+        ]
+      },
+      "AbilityRequiresArchetype": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "amount"
+        ]
+      },
+      "AbilityPosition": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "y": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "description": "On its page: x 1 to 9, y 1 to 6"
+      },
+      "Archetype": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's own key for the archetype"
+          },
+          "name": {
+            "type": "string"
+          },
+          "class": {
+            "type": "string",
+            "description": "archer, assassin, mage, shaman or warrior"
+          },
+          "description": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Text"
+            }
+          },
+          "shortDescription": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Text"
+            }
+          },
+          "icon": {
+            "$ref": "#/components/schemas/Icon"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "class",
+          "description",
+          "shortDescription",
+          "icon"
+        ]
+      },
+      "Aspect": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's own key for the aspect"
+          },
+          "name": {
+            "type": "string"
+          },
+          "class": {
+            "type": "string",
+            "description": "archer, assassin, mage, shaman or warrior"
+          },
+          "rarity": {
+            "type": "string"
+          },
+          "tiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AspectTier"
+            }
+          },
+          "icon": {
+            "$ref": "#/components/schemas/Icon"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "class",
+          "rarity",
+          "tiers",
+          "icon"
+        ]
+      },
+      "AspectTier": {
+        "type": "object",
+        "properties": {
+          "threshold": {
+            "type": "integer",
+            "description": "How many of this aspect the tier needs",
+            "format": "int64"
+          },
+          "description": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Text"
+            }
+          }
+        },
+        "required": [
+          "threshold",
+          "description"
+        ]
+      },
+      "Marker": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Made by us from the name, the icon and the place, as Wynncraft gives them. It stays the same when we correct one of them, and changes when Wynncraft does"
+          },
+          "name": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "z": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "icon",
+          "x",
+          "y",
+          "z"
+        ],
+        "description": "A place on the official map"
+      },
+      "GatheringNode": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Made by us from the resource, the type and the place, as Wynncraft gives them. It stays the same when we correct one of them, and changes when Wynncraft does"
+          },
+          "resource": {
+            "type": "string",
+            "description": "Such as \"COPPER\". Wynncraft doesn't say whether a node is ore, a tree, a crop or fish. Most names make it clear, but two don't: \"DERNIC\" can be all four, and \"MOLTEN\" can be ore or fish"
+          },
+          "type": {
+            "type": "string",
+            "description": "NODE, WALL or CORNER"
+          },
+          "level": {
+            "type": "integer",
+            "description": "The gathering level it needs",
+            "format": "int64"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "z": {
+            "type": "number"
+          },
+          "angle": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "resource",
+          "type",
+          "level",
+          "x",
+          "y",
+          "z",
+          "angle"
+        ]
+      },
+      "WorldEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's own key"
+          },
+          "name": {
+            "type": "string"
+          },
+          "lore": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "description": "The level of the event itself, which the game shows. The level that a player needs is the \"COMBAT_LEVEL\" in `requirements`, and is mostly lower",
+            "format": "int64"
+          },
+          "length": {
+            "type": "string"
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Requirement"
+            }
+          },
+          "rewardsByLevel": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Reward text, by the level from which it applies"
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorldEventLocation"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "requirements",
+          "rewardsByLevel",
+          "locations"
+        ]
+      },
+      "Requirement": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Such as \"COMBAT_LEVEL\" or \"QUEST\""
+          },
+          "value": {
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "value"
+        ],
+        "description": "Names of quests are written as in items/v1"
+      },
+      "WorldEventLocation": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "spawn": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "reward": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "radius": {
+            "type": "number"
+          },
+          "spawnRadius": {
+            "type": "number"
+          }
+        }
+      },
+      "Place": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "z": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      "TimeTrial": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's own key"
+          },
+          "name": {
+            "type": "string"
+          },
+          "lore": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "length": {
+            "type": "string"
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Requirement"
+            }
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "mounts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timeLimit": {
+            "type": "number",
+            "description": "Seconds"
+          },
+          "checkpoints": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "medals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeTrialMedal"
+            }
+          },
+          "dailyRewards": {
+            "$ref": "#/components/schemas/TimeTrialDailyRewards"
+          },
+          "rewards": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Reward text from the Content Book"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "requirements",
+          "mounts",
+          "checkpoints",
+          "medals",
+          "dailyRewards",
+          "rewards"
+        ]
+      },
+      "TimeTrialMedal": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "requiredTime": {
+            "type": "number",
+            "description": "Seconds"
+          },
+          "experience": {
+            "type": "number"
+          },
+          "emeralds": {
+            "$ref": "#/components/schemas/WholeRange"
+          },
+          "chests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeTrialMedalChest"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "experience",
+          "emeralds",
+          "chests"
+        ]
+      },
+      "TimeTrialMedalChest": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/WholeRange"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeTrialMedalChestItem"
+            }
+          }
+        },
+        "required": [
+          "amount",
+          "items"
+        ]
+      },
+      "TimeTrialMedalChestItem": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name to show. \"Unknown reward\" when Wynncraft only gives a code that we can't read"
+          },
+          "code": {
+            "type": "string",
+            "description": "What Wynncraft sends when it gives no name, such as \"GROOT IngredientBag1\". Two rewards can share a name and differ only here, such as the crafter bags of two raids"
+          },
+          "type": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "amount"
+        ]
+      },
+      "TimeTrialDailyRewards": {
+        "type": "object",
+        "properties": {
+          "experience": {
+            "type": "number"
+          },
+          "emeralds": {
+            "$ref": "#/components/schemas/WholeRange"
+          },
+          "traits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeTrialDailyRewardsTrait"
+            }
+          }
+        },
+        "required": [
+          "experience",
+          "emeralds",
+          "traits"
+        ]
+      },
+      "TimeTrialDailyRewardsTrait": {
+        "type": "object",
+        "properties": {
+          "trait": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "trait"
+        ]
+      },
+      "Camp": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's own key"
+          },
+          "name": {
+            "type": "string"
+          },
+          "lore": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "length": {
+            "type": "string"
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Requirement"
+            }
+          },
+          "location": {
+            "$ref": "#/components/schemas/Place"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "requirements"
+        ],
+        "description": "A lootrun camp. What it drops is in loot/v1"
+      },
+      "Raid": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's own key"
+          },
+          "name": {
+            "type": "string"
+          },
+          "lore": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "length": {
+            "type": "string"
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Requirement"
+            }
+          },
+          "location": {
+            "description": "As Wynncraft gives it: inside the raid. Most entrances are in markers.json, with the raid's name. The one of Orphion's Nexus of Light isn't, because Wynncraft leaves it out",
+            "$ref": "#/components/schemas/Place"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "requirements"
+        ],
+        "description": "What it drops is in loot/v1"
+      },
+      "Territory": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The same as `name`, which is what Wynncraft's list of territories and other APIs use"
+          },
+          "name": {
+            "type": "string"
+          },
+          "area": {
+            "description": "A rectangle on the map, from its north-west corner to its south-east corner",
+            "$ref": "#/components/schemas/TerritoryArea"
+          },
+          "neighbours": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "IDs of the territories it is joined to by a trading route"
+          },
+          "resources": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TerritoryResource"
+            },
+            "description": "What it makes"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "area",
+          "neighbours",
+          "resources"
+        ],
+        "description": "A territory that guilds fight for. Who holds it now is not here"
+      },
+      "TerritoryArea": {
+        "type": "object",
+        "properties": {
+          "minX": {
+            "type": "number"
+          },
+          "minZ": {
+            "type": "number"
+          },
+          "maxX": {
+            "type": "number"
+          },
+          "maxZ": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "minX",
+          "minZ",
+          "maxX",
+          "maxZ"
+        ]
+      },
+      "TerritoryResource": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "EMERALD, ORE, WOOD, FISH or CROP"
+          },
+          "perHour": {
+            "type": "number",
+            "description": "Before any upgrade of the guild that holds it"
+          }
+        },
+        "required": [
+          "type",
+          "perHour"
+        ]
+      },
+      "LootPool": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynncraft's own key, the same as in camps.json and raids.json"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "description": "CAMP or RAID"
+          },
+          "rewards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reward"
+            },
+            "description": "What a player at the highest level can get. Raids give lower levels something else"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "rewards"
+        ],
+        "description": "What a lootrun camp or a raid gives now. The rewards rotate, so an old copy is wrong. `fetchedAt` in manifest.json says how old this one is"
+      },
+      "Reward": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "ITEM, TOME, ASPECT, INGREDIENT, WARD or CURRENCY"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name to show. \"Unknown reward\" when Wynncraft only gives a code that we can't read"
+          },
+          "code": {
+            "type": "string",
+            "description": "What Wynncraft sends when it gives no name, such as \"GROOT IngredientBag1\". Two rewards can share a name and differ only here, such as the crafter bags of two raids"
+          },
+          "file": {
+            "type": "string",
+            "description": "Where the reward is described, such as \"items/gear\""
+          },
+          "id": {
+            "type": "string",
+            "description": "Its ID in that file. Missing for things Wynncraft doesn't list, such as keys"
+          },
+          "tier": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "always": {
+            "type": "boolean",
+            "description": "Given without any luck or choice"
+          },
+          "shiny": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "amount",
+          "always"
+        ]
+      },
+      "MountFood": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "An ID in items/materials.json"
+          },
+          "traits": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "By trait, written as in the `dailyRewards` of map/time-trials.json. Horses and adasaurs show ALTITUDE as Jump Height"
+          }
+        },
+        "required": [
+          "id",
+          "traits"
+        ],
+        "description": "What a material gives a mount that eats it"
+      },
+      "MountColour": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynntils' own key. Wynncraft's API doesn't have the colours"
+          },
+          "name": {
+            "type": "string"
+          },
+          "wynntilsNumber": {
+            "type": "integer",
+            "description": "Its number in items shared from Wynntils",
+            "format": "int64"
+          },
+          "mounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MountColourMount"
+            },
+            "description": "The mounts that can have it, and as which of their two colours"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "wynntilsNumber",
+          "mounts"
+        ]
+      },
+      "MountColourMount": {
+        "type": "object",
+        "properties": {
+          "mount": {
+            "type": "string",
+            "description": "horse, wyvern or adasaur"
+          },
+          "type": {
+            "type": "string",
+            "description": "primary or secondary"
+          }
+        },
+        "required": [
+          "mount",
+          "type"
+        ]
+      },
+      "ShinyStat": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Wynntils' own key. Wynncraft's API doesn't have these"
+          },
+          "label": {
+            "type": "string",
+            "description": "As the game shows it"
+          },
+          "wynntilsNumber": {
+            "type": "integer",
+            "description": "Its number in items shared from Wynntils",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "wynntilsNumber"
+        ],
+        "description": "Something that a shiny mythic can count, such as \"Raids Won\""
+      },
+      "SeaskipperDestination": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The same as `name`"
+          },
+          "name": {
+            "type": "string",
+            "description": "As on the boat pass"
+          },
+          "level": {
+            "type": "integer",
+            "description": "The combat level that Wynntils shows for it. We don't know whether the game asks for it",
+            "format": "int64"
+          },
+          "area": {
+            "description": "A rectangle on the map, from its north-west corner to its south-east corner",
+            "$ref": "#/components/schemas/TerritoryArea"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "level",
+          "area"
+        ],
+        "description": "A place that the V.S.S. Seaskipper sails to. Its dock is the marker called \"Seaskipper Fast Travel\" inside `area`"
+      },
+      "ItemSources": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "The file that has the item, such as \"items/gear\""
+          },
+          "id": {
+            "type": "string",
+            "description": "Its ID in that file"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemSourcesSource"
+            }
+          }
+        },
+        "required": [
+          "file",
+          "id",
+          "sources"
+        ],
+        "description": "An item that has no source in Wynncraft's API, with the places it comes from"
+      },
+      "ItemSourcesSource": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Such as \"raid\" or \"merchant\". The same words as `types` in `dropSource` of gear, and some more"
+          },
+          "name": {
+            "type": "string",
+            "description": "Of the place, enemy, quest or event. Missing when there is no single one"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "LootrunTask": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Made from its name and place. It changes when one of them does"
+          },
+          "name": {
+            "type": "string"
+          },
+          "camp": {
+            "type": "string",
+            "description": "The ID of its lootrun camp in map/camps.json, which is also the one in loot/pools.json"
+          },
+          "type": {
+            "type": "string",
+            "description": "What to do there, such as \"loot\""
+          },
+          "location": {
+            "$ref": "#/components/schemas/Place"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "camp",
+          "type",
+          "location"
+        ],
+        "description": "A task that a lootrun can lead to"
+      },
+      "MonthList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Month"
+            },
+            "description": "The newest revision of each month, newest first"
+          },
+          "replaced": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Month"
+            },
+            "description": "Older revisions. Their files stay at their address"
+          }
+        },
+        "required": [
+          "data",
+          "replaced"
+        ],
+        "description": "Every finished month that is published here"
+      },
+      "Month": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "description": "Such as \"2026-12\""
+          },
+          "revision": {
+            "type": "integer",
+            "description": "Goes up when the files are made again to correct something",
+            "format": "int64"
+          },
+          "change": {
+            "description": "What was wrong in the revision before, and is different now. Null for the first",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "madeAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When the files start: with the month, or in the first month when we started recording"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When the month ended"
+          },
+          "whole": {
+            "type": "boolean",
+            "description": "True when nothing of the month is missing. If it is false, `notRecorded` says how much is"
+          },
+          "notRecorded": {
+            "description": "What is missing, counted from the first of the month",
+            "$ref": "#/components/schemas/MonthNotRecorded"
+          },
+          "license": {
+            "type": "string",
+            "description": "The licence of the files. Its text is in /LICENSE.txt"
+          },
+          "notice": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthFile"
+            }
+          }
+        },
+        "required": [
+          "month",
+          "revision",
+          "change",
+          "madeAt",
+          "startedAt",
+          "endedAt",
+          "whole",
+          "notRecorded",
+          "license",
+          "notice",
+          "files"
+        ]
+      },
+      "MonthNotRecorded": {
+        "type": "object",
+        "properties": {
+          "territoryMinutes": {
+            "type": "integer",
+            "description": "Minutes in which we may have missed captures",
+            "format": "int64"
+          },
+          "guildDays": {
+            "type": "integer",
+            "description": "Days without guild totals",
+            "format": "int64"
+          },
+          "raidRankings": {
+            "type": "integer",
+            "description": "Rankings of a single raid that we have no numbers of. There are five a day",
+            "format": "int64"
+          },
+          "worldMinutes": {
+            "type": "integer",
+            "description": "Minutes in which we didn't count the players",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "territoryMinutes",
+          "guildDays",
+          "raidRankings",
+          "worldMinutes"
+        ]
+      },
+      "MonthFile": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Where to get it, after the address"
+          },
+          "size": {
+            "type": "integer",
+            "description": "Bytes",
+            "format": "int64"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Of the file as you download it, before you unpack it"
+          },
+          "rows": {
+            "type": "integer",
+            "description": "Without the line that names the columns",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "path",
+          "size",
+          "sha256",
+          "rows"
+        ]
+      },
+      "Index": {
+        "type": "object",
+        "properties": {
+          "notice": {
+            "type": "string"
+          },
+          "datasets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IndexDataset"
+            }
+          },
+          "months": {
+            "$ref": "#/components/schemas/IndexMonths"
+          }
+        },
+        "required": [
+          "notice",
+          "datasets"
+        ],
+        "description": "Every dataset that is published here"
+      },
+      "IndexDataset": {
+        "type": "object",
+        "properties": {
+          "dataset": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "description": "The form of the data, such as \"v1\""
+          },
+          "manifest": {
+            "type": "string",
+            "description": "Where its manifest is, seen from this index"
+          },
+          "current": {
+            "type": "string",
+            "description": "The newest version, and the name of its folder"
+          },
+          "gameVersion": {
+            "type": "string",
+            "description": "The newest game version Wynncraft had announced when this was fetched"
+          },
+          "license": {
+            "type": "string",
+            "description": "The SPDX name of the licence of the files. It is not MIT for every dataset. `notice` in manifest.json says who else gets credit"
+          },
+          "fetchedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When the newest version was fetched"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When its source was last seen to give this same data. An old time means that updates have stopped or wait for a person"
+          }
+        },
+        "required": [
+          "dataset",
+          "version",
+          "manifest",
+          "current",
+          "gameVersion",
+          "license",
+          "fetchedAt",
+          "checkedAt"
+        ]
+      },
+      "IndexMonths": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "string",
+            "description": "Where the list of all months is, seen from this index"
+          },
+          "newest": {
+            "type": "string",
+            "description": "The newest month, such as \"2026-12\". Missing before there is one"
+          },
+          "license": {
+            "type": "string",
+            "description": "The licence of the files. Its text is in /LICENSE.txt"
+          }
+        },
+        "required": [
+          "list",
+          "license"
+        ],
+        "description": "The history of each finished month"
+      }
+    }
+  }
+}

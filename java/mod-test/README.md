@@ -36,7 +36,7 @@ The mods build with the lines in [the library's README](../README.md), from a fo
 
 ```sh
 ./library.sh          # the library as versions 0.0.0 and 0.0.1, into build/repo
-python3 stand-in.py   # in another terminal: asks the test systems once each, and can answer late
+python3 stand-in.py   # in another terminal: asks our API and data files once each, and can answer late
 ```
 
 ```sh
@@ -46,4 +46,4 @@ python3 stand-in.py   # in another terminal: asks the test systems once each, an
 ../gradlew -p fabric -Pmc=26.4.1 runPlayer -Pjars="$PWD/fabric/build/26.4.1-first/libs/libtest-first-26.4.1.jar,$PWD/fabric/build/26.4.1-second/libs/libtest-second-26.4.1.jar"
 ```
 
-For NeoForge, use `-p neoforge`, and `runClient` with `-Pjars` in place of `runPlayer`. `-Paddress=http://127.0.0.1:47206/slow8` sends the calls to `stand-in.py`, which then answers after 8 seconds. Without `-Paddress` the mods ask the test systems. `-PquitAfter=20` closes the game 20 seconds after the call. The answers are in the log, and a screenshot is in the game's folder.
+For NeoForge, use `-p neoforge`, and `runClient` with `-Pjars` in place of `runPlayer`. `-Paddress=http://127.0.0.1:47206/slow8` sends the calls to `stand-in.py`, which then answers after 8 seconds. Without `-Paddress` the mods ask our API and data files. `-PquitAfter=20` closes the game 20 seconds after the call. The answers are in the log, and a screenshot is in the game's folder.

@@ -1,6 +1,6 @@
 # Wynnic libraries
 
-Libraries for our API and data files, in TypeScript, Java and Python. Not released yet. Wynnic is an unofficial community project. It isn't made or run by Wynncraft.
+Libraries for our API and data files, in TypeScript, Java and Python. The one for TypeScript is on npm as `wynnic`. Java and Python aren't released yet. Wynnic is an unofficial community project. It isn't made or run by Wynncraft.
 
 TypeScript, Java and Python can read all open data, and with a key also look up players and guild members. The READMEs for [TypeScript](typescript/README.md), [Java](java/README.md) and [Python](python/README.md) show how.
 

@@ -55,7 +55,7 @@ class MyMod {
 **A mod that others download gets a public key,** because everybody who has the mod can read it. **Never put a secret key in it:** that one is only for your own server. An owner of your project creates keys, and first accepts the rules for data about players. Without a key, these calls fail before anything is sent. What a player hides is null, and `hides` says so: don't show it as zero. These answers are never written to disk.
 
 Mod sites want to know what a mod sends. Put this on your page, with your own reason. Leave out the second address if you read no data files or months. If you look up players or members, add that it sends their UUID or name, or that of the guild. If you read shared items, add that it sends those:
-> This mod contacts api-test.scyu.dev and data-test.scyu.dev to show who holds each territory. It sends what it asks for and the name and version of the mod, but not who you are. Like every server, they see your IP address.
+> This mod contacts api.wynnic.com and data.wynnic.com to show who holds each territory. It sends what it asks for and the name and version of the mod, but not who you are. Like every server, they see your IP address.
 
 ## Methods
 

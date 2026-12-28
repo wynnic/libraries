@@ -19,6 +19,8 @@ class JarTest {
             assertEquals("placeholder", mod.get("id").getAsString());
             assertEquals(About.LIBRARY, "placeholder-java/" + mod.get("version").getAsString());
             assertEquals("placeholder", jar.getManifest().getMainAttributes().getValue("Automatic-Module-Name"));
+            // Without this, NeoForge before 1.21.9 takes a library with fabric.mod.json on its class path for a Fabric mod and leaves it out.
+            assertEquals("LIBRARY", jar.getManifest().getMainAttributes().getValue("FMLModType"));
             assertNotNull(jar.getEntry("META-INF/LICENSE"));
             assertTrue(jar.stream().filter((entry) -> entry.getName().endsWith(".class")).allMatch((entry) -> entry.getName().startsWith("placeholder/")));
         }

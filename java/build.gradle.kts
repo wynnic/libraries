@@ -4,7 +4,7 @@ plugins {
 
 version = "0.0.0"
 
-val oldestGson = "com.google.code.gson:gson:2.10.1"
+val oldestGson = "com.google.code.gson:gson:2.10"
 val newestGson = "com.google.code.gson:gson:2.15.0"
 
 repositories {
@@ -39,7 +39,7 @@ tasks.processResources {
 }
 
 tasks.jar {
-    manifest.attributes("Automatic-Module-Name" to "placeholder")
+    manifest.attributes("Automatic-Module-Name" to "placeholder", "FMLModType" to "LIBRARY")
     from("../LICENSE") { into("META-INF") }
 }
 

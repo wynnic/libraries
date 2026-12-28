@@ -1,0 +1,54 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.152'
+}
+
+def mc = providers.gradleProperty('mc').get()
+// The game as players have it: none of our classes on the class path, only the built jars in the mods folder.
+def player = project.hasProperty('jars')
+def which = player ? 'player' : project.hasProperty('second') ? 'second' : 'first'
+def javaVersion = ['1.21.4': 21, '1.21.11': 21, '26.4.1': 25][mc]
+
+layout.buildDirectory = file("build/$mc-$which")
+base.archivesName = "libtest-$which-$mc"
+
+repositories {
+    maven { url = uri('../build/repo') }
+    mavenCentral()
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+
+sourceSets.main {
+    java.srcDirs = player ? [] : ["src/$which/java", *(which == 'first' ? ['../shared', mc.startsWith('1.') ? '../screens-1' : '../screens-26'] : ['../second'])]
+    resources.srcDirs = player ? [] : ["src/$which/resources"]
+}
+
+neoForge {
+    version = ['1.21.4': '21.4.161', '1.21.11': '21.11.48', '26.4.1': '26.4.1.7-beta'][mc]
+    runs {
+        client {
+            client()
+            gameDirectory = file("build/$mc-$which/run")
+            programArguments.addAll('--width', '640', '--height', '360')
+            ['address', 'quitAfter'].each { name ->
+                if (providers.gradleProperty(name).isPresent()) systemProperty("libtest.$name", providers.gradleProperty(name).get())
+            }
+        }
+    }
+    if (!player) mods { libtest { sourceSet sourceSets.main } }
+}
+
+dependencies {
+    if (!player) jarJar(implementation("placeholder:placeholder:${which == 'first' ? '0.0.0' : '0.0.1'}"))
+}
+
+tasks.matching { it.name == 'runClient' }.configureEach {
+    def run = file("build/$mc-$which/run")
+    def jars = providers.gradleProperty('jars').map { it.split(',').collect { file(it) } }.getOrElse([])
+    doFirst {
+        new File(run, 'mods').deleteDir()
+        new File(run, 'mods').mkdirs()
+        jars.each { new File(run, "mods/${it.name}").bytes = it.bytes }
+        new File(run, 'options.txt').text = 'onboardAccessibility:false\npauseOnLostFocus:false\nsoundCategory_master:0.0\nrenderDistance:2\n'
+    }
+}

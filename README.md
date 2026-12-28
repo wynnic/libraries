@@ -1,3 +1,5 @@
+<img src="logo.png" alt="" width="64">
+
 # Wynnic libraries
 
 Libraries for our API and data files, in TypeScript, Java and Python. The one for TypeScript is on npm as `wynnic`. Java and Python aren't released yet. Wynnic is an unofficial community project. It isn't made or run by Wynncraft.
@@ -100,3 +102,7 @@ python3 scripts/descriptions.py              # the API's address and that of the
 In a public repository, GitHub stops scheduled jobs after 60 days without activity. Switch them on again under "Actions".
 
 **To release a version,** follow [RELEASING.md](RELEASING.md).
+
+## Licence
+
+MIT, in [LICENSE](LICENSE). That doesn't cover the logo, `logo.png`: its letter is from Wynncraft's own font.

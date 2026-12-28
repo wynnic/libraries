@@ -95,7 +95,7 @@ publishing {
             val repository = "github.com/wynnic/libraries"
             name = project.name
             description = "Territories, guilds, worlds and more of Wynncraft, now and in the past. Wynnic is an unofficial community project. It isn't made or run by Wynncraft."
-            url = "https://$repository"
+            url = "https://wynnic.com"
             licenses {
                 license {
                     name = "MIT"

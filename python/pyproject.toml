@@ -7,7 +7,17 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = []
-urls = { Repository = "https://github.com/wynnic/libraries" }
+keywords = ["wynncraft", "wynnic", "minecraft", "api", "api-client"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Games/Entertainment",
+    "Typing :: Typed",
+]
+urls = { Homepage = "https://wynnic.com", Documentation = "https://api.wynnic.com/docs", Repository = "https://github.com/wynnic/libraries" }
 
 [dependency-groups]
 dev = ["datamodel-code-generator==0.117.0", "mypy==2.5.0"]

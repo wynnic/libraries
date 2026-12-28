@@ -1,6 +1,6 @@
 # placeholder
 
-Wynncraft's territories, guilds, worlds, items and more, now and in the past, for Java 17 and newer. It asks our API, reads our data files, and needs only Gson 2.10.1 or newer, which Minecraft has since 1.19.4. This is not an official Wynncraft project. It is not released yet, and the name is a placeholder.
+Wynncraft's territories, guilds, worlds, items and more, now and in the past, for Java 17 and newer. It asks our API, reads our data files, and needs only Gson 2.10 or newer, which Minecraft has since 1.19.4. This is not an official Wynncraft project. It is not released yet, and the name is a placeholder.
 
 ```java
 import placeholder.*;
@@ -20,7 +20,7 @@ You need no key. Make one `Client` and use it everywhere. It keeps answers in me
 
 ## Add it
 
-These lines are for `build.gradle`, and work after the first release. Take those for your kind of program. The ones for Fabric and NeoForge haven't been tried in the game yet. They put the library inside your mod, and if several mods bring it, the game takes one version for all.
+These lines are for `build.gradle`, and work after the first release. Take those for your kind of program. Those for Fabric and NeoForge put the library inside your mod, and if several mods bring it, the game takes one version for all. They were [tried in the game](mod-test/README.md).
 
 ```groovy
 repositories { mavenCentral() }

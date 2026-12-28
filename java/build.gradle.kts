@@ -3,7 +3,7 @@ plugins {
     `maven-publish`
 }
 
-group = "placeholder"
+group = "com.wynnic"
 version = "0.0.0"
 
 val oldestGson = "com.google.code.gson:gson:2.10"
@@ -92,7 +92,7 @@ publishing {
     publications.create<MavenPublication>("library") {
         from(components["java"])
         pom {
-            val repository = "github.com/placeholder/placeholder"
+            val repository = "github.com/wynnfrastructure/libraries"
             name = project.name
             description = "Territories, guilds, worlds and more of Wynncraft, now and in the past. Not official."
             url = "https://$repository"

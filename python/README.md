@@ -1,9 +1,9 @@
-# placeholder
+# wynnic
 
-Wynncraft's territories, guilds, worlds, items and more, now and in the past, for Python 3.11 and newer. It asks our API, reads our data files and brings no other packages. This is not an official Wynncraft project. It is not released yet, and the name is a placeholder. Later you install it with `pip install placeholder`.
+Wynncraft's territories, guilds, worlds, items and more, now and in the past, for Python 3.11 and newer. It asks our API, reads our data files and brings no other packages. This is not an official Wynncraft project. It is not released yet. Later you install it with `pip install wynnic`.
 
 ```python
-from placeholder import Client
+from wynnic import Client
 
 api = Client()
 gear = api.files.gear()
@@ -65,7 +65,7 @@ These need a key of your project. A key comes from the developer panel, in your 
 
 ```python
 import discord
-from placeholder import ApiError, AsyncClient, NoAnswerError
+from wynnic import ApiError, AsyncClient, NoAnswerError
 
 class Bot(discord.Client):
     async def setup_hook(self) -> None:

@@ -25,9 +25,8 @@ PACKAGES = {
     },
 }
 UNWANTED_FILES = re.compile(r"test|stand.?in|minecraft|writetypes|\.env", re.IGNORECASE)
-# The [h] keeps rename.py from changing this one.
 UNWANTED_TEXT = re.compile(
-    rb"place[h]older|not released yet|Do Not Upload|\"private\": true|scyu\.dev|127\.0\.0\.1|localhost|/Users/|/home/|-----BEGIN|platform_secret_\w", re.IGNORECASE)
+    rb"not released yet|Do Not Upload|\"private\": true|scyu\.dev|127\.0\.0\.1|localhost|/Users/|/home/|-----BEGIN|platform_secret_\w", re.IGNORECASE)
 
 
 def files_in(package: Path) -> Iterator[tuple[str, bytes]]:

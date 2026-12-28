@@ -6,9 +6,9 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import placeholder.Client;
-import placeholder.GuildSearch;
-import placeholder.Settings;
+import com.wynnic.Client;
+import com.wynnic.GuildSearch;
+import com.wynnic.Settings;
 
 public final class Shown {
     private static final Logger LOG = LoggerFactory.getLogger("libtest");

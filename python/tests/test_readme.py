@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from placeholder import Client
+from wynnic import Client
 
 TESTS = Path(__file__).parent
 SOURCE = TESTS.parent / "src"

@@ -29,7 +29,7 @@ class CheckRelease(unittest.TestCase):
         self.assertEqual(self.problems(), [])
 
     def test_each_mistake_is_found(self) -> None:
-        for mistake in ({"a/BTest.class": ""}, {".env": ""}, {"notes.txt": ""}, {"a/C.class": "https://api-test.scyu.dev"}, {"a/C.class": "PLACE" + "HOLDER"}):
+        for mistake in ({"a/BTest.class": ""}, {".env": ""}, {"notes.txt": ""}, {"a/C.class": "https://api-test.scyu.dev"}, {"a/C.class": "NOT RELEASED YET"}):
             with self.subTest(mistake):
                 self.assertTrue(self.problems(**mistake))
 

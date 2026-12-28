@@ -1,1 +1,1 @@
-rootProject.name = "placeholder"
+rootProject.name = "wynnic"

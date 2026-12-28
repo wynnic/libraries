@@ -7,7 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
-from placeholder import Client
+from wynnic import Client
 from stand_in import StandIn
 
 DESCRIPTION = Path(__file__).parents[2] / "descriptions/data.json"

@@ -16,7 +16,7 @@ from typing import Any
 from unittest import mock
 from urllib.parse import quote
 
-from placeholder import ApiError, AsyncClient, AsyncPages, Client, LimitError, NoAnswerError, Pages
+from wynnic import ApiError, AsyncClient, AsyncPages, Client, LimitError, NoAnswerError, Pages
 from stand_in import StandIn
 
 TESTS = Path(__file__).parent

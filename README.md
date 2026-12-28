@@ -1,11 +1,11 @@
-# Libraries
+# Wynnic libraries
 
-Libraries for our API and data files, in TypeScript, Java and Python. Not released yet, and the name is a placeholder. This is not an official Wynncraft project.
+Libraries for our API and data files, in TypeScript, Java and Python. Not released yet. This is not an official Wynncraft project.
 
 TypeScript, Java and Python can read all open data, and with a key also look up players and guild members. The READMEs for [TypeScript](typescript/README.md), [Java](java/README.md) and [Python](python/README.md) show how.
 
 ```ts
-import { Client } from 'placeholder'
+import { Client } from 'wynnic'
 
 const api = new Client()
 const map = await api.territories.now()
@@ -13,7 +13,7 @@ const guilds = await api.guilds.find({ prefix: 'Aeq' })
 ```
 
 ```python
-from placeholder import Client
+from wynnic import Client
 
 api = Client()
 territories = api.territories.now()
@@ -21,7 +21,7 @@ guilds = api.guilds.find(prefix="Aeq")
 ```
 
 ```java
-import placeholder.*;
+import com.wynnic.*;
 
 var api = new Client();
 api.guilds().find(new GuildSearch().prefix("Aeq")).thenAccept(guilds -> System.out.println(guilds));
@@ -99,4 +99,4 @@ python3 scripts/descriptions.py              # the API's address and that of the
 
 In a public repository, GitHub stops scheduled jobs after 60 days without activity. Switch them on again under "Actions".
 
-**To release a version,** follow [RELEASING.md](RELEASING.md). It also says how the libraries get their name.
+**To release a version,** follow [RELEASING.md](RELEASING.md).

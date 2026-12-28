@@ -1,9 +1,9 @@
-# placeholder
+# wynnic
 
-Wynncraft's territories, guilds, worlds, items and more, now and in the past, for Java 17 and newer. It asks our API, reads our data files, and needs only Gson 2.10 or newer, which Minecraft has since 1.19.4. This is not an official Wynncraft project. It is not released yet, and the name is a placeholder.
+Wynncraft's territories, guilds, worlds, items and more, now and in the past, for Java 17 and newer. It asks our API, reads our data files, and needs only Gson 2.10 or newer, which Minecraft has since 1.19.4. This is not an official Wynncraft project. It is not released yet.
 
 ```java
-import placeholder.*;
+import com.wynnic.*;
 class Example {
     public static void main(String[] arguments) {
         var api = new Client();
@@ -24,10 +24,10 @@ These lines are for `build.gradle`, and work after the first release. Take those
 ```groovy
 repositories { mavenCentral() }
 dependencies {
-    include(implementation("placeholder:placeholder:0.0.0"))   // a mod for Fabric
-    jarJar(implementation("placeholder:placeholder:0.0.0"))    // a mod for NeoForge
-    implementation("placeholder:placeholder:0.0.0")            // a plain program
-    implementation("com.google.code.gson:gson:2.15.0")         // and this too, because the game isn't there to bring it
+    include(implementation("com.wynnic:wynnic:0.0.0"))   // a mod for Fabric
+    jarJar(implementation("com.wynnic:wynnic:0.0.0"))    // a mod for NeoForge
+    implementation("com.wynnic:wynnic:0.0.0")            // a plain program
+    implementation("com.google.code.gson:gson:2.15.0")   // and this too, because the game isn't there to bring it
 }
 ```
 
@@ -37,7 +37,7 @@ No call holds up the game. Each gives a `CompletableFuture`, and files are read 
 
 ```java
 import net.minecraft.client.Minecraft;
-import placeholder.*;
+import com.wynnic.*;
 class MyMod {
     static final Client API = new Client(new Settings().program("my-mod/1.0").key("platform_public_of-your-project"));
     static void showMembers(String guild) {

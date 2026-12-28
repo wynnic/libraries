@@ -3,7 +3,7 @@
 import ast
 from pathlib import Path
 
-PACKAGE = Path(__file__).parents[1] / "src/placeholder"
+PACKAGE = Path(__file__).parents[1] / "src/wynnic"
 
 HEADER = '''# Written by scripts/write_types.py from _client.py and _files.py. Don't change it by hand.
 

@@ -3,7 +3,7 @@
 import asyncio
 import unittest
 
-from placeholder import AsyncClient, Client
+from wynnic import AsyncClient, Client
 
 
 class RealTest(unittest.TestCase):

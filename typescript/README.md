@@ -1,9 +1,9 @@
-# placeholder
+# wynnic
 
-Wynncraft's territories, guilds, worlds, items and more, now and in the past, for TypeScript and JavaScript. It asks our API, reads our data files and brings no other packages. This is not an official Wynncraft project. It is not released yet, and the name is a placeholder. Later you install it with `npm install placeholder`.
+Wynncraft's territories, guilds, worlds, items and more, now and in the past, for TypeScript and JavaScript. It asks our API, reads our data files and brings no other packages. This is not an official Wynncraft project. It is not released yet. Later you install it with `npm install wynnic`.
 
 ```ts
-import { Client, type data } from 'placeholder'
+import { Client, type data } from 'wynnic'
 
 const api = new Client()
 const gear: data.Gear[] = await api.files.gear()
@@ -68,7 +68,7 @@ A file is fetched once for each version, and compared with the SHA-256 in the ma
 These need a key of your project. A key comes from the developer panel, in your project's Data tab. A public key, for programs on other people's computers, can do all of them but `adverts.withPlayers()`. Never put a secret key in a web page or in a program that others download. This is data about players, with rules (the API's `/rules#players`): show it, don't collect it. What a player hides is `null` and named in `hides`: it is hidden, not zero.
 
 ```ts
-import { Client } from 'placeholder'
+import { Client } from 'wynnic'
 
 const { players } = new Client({ key: 'your-key' })
 const { data } = await players.get('3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d')
@@ -84,7 +84,7 @@ ExamplePlayer hidden
 An `ApiError` is an answer that says no, with `type`, `status`, `detail`, `requestId`, and `seconds` if you should wait. `LimitError` is the kind for a limit: its `type` is `/errors#too-many-requests` for yours, and `/errors#lookups-used-up` when our lookups are busy. A `NoAnswerError` means that nothing readable came back.
 
 ```ts
-import { ApiError, Client } from 'placeholder'
+import { ApiError, Client } from 'wynnic'
 
 const api = new Client({ program: 'my-bot/1.0', longestWait: 5, timeout: 10 })
 await api.guilds.onDay('2026-12-01').catch((error) => {

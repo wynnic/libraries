@@ -1,9 +1,9 @@
 package libtest2;
 
 import org.slf4j.LoggerFactory;
-import placeholder.Client;
-import placeholder.GuildSearch;
-import placeholder.Settings;
+import com.wynnic.Client;
+import com.wynnic.GuildSearch;
+import com.wynnic.Settings;
 
 public final class Second {
     public static void start() {

@@ -26,7 +26,7 @@ dependencies {
     add mod, 'net.fabricmc:fabric-loader:0.20.1'
     add mod, "net.fabricmc.fabric-api:fabric-api:$fabricApi"
 
-    include(implementation("placeholder:placeholder:${which == 'first' ? '0.0.0' : '0.0.1'}"))
+    include(implementation("com.wynnic:wynnic:${which == 'first' ? '0.0.0' : '0.0.1'}"))
 }
 
 sourceSets.main {

@@ -40,7 +40,7 @@ def written(name: str, description: Description) -> str:
 
 
 def all_types() -> dict[Path, str]:
-    package = HERE / "src/placeholder"
+    package = HERE / "src/wynnic"
     # Most of its answers are lists, which need no name.
     named = {"components": read("data.json")["components"]}
     return {

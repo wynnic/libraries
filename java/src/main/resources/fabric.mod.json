@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "placeholder",
+  "id": "wynnic",
   "version": "${version}",
-  "name": "placeholder",
+  "name": "Wynnic",
   "license": "MIT"
 }

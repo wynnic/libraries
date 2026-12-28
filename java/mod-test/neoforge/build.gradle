@@ -39,7 +39,7 @@ neoForge {
 }
 
 dependencies {
-    if (!player) jarJar(implementation("placeholder:placeholder:${which == 'first' ? '0.0.0' : '0.0.1'}"))
+    if (!player) jarJar(implementation("com.wynnic:wynnic:${which == 'first' ? '0.0.0' : '0.0.1'}"))
 }
 
 tasks.matching { it.name == 'runClient' }.configureEach {

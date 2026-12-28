@@ -75,7 +75,7 @@ Every dataset of the API has a case with an ordinary answer and with all that it
 
 | Text | Becomes |
 |---|---|
-| `{library}` | Name and version for `User-Agent`, such as `placeholder-typescript/0.0.0` |
+| `{library}` | Name and version for `User-Agent`, such as `wynnic-typescript/0.0.0` |
 | `{api}`, `{data}`, `{elsewhere}` | The three addresses of the stand-in, such as `http://127.0.0.1:50123` |
 
 A SHA-256 is always of `text` or `base64`, never of `body`, because languages write JSON differently.

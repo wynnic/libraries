@@ -15,8 +15,8 @@ from typing import Any
 from unittest import mock
 
 import stand_in
-from placeholder import ApiError, Client, LimitError, NoAnswerError
-from placeholder._share import Stopped, stopping
+from wynnic import ApiError, Client, LimitError, NoAnswerError
+from wynnic._share import Stopped, stopping
 from stand_in import StandIn
 
 KEPT = {"Cache-Control": "max-age=300"}
@@ -62,7 +62,7 @@ class ClientTest(unittest.TestCase):
                 stop.set_result(None)
                 begun = time.monotonic()
                 self.assertIsInstance(call.exception(), Stopped)
-                self.wait_until(lambda: not any(thread.name.startswith("placeholder") for thread in threading.enumerate()))
+                self.wait_until(lambda: not any(thread.name.startswith("wynnic") for thread in threading.enumerate()))
                 self.assertLess(time.monotonic() - begun, 0.5)
 
     def test_stopping_one_call_does_not_stop_an_equal_one(self) -> None:

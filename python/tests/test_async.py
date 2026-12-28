@@ -10,7 +10,7 @@ from collections.abc import Callable
 from typing import Any
 from unittest import mock
 
-from placeholder import AsyncClient, Client
+from wynnic import AsyncClient, Client
 from stand_in import StandIn
 
 A_GUILD: dict[str, Any] = {"body": {"data": {"name": "Aequitas"}}}
@@ -23,7 +23,7 @@ def change_page(next: str, *changes: str) -> dict[str, Any]:
 
 
 def threads_of_the_library() -> list[threading.Thread]:
-    return [thread for thread in threading.enumerate() if thread.name.startswith("placeholder")]
+    return [thread for thread in threading.enumerate() if thread.name.startswith("wynnic")]
 
 
 class AsyncClientTest(unittest.IsolatedAsyncioTestCase):
@@ -124,7 +124,7 @@ class AsyncClientTest(unittest.IsolatedAsyncioTestCase):
     async def test_changes_since_goes_on_from_page_to_page_and_waits_after_an_empty_one(self) -> None:
         api = self.client(change_page("4", "3", "4"), change_page("4"), change_page("5", "5"))
         found = []
-        with mock.patch("placeholder._background.BETWEEN_ASKING", 0.3):
+        with mock.patch("wynnic._background.BETWEEN_ASKING", 0.3):
             async for page in api.territories.changes_since("2", territory="Ragni"):
                 found.append([change["id"] for change in page["data"]])
                 if page["next"] == "5":

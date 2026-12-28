@@ -1,12 +1,11 @@
 {
-  "name": "placeholder",
+  "name": "wynnic",
   "version": "0.0.0",
-  "private": true,
   "description": "Territories, guilds, worlds and more of Wynncraft, now and in the past. Not official.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/placeholder/placeholder.git",
+    "url": "git+https://github.com/wynnfrastructure/libraries.git",
     "directory": "typescript"
   },
   "type": "module",

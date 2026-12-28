@@ -31,3 +31,15 @@ test('a fetch of your own sends every request, and a time can be a Date', async 
     'https://data.example/corrections.json',
   ])
 })
+
+test('in a web page, the browser stores nothing that was asked with a key', async (t) => {
+  Object.assign(globalThis, { document: {} })
+  t.after(() => { Reflect.deleteProperty(globalThis, 'document') })
+  const stores: unknown[] = []
+  const fetch = async (_: string, request: RequestInit) => (stores.push(request.cache), Response.json({ data: {} }))
+
+  await new Client({ fetch, key: 'platform_public_only-for-this-test' }).players.get('one')
+  await new Client({ fetch }).guilds.get('one')
+
+  assert.deepEqual(stores, ['no-store', 'no-cache'])
+})

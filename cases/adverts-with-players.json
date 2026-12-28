@@ -1,0 +1,191 @@
+{
+  "about": "Adverts with the players who posted them, over two pages. Then from a saved page, with a limit.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases"
+  },
+  "requests": [
+    {
+      "path": "/adverts/v1/with-players",
+      "query": {
+        "limit": "1000"
+      },
+      "headers": {
+        "Authorization": "Bearer platform_secret_only-for-these-cases"
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "private, max-age=120",
+          "ETag": "\"one\""
+        },
+        "body": {
+          "data": [
+            {
+              "id": "9f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+              "type": "sell",
+              "item": {
+                "kind": "gear",
+                "id": "Warp",
+                "name": "Warp"
+              },
+              "identified": null,
+              "rolls": null,
+              "price": 8192,
+              "postedAt": "2026-12-27T18:03:00.000Z",
+              "player": {
+                "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+                "name": "ExamplePlayer"
+              }
+            }
+          ],
+          "next": "2026-12-27T18:03:00.000Z_9f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3"
+        }
+      }
+    },
+    {
+      "path": "/adverts/v1/with-players",
+      "query": {
+        "limit": "1000",
+        "after": "2026-12-27T18:03:00.000Z_9f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3"
+      },
+      "headers": {
+        "Authorization": "Bearer platform_secret_only-for-these-cases"
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "private, max-age=120",
+          "ETag": "\"one\""
+        },
+        "body": {
+          "data": [
+            {
+              "id": "1f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+              "type": "buy",
+              "item": {
+                "kind": "gear",
+                "id": "Warp",
+                "name": "Warp"
+              },
+              "identified": null,
+              "rolls": null,
+              "price": 8192,
+              "postedAt": "2026-12-27T18:03:00.000Z",
+              "player": {
+                "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+                "name": "ExamplePlayer"
+              }
+            }
+          ],
+          "next": null
+        }
+      }
+    },
+    {
+      "path": "/adverts/v1/with-players",
+      "query": {
+        "limit": "1",
+        "after": "2026-12-27T18:03:00.000Z_9f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3"
+      },
+      "headers": {
+        "Authorization": "Bearer platform_secret_only-for-these-cases"
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "private, max-age=120",
+          "ETag": "\"one\""
+        },
+        "body": {
+          "data": [
+            {
+              "id": "1f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+              "type": "buy",
+              "item": {
+                "kind": "gear",
+                "id": "Warp",
+                "name": "Warp"
+              },
+              "identified": null,
+              "rolls": null,
+              "price": 8192,
+              "postedAt": "2026-12-27T18:03:00.000Z",
+              "player": {
+                "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+                "name": "ExamplePlayer"
+              }
+            }
+          ],
+          "next": null
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "adverts.withPlayers",
+      "with": [],
+      "gives": [
+        {
+          "id": "9f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+          "type": "sell",
+          "item": {
+            "kind": "gear",
+            "id": "Warp",
+            "name": "Warp"
+          },
+          "identified": null,
+          "rolls": null,
+          "price": 8192,
+          "postedAt": "2026-12-27T18:03:00.000Z",
+          "player": {
+            "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+            "name": "ExamplePlayer"
+          }
+        },
+        {
+          "id": "1f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+          "type": "buy",
+          "item": {
+            "kind": "gear",
+            "id": "Warp",
+            "name": "Warp"
+          },
+          "identified": null,
+          "rolls": null,
+          "price": 8192,
+          "postedAt": "2026-12-27T18:03:00.000Z",
+          "player": {
+            "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+            "name": "ExamplePlayer"
+          }
+        }
+      ]
+    },
+    {
+      "call": "adverts.withPlayers",
+      "with": [
+        {
+          "limit": 1,
+          "after": "2026-12-27T18:03:00.000Z_9f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3"
+        }
+      ],
+      "gives": [
+        {
+          "id": "1f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+          "type": "buy",
+          "item": {
+            "kind": "gear",
+            "id": "Warp",
+            "name": "Warp"
+          },
+          "identified": null,
+          "rolls": null,
+          "price": 8192,
+          "postedAt": "2026-12-27T18:03:00.000Z",
+          "player": {
+            "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+            "name": "ExamplePlayer"
+          }
+        }
+      ]
+    }
+  ]
+}

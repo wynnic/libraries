@@ -29,11 +29,9 @@ class ReadmeTest(unittest.TestCase):
                 self.run_in(folder, "-m", "mypy", "--strict", "example.py")
                 # With -S, Python finds nothing but its standard library and our source.
                 program = ("-S", str(TESTS / "answer_from_cases.py"), "example.py")
-                self.run_in(folder, *program)
-                # Run again, because one example goes on where it stopped.
                 printed = self.run_in(folder, *program)
                 if "import discord" in code:
-                    self.assertEqual(printed, "Aequitas, Another Guild\n")
+                    self.assertEqual(printed, "ExamplePlayer, hours played: hidden\n")
                 elif output:
                     self.assertEqual(printed, output)
 

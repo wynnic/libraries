@@ -2,11 +2,14 @@ import { DATA_ADDRESS } from './about.ts'
 import { sha256, textOf } from './bytes.ts'
 import { Files } from './files.ts'
 import type {
-  Advert, AdvertPage, AllGuildsDay, AnnihilationAnswer, GuildAnswer, GuildColorList, GuildDay, GuildDayPage, GuildDetails, GuildList, GuildWithNames,
-  Month, MonthList, TerritoryChange, TerritoryChangePage, TerritoryMap, WeightList, WorldEventList, WorldHour, WorldHourPage, WorldList, WorldRun, WorldRunPage,
+  Advert, AdvertPage, AdvertWithPlayer, AdvertWithPlayerPage, AllGuildsDay, AnnihilationAnswer, CharacterList, GuildAnswer, GuildColorList, GuildDay,
+  GuildDayPage, GuildDetails, GuildList, GuildMemberList, GuildWithNames, Month, MonthList, Player, PlayerAnswer, PlayerList, TerritoryChange,
+  TerritoryChangePage, TerritoryMap, WeightList, WorldEventList, WorldHour, WorldHourPage, WorldList, WorldRun, WorldRunPage,
 } from './live-types.ts'
 import { Pages, type Some } from './pages.ts'
 import { requests, type Get, type Settings } from './request.ts'
+
+const NO_KEY = "This needs a key of your project: new Client({ key }). Create one in the developer panel, in your project's Data tab."
 
 type Period = {
   /** From this time on, such as `2026-12-25T00:00:00Z`. */
@@ -31,6 +34,7 @@ type OneWorld = {
 export class Client {
   readonly territories: Territories
   readonly guilds: Guilds
+  readonly players: Players
   readonly worlds: Worlds
   readonly worldEvents: WorldEvents
   readonly annihilation: Annihilations
@@ -42,14 +46,17 @@ export class Client {
 
   constructor(settings: Settings = {}) {
     const get = requests(settings)
+    // A lookup without a key fails here, so that nothing is sent.
+    const withKey: Get = settings.key ? get : () => Promise.reject(new TypeError(NO_KEY))
     this.territories = new Territories(get)
-    this.guilds = new Guilds(get)
+    this.guilds = new Guilds(get, withKey)
+    this.players = new Players(withKey)
     this.worlds = new Worlds(get)
     this.worldEvents = new WorldEvents(get)
     this.annihilation = new Annihilations(get)
     this.weights = new Weights(get)
     this.guildColors = new GuildColors(get)
-    this.adverts = new Adverts(get)
+    this.adverts = new Adverts(get, withKey)
     // The files of a month never change, and their address has no limit. The key is only for the API.
     this.months = new Months(get, requests({ ...settings, key: undefined, apiAddress: settings.dataAddress ?? DATA_ADDRESS }))
     this.files = new Files(settings)
@@ -87,7 +94,11 @@ class Territories {
 
 class Guilds {
   readonly #get: Get
-  constructor(get: Get) { this.#get = get }
+  readonly #withKey: Get
+  constructor(get: Get, withKey: Get) {
+    this.#get = get
+    this.#withKey = withKey
+  }
 
   /** Every guild with this prefix or this whole name. Always a list, because prefixes aren't unique and names get used again. Capitals don't matter. */
   async find(by: { prefix: string; name?: string } | { prefix?: string; name: string }): Promise<GuildDetails[]> {
@@ -107,6 +118,35 @@ class Guilds {
   /** The totals of all guilds on one day in UTC, such as `2026-12-26`. A day that we didn't record is an `ApiError` with the type `/errors#day-not-recorded`. */
   onDay(day: string): Promise<AllGuildsDay> {
     return this.#get(`/guilds/v1/days/${encodeURIComponent(day)}`)
+  }
+
+  /**
+   * The guild's totals and its members now. `leftOut` is how many asked us to leave them out. Needs a key.
+   * This is data about players: see the API's `/rules#players`. Where a player hides something it is null, and `hides` names it.
+   */
+  members(uuid: string): Promise<GuildMemberList> {
+    return this.#withKey(`/guilds/v1/${encodeURIComponent(uuid)}/members`)
+  }
+}
+
+/** Data about players, with rules: see the API's `/rules#players`. Every method needs a key. `readAt` says how old an answer is. */
+class Players {
+  readonly #get: Get
+  constructor(withKey: Get) { this.#get = withKey }
+
+  /** Everyone who had this name when they last played. Always a list, because there can be several. Capitals don't matter. Store the UUID. */
+  async find(name: string): Promise<Player[]> {
+    return (await this.#get<PlayerList>('/players/v1', { name })).data
+  }
+
+  /** One player. What they hide is null, and `hides` names it. Never show that as zero. */
+  get(uuid: string): Promise<PlayerAnswer> {
+    return this.#get(`/players/v1/${encodeURIComponent(uuid)}`)
+  }
+
+  /** A player's characters. `data` is null, not empty, when we can't tell which there are, normally because `hides` has `characters`. */
+  characters(uuid: string): Promise<CharacterList> {
+    return this.#get(`/players/v1/${encodeURIComponent(uuid)}/characters`)
   }
 }
 
@@ -172,11 +212,23 @@ class GuildColors {
 
 class Adverts {
   readonly #get: Get
-  constructor(get: Get) { this.#get = get }
+  readonly #withKey: Get
+  constructor(get: Get, withKey: Get) {
+    this.#get = get
+    this.#withKey = withKey
+  }
 
   /** Items that players want to sell or buy now, newest first. Stop showing what isn't in it any more. */
   all(only: Some = {}): Pages<Advert, AdvertPage> {
     return new Pages(this.#get, '/adverts/v1', only)
+  }
+
+  /**
+   * The same with the players who posted them. Needs a secret key. This is data about players: see the API's `/rules#players`.
+   * Delete a name as soon as its advert is gone from here.
+   */
+  withPlayers(only: Some = {}): Pages<AdvertWithPlayer, AdvertWithPlayerPage> {
+    return new Pages(this.#withKey, '/adverts/v1/with-players', only)
   }
 }
 

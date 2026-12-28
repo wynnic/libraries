@@ -157,6 +157,13 @@ class Api:
         return self._asker.ask(url, read_or_fail)
 
 
+class WithoutKey(Api):
+    """For what needs a key, when there is none. It fails here, so that nothing is sent."""
+
+    def get(self, path: str, query: Query | None = None, read: Callable[[bytes], Any] = json.loads) -> Any:
+        raise ValueError("This needs a key of your project: Client(key=...). Create one in the developer panel, in your project's Data tab.")
+
+
 def _text(value: str | int | datetime) -> str:
     if isinstance(value, datetime):
         return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
@@ -182,7 +189,8 @@ def _problem_in(response: Response, seconds: int | None) -> ApiError:
     if not isinstance(problem, dict):
         # Something in front of the API answered, with a page of its own.
         problem = {}
-    kind = LimitError if response.status == 429 else ApiError
+    is_limit = response.status == 429 or problem.get("type") == "/errors#lookups-used-up"
+    kind = LimitError if is_limit else ApiError
     return kind(
         type=problem.get("type") or "about:blank",
         status=response.status,

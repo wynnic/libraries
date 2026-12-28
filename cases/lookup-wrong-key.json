@@ -1,0 +1,38 @@
+{
+  "about": "A key that the API doesn't accept. It isn't tried again.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases"
+  },
+  "requests": [
+    {
+      "path": "/players/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "answer": {
+        "status": 401,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "/errors#key-refused",
+          "title": "This key is wrong, removed or disabled, or all keys of its project are disabled.",
+          "status": 401,
+          "detail": "This key is wrong, removed or disabled, or all keys of its project are disabled.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "players.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "fails": {
+        "error": "api",
+        "type": "/errors#key-refused",
+        "status": 401,
+        "detail": "This key is wrong, removed or disabled, or all keys of its project are disabled."
+      }
+    }
+  ]
+}

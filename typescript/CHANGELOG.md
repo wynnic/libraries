@@ -3,3 +3,4 @@
 ## Unreleased
 
 - The first version: all open data of our API, and all data files.
+- With a key: guild members, players, their characters, and adverts with their players.

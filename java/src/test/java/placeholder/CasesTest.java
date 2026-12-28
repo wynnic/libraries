@@ -72,7 +72,7 @@ class CasesTest {
             Map.entry("files.gear", (api, with) -> with.isEmpty() ? api.files().gear() : api.files().gear(versionIn(optionsAt(0, with)))));
 
     private static final Map<String, Class<? extends Exception>> ERRORS =
-            Map.of("api", ApiException.class, "limit", LimitException.class, "no-answer", NoAnswerException.class, "busy", BusyException.class);
+            Map.of("api", ApiException.class, "limit", LimitException.class, "no-answer", NoAnswerException.class, "busy", BusyException.class, "no-key", IllegalStateException.class);
 
     @TempDir
     static Path folders;
@@ -115,6 +115,7 @@ class CasesTest {
             server.expect(requests);
 
             var api = new Client(settingsIn(client, folder).apiAddress(server.api).dataAddress(server.data), clock::get);
+            assertSafe(api.toString(), key);
             for (var step : one.getAsJsonArray("calls")) {
                 if (step.isJsonObject() && step.getAsJsonObject().has("pass")) {
                     var seconds = step.getAsJsonObject().get("pass").getAsLong();
@@ -191,6 +192,7 @@ class CasesTest {
             fields.put("address", busy.address().toString());
             assertSame(fails, GSON.toJsonTree(fields), "");
         } else {
+            if (error instanceof IllegalStateException) assertTrue(error.getMessage().contains("needs a key"), error.getMessage());
             assertEquals(Set.of(), fails.keySet());
         }
         assertSafe(error, key);
@@ -222,9 +224,13 @@ class CasesTest {
     static void assertSafe(Throwable error, String key) {
         var printed = new StringWriter();
         error.printStackTrace(new PrintWriter(printed));
-        var everything = (printed + error.toString()).toLowerCase();
-        assertFalse(key != null && everything.contains(key.strip().toLowerCase()), "The error shows the key");
-        assertFalse(everything.contains("authorization") || everything.contains(LIBRARY.toLowerCase()), "The error shows the headers");
+        assertSafe(printed + error.toString(), key);
+    }
+
+    private static void assertSafe(String printed, String key) {
+        var everything = printed.toLowerCase();
+        assertFalse(key != null && everything.contains(key.strip().toLowerCase()), "The error or the client shows the key");
+        assertFalse(everything.contains("authorization") || everything.contains(LIBRARY.toLowerCase()), "The error or the client shows the headers");
     }
 
     private static Settings settingsIn(JsonObject client, Path folder) {

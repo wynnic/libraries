@@ -21,7 +21,8 @@ type Case = {
   calls?: Step[]
 }
 
-const ERRORS = { api: ApiError, limit: LimitError, 'no-answer': NoAnswerError }
+// A lookup without a key is a mistake in the program, so it is no error of the library's own.
+const ERRORS = { api: ApiError, limit: LimitError, 'no-answer': NoAnswerError, 'no-key': TypeError }
 const { name, version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 const LIBRARY = `${name}-typescript/${version}`
 
@@ -47,6 +48,7 @@ for (const { file, text } of caseFiles) {
     if (refused) return assert.throws(start, (error) => isSafe(error, client.key))
     t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
     let api = start()
+    isSafe(api, client.key)
     for (const step of calls) {
       if ('pass' in step) t.mock.timers.tick(step.pass * 1000)
       else if ('restart' in step) api = start()
@@ -72,6 +74,7 @@ async function check(api: Client, { call, with: given, gives, fails, within = In
   await assert.rejects(answer, (error) => {
     assert.ok(error instanceof ERRORS[kind], `Expected the error "${kind}", got ${inspect(error)}`)
     assert.deepEqual(onlyNamedIn(fields, error), fields)
+    if (kind === 'no-key') assert.match((error as Error).message, /needs a key/)
     return isSafe(error, key)
   })
   inTime()
@@ -86,7 +89,7 @@ async function listOf(results: AsyncIterable<unknown>, take = Infinity) {
 function isSafe(error: unknown, key?: string) {
   const everything = inspect(error, { depth: Infinity, showHidden: true })
   for (const secret of [key?.trim(), 'authorization', LIBRARY])
-    if (secret) assert.ok(!everything.toLowerCase().includes(secret.toLowerCase()), 'The error shows the key or the headers')
+    if (secret) assert.ok(!everything.toLowerCase().includes(secret.toLowerCase()), 'The error or the client shows the key or the headers')
   return true
 }
 

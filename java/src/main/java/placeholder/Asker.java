@@ -129,10 +129,16 @@ final class Asker {
         return ask(url.toString(), (body) -> part.apply(json(body, type)), true);
     }
 
-    /** Like `get`, for what Wynncraft can answer too. `atWynncraft` is where: we only pass it on. */
+    /** Like `get`, for what needs a key. Without one it fails here, so that nothing is sent. */
+    <Whole, Part> CompletableFuture<Part> getWithKey(String path, Class<Whole> type, Function<Whole, Part> part, String... query) {
+        if (key == null) return CompletableFuture.failedFuture(new IllegalStateException("This needs a key of your project: new Settings().key(...). Create one in the developer panel, in your project's Data tab."));
+        return get(path, type, part, query);
+    }
+
+    /** Like `getWithKey`, for what Wynncraft can answer too. `atWynncraft` is where: we only pass it on. */
     <Whole, Part> CompletableFuture<Part> lookUp(String atWynncraft, String path, Class<Whole> type, Function<Whole, Part> part, String... query) {
         var result = new CompletableFuture<Part>();
-        get(path, type, part, query).whenComplete((answer, error) -> finish(result, answer, BusyException.orSame(error, atWynncraft)));
+        getWithKey(path, type, part, query).whenComplete((answer, error) -> finish(result, answer, BusyException.orSame(error, atWynncraft)));
         return result;
     }
 

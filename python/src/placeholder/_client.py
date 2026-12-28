@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 from . import live
 from ._about import API_ADDRESS, DATA_ADDRESS
-from ._ask import Api, Asker
+from ._ask import Api, Asker, WithoutKey
 from ._files import Files
 from ._pages import Pages
 
@@ -51,14 +51,16 @@ class Client:
             return Asker(key=key, program=program, longest_wait=longest_wait, timeout=timeout, more_tries=more_tries)
 
         api = Api(asker(key), api_address)
+        with_key = api if key else WithoutKey(asker(), api_address)
         self.territories = Territories(api)
-        self.guilds = Guilds(api)
+        self.guilds = Guilds(api, with_key)
+        self.players = Players(with_key)
         self.worlds = Worlds(api)
         self.world_events = WorldEvents(api)
         self.annihilation = Annihilations(api)
         self.weights = Weights(api)
         self.guild_colors = GuildColors(api)
-        self.adverts = Adverts(api)
+        self.adverts = Adverts(api, with_key)
         # The files of a month never change, and their address has no limit. The key is only for the API.
         self.months = Months(api, Api(asker(), data_address))
         self.files = Files(asker(), data_address, folder)
@@ -67,6 +69,12 @@ class Client:
 class _Subject:
     def __init__(self, api: Api) -> None:
         self._api = api
+
+
+class _SomeWithKey(_Subject):
+    def __init__(self, api: Api, with_key: Api) -> None:
+        super().__init__(api)
+        self._with_key = with_key
 
 
 class Territories(_Subject):
@@ -104,7 +112,7 @@ class Territories(_Subject):
         return self._api.get("/territories/v1/changes", {"since": place, "territory": territory, "guild": guild, "limit": limit})
 
 
-class Guilds(_Subject):
+class Guilds(_SomeWithKey):
     def find(self, *, prefix: str | None = None, name: str | None = None) -> list[live.GuildDetails]:
         """Every guild with this prefix or this whole name. Always a list, because prefixes aren't unique and names get used again. Capitals don't matter."""
         return self._api.get("/guilds/v1", {"prefix": prefix, "name": name})["data"]
@@ -120,6 +128,29 @@ class Guilds(_Subject):
     def on_day(self, day: str) -> live.AllGuildsDay:
         """The totals of all guilds on one day in UTC, such as `2026-12-26`. A day that we didn't record is an `ApiError` with the type `/errors#day-not-recorded`."""
         return self._api.get(f"/guilds/v1/days/{_part(day)}")
+
+    def members(self, uuid: str) -> live.GuildMemberList:
+        """
+        The guild's totals and its members now. `leftOut` is how many asked us to leave them out. Needs a key.
+        This is data about players: see the API's `/rules#players`. Where a player hides something it is None, and `hides` names it.
+        """
+        return self._with_key.get(f"/guilds/v1/{_part(uuid)}/members")
+
+
+class Players(_Subject):
+    """Data about players, with rules: see the API's `/rules#players`. Every method needs a key. `readAt` says how old an answer is."""
+
+    def find(self, name: str) -> list[live.Player]:
+        """Everyone who had this name when they last played. Always a list, because there can be several. Capitals don't matter. Store the UUID."""
+        return self._api.get("/players/v1", {"name": name})["data"]
+
+    def get(self, uuid: str) -> live.PlayerAnswer:
+        """One player. What they hide is None, and `hides` names it. Never show that as zero."""
+        return self._api.get(f"/players/v1/{_part(uuid)}")
+
+    def characters(self, uuid: str) -> live.CharacterList:
+        """A player's characters. `data` is None, not empty, when we can't tell which there are, normally because `hides` has `characters`."""
+        return self._api.get(f"/players/v1/{_part(uuid)}/characters")
 
 
 class Worlds(_Subject):
@@ -168,10 +199,17 @@ class GuildColors(_Subject):
         return self._api.get("/guild-colors/v1")
 
 
-class Adverts(_Subject):
+class Adverts(_SomeWithKey):
     def all(self, *, limit: int | None = None, after: str | None = None) -> Pages[live.Advert, live.AdvertPage]:
         """Items that players want to sell or buy now, newest first. Stop showing what isn't in it any more."""
         return Pages(self._api, "/adverts/v1", {}, limit, after)
+
+    def with_players(self, *, limit: int | None = None, after: str | None = None) -> Pages[live.AdvertWithPlayer, live.AdvertWithPlayerPage]:
+        """
+        The same with the players who posted them. Needs a secret key. This is data about players: see the API's `/rules#players`.
+        Delete a name as soon as its advert is gone from here.
+        """
+        return Pages(self._with_key, "/adverts/v1/with-players", {}, limit, after)
 
 
 class Months:

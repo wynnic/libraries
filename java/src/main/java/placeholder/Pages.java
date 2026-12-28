@@ -18,7 +18,11 @@ import java.util.function.Predicate;
  */
 public final class Pages<Item, Page> {
     /** How to read a kind of page. `largest` is how many results the API gives in one at most. */
-    record Kind<Item, Page>(Class<Page> type, Function<Page, List<Item>> items, Function<Page, String> next, int largest) {}
+    record Kind<Item, Page>(Class<Page> type, Function<Page, List<Item>> items, Function<Page, String> next, int largest, boolean needsKey) {
+        Kind(Class<Page> type, Function<Page, List<Item>> items, Function<Page, String> next, int largest) {
+            this(type, items, next, largest, false);
+        }
+    }
 
     private final Asker asker;
     private final Kind<Item, Page> kind;
@@ -88,9 +92,11 @@ public final class Pages<Item, Page> {
         var asked = new ArrayList<>(List.of("limit", Long.toString(Math.min(left, kind.largest))));
         asked.add("after");
         asked.add(after);
-        asked.addAll(Arrays.asList(query));
+        asked.addAll(Arrays.asList(this.query));
+        var query = asked.toArray(String[]::new);
+        var asking = kind.needsKey ? asker.getWithKey(path, kind.type, Function.identity(), query) : asker.get(path, kind.type, Function.identity(), query);
         // Async, because a kept page is there at once, and would be read on the thread of the caller.
-        asker.get(path, kind.type, Function.identity(), asked.toArray(String[]::new)).whenCompleteAsync((page, error) -> {
+        asking.whenCompleteAsync((page, error) -> {
             if (error != null) {
                 done.completeExceptionally(error);
                 return;

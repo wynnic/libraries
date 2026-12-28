@@ -1,0 +1,44 @@
+{
+  "about": "The key's own limit is used up for longer than the library waits.",
+  "notIn": {
+    "java": "In Java this is \"busy\", as busy-own-limit.json shows."
+  },
+  "client": {
+    "key": "platform_secret_only-for-these-cases",
+    "longestWait": 60
+  },
+  "requests": [
+    {
+      "path": "/players/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "answer": {
+        "status": 429,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Retry-After": "600"
+        },
+        "body": {
+          "type": "/errors#too-many-requests",
+          "title": "Too many new players from your project.",
+          "status": 429,
+          "detail": "Too many new players from your project.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "players.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "fails": {
+        "error": "limit",
+        "type": "/errors#too-many-requests",
+        "status": 429,
+        "seconds": 600
+      },
+      "within": 5
+    }
+  ]
+}

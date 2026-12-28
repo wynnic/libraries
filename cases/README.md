@@ -17,7 +17,7 @@ Each file is one case: what a program calls, what the library then sends, what t
 }
 ```
 
-Every open dataset of the API has a case with an ordinary answer and with all that it can be asked for. A check in `typescript` compares that with `descriptions/api.json`. For data that needs a key it only lists what is missing.
+Every dataset of the API has a case with an ordinary answer and with all that it can be asked for. A check in `typescript` compares that with `descriptions/api.json`.
 
 ## Rules for a runner
 
@@ -25,7 +25,7 @@ Every open dataset of the API has a case with an ordinary answer and with all th
 2. Make the `calls` one after the other, and compare each result.
 3. The stand-in answers the first request with the first answer in `requests`, the second with the second, and so on.
 4. At the end, compare what came with `requests`. **It is the whole list, in order.** One request more or less is a failure, so a kept answer or a new try shows in how many there are.
-5. After each error, print it as fully as the language can. The key, the word `Authorization` and the library's name for `User-Agent` must not be in it.
+5. Print the client once it is made, and each error, as fully as the language can. The key, the word `Authorization` and the library's name for `User-Agent` must not be in it.
 6. **Stop at a field or value that you don't know,** unless `notIn` skips the case. Otherwise a case could pass without being checked.
 
 ## Fields
@@ -58,7 +58,7 @@ Every open dataset of the API has a case with an ordinary answer and with all th
 | `call` | Subject and method as in TypeScript. Other languages change the spelling, so `changesSince` is `changes_since` in Python |
 | `with` | The arguments in order. A time is text here. An object is a set of named arguments |
 | `gives` | The result. Compare only the fields that are named, at every depth. Lists must have the same length. `null` means null |
-| `fails` | `error` is `api` (an answer that says no), `limit` (a kind of `api`), `no-answer`, or `busy`, which only lookups in Java have. Compare the fields that are named: `type`, `status`, `detail`, `requestId`, and `seconds`, which is how long to wait and null if the answer didn't say. `busy` only has `seconds` and `address`: where Wynncraft answers the same |
+| `fails` | `error` is `api` (an answer that says no), `limit` (a kind of `api`: 429, or 503 with `/errors#lookups-used-up`), `no-answer`, `busy` (only for lookups in Java, in place of `limit`, `no-answer` and any status from 500 on), or `no-key` (refused before anything is sent: the language's usual error for a wrong argument or state, whose message says `needs a key`). Compare the fields that are named: `type`, `status`, `detail`, `requestId`, and `seconds`, which is how long to wait and null if the answer didn't say. `busy` only has `seconds` and `address`, which is where Wynncraft answers the same |
 | `take` | Only for a method whose results come in pages. Stop after this many. Without it, read all of them. `gives` is a list either way |
 | `byPage` | `true`, also only for such a method: read whole pages, so `gives` is a list of pages |
 | `within` | The result comes in fewer seconds than this. This shows that an error came at once |

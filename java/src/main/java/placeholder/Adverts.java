@@ -5,7 +5,7 @@ public final class Adverts {
             new Pages.Kind<>(Live.AdvertPage.class, Live.AdvertPage::data, Live.AdvertPage::next, 1000);
 
     private static final Pages.Kind<Live.AdvertWithPlayer, Live.AdvertWithPlayerPage> WITH_PLAYERS =
-            new Pages.Kind<>(Live.AdvertWithPlayerPage.class, Live.AdvertWithPlayerPage::data, Live.AdvertWithPlayerPage::next, 1000);
+            new Pages.Kind<>(Live.AdvertWithPlayerPage.class, Live.AdvertWithPlayerPage::data, Live.AdvertWithPlayerPage::next, 1000, true);
 
     private final Asker asker;
 

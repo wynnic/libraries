@@ -1,0 +1,46 @@
+{
+  "about": "Players by a name. It is a list, because several can have had it.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases"
+  },
+  "requests": [
+    {
+      "path": "/players/v1",
+      "query": {
+        "name": "ExamplePlayer"
+      },
+      "headers": {
+        "Authorization": "Bearer platform_secret_only-for-these-cases"
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "private, max-age=120",
+          "ETag": "\"one\""
+        },
+        "body": {
+          "readAt": "2026-12-28T10:00:00.000Z",
+          "data": [
+            {
+              "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+              "name": "ExamplePlayer"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "players.find",
+      "with": [
+        "ExamplePlayer"
+      ],
+      "gives": [
+        {
+          "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+          "name": "ExamplePlayer"
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 Libraries for our API and data files, in TypeScript, Java and Python. Not released yet, and the name is a placeholder. This is not an official Wynncraft project.
 
-TypeScript, Java and Python can read all open data. The READMEs for [TypeScript](typescript/README.md), [Java](java/README.md) and [Python](python/README.md) show how.
+TypeScript, Java and Python can read all open data, and with a key also look up players and guild members. The READMEs for [TypeScript](typescript/README.md), [Java](java/README.md) and [Python](python/README.md) show how.
 
 ```ts
 import { Client } from 'placeholder'
@@ -77,8 +77,7 @@ Two jobs run every day, and by hand under "Actions". Neither merges or releases 
 | New descriptions | Fetches both descriptions, writes the types of every language again, and opens a pull request if something changed. It lists what is new, changed or gone |
 | Real API | Uses each library against the real API and files, without a key |
 
-- **The checks fail** if the types aren't what the descriptions give, or if open data or a data file has no method yet. They name it. Add the method in the branch of that pull request: the job adds to the branch and keeps your commits.
-- **Data that needs a key** and has no method yet is only listed as "todo" in the TypeScript checks. Take `todo` out of `typescript/test/open-data.test.ts` to make it fail.
+- **The checks fail** if the types aren't what the descriptions give, or if a dataset or a data file has no method yet. They name it. Add the method in the branch of that pull request: the job adds to the branch and keeps your commits.
 - **If something is gone,** the pull request begins with a warning. Usually an older API is running then. Leave it open until the new one runs. If you close it, it comes again the next day.
 - **A new language** adds its own step to `descriptions.yml` and its own job to `real-api.yml`.
 

@@ -27,8 +27,6 @@ for (const [index, { code, output }] of examples.entries())
     run(fileURLToPath(new URL('../node_modules/typescript/bin/tsc', import.meta.url)), '--ignoreConfig', '--noEmit', '--strict', '--module', 'nodenext', '--target', 'es2022', '--types', 'node', file)
 
     const program = ['--import', new URL('answer-from-cases.ts', import.meta.url).href, file]
-    run(...program)
-    // Run again, because one example goes on where it stopped.
     const printed = run(...program)
     if (output) assert.equal(printed, output)
   })

@@ -77,9 +77,9 @@ Write what was wrong in `CHANGELOG.md`, in the part of the bad version too.
 
 Only once, and in this order. A person does all of it.
 
-**1. The addresses.** The libraries still ask the test addresses of the API and the data files, in `typescript/src/about.ts`, `python/src/wynnic/_about.py`, `java/src/main/java/com/wynnic/About.java` and `java/README.md`. A release stops while they are there. The same goes for `"private": true` in `typescript/package.json` and the line `classifiers` in `python/pyproject.toml`, which keep a package from going out by accident. Take those out for the first release.
+**1. The guard.** The line `classifiers` in `python/pyproject.toml` keeps the package from going out by accident, and a release stops while it is there. Take it out for the first release of Python.
 
-Release the API first, because it counts the requests of each library. Its docs show the libraries once its setting `LIBRARIES_SINCE` has the day of the release. Before that, set `VERSION` in its `src/libraries.ts` to the version that came out, or the docs tell people to install one that doesn't exist.
+Release the API first, because it counts the requests of each library. Its docs show the libraries once its setting `LIBRARIES_SINCE` has a day. Set that when all three are out. Before that, set `VERSION` in its `src/libraries.ts` to the version that came out, or the docs tell people to install one that doesn't exist.
 
 In each README, take out "It is not released yet" and "Later you install it with" when that library comes out. The same goes for "work after the first release" in the one for Java.
 

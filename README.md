@@ -1,6 +1,8 @@
+<img src="logo.png" alt="Wynnic" width="203">
+
 # Wynnic libraries
 
-Libraries for our API and data files, in TypeScript, Java and Python. Not released yet. Wynnic is an unofficial community project. It isn't made or run by Wynncraft.
+Libraries for our API and data files, in TypeScript, Java and Python. The one for TypeScript is on npm as `wynnic`. Java and Python aren't released yet. Wynnic is an unofficial community project. It isn't made or run by Wynncraft.
 
 TypeScript, Java and Python can read all open data, and with a key also look up players and guild members. The READMEs for [TypeScript](typescript/README.md), [Java](java/README.md) and [Python](python/README.md) show how.
 
@@ -100,3 +102,7 @@ python3 scripts/descriptions.py              # the API's address and that of the
 In a public repository, GitHub stops scheduled jobs after 60 days without activity. Switch them on again under "Actions".
 
 **To release a version,** follow [RELEASING.md](RELEASING.md).
+
+## Licence
+
+MIT, in [LICENSE](LICENSE). That doesn't cover the logo, `logo.png`: its letters are from Wynncraft's own fonts.

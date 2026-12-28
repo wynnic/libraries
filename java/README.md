@@ -1,7 +1,8 @@
+<img src="https://raw.githubusercontent.com/wynnic/libraries/main/logo.png" alt="Wynnic" width="203">
+
 # wynnic
 
 Wynncraft's territories, guilds, worlds, items and more, now and in the past, for Java 17 and newer. It asks our API, reads our data files, and needs only Gson 2.10 or newer, which Minecraft has since 1.19.4. Wynnic is an unofficial community project. It isn't made or run by Wynncraft. It is not released yet.
-
 ```java
 import com.wynnic.*;
 class Example {
@@ -34,7 +35,6 @@ dependencies {
 ## In a mod
 
 No call holds up the game. Each gives a `CompletableFuture`, and files are read and checked on another thread too. **Never call `join()` or `get()` on the game's thread.** What you do with an answer usually runs on another thread, so go back to the game's with `execute`:
-
 ```java
 import net.minecraft.client.Minecraft;
 import com.wynnic.*;
@@ -55,7 +55,7 @@ class MyMod {
 **A mod that others download gets a public key,** because everybody who has the mod can read it. **Never put a secret key in it:** that one is only for your own server. An owner of your project creates keys, and first accepts the rules for data about players. Without a key, these calls fail before anything is sent. What a player hides is null, and `hides` says so: don't show it as zero. These answers are never written to disk.
 
 Mod sites want to know what a mod sends. Put this on your page, with your own reason. Leave out the second address if you read no data files or months. If you look up players or members, add that it sends their UUID or name, or that of the guild. If you read shared items, add that it sends those:
-> This mod contacts api-test.scyu.dev and data-test.scyu.dev to show who holds each territory. It sends what it asks for and the name and version of the mod, but not who you are. Like every server, they see your IP address.
+> This mod contacts api.wynnic.com and data.wynnic.com to show who holds each territory. It sends what it asks for and the name and version of the mod, but not who you are. Like every server, they see your IP address.
 
 ## Methods
 

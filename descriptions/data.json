@@ -1269,7 +1269,7 @@
       "get": {
         "operationId": "getMonthsV1Index",
         "summary": "index.json",
-        "description": "Every finished month, with its files, their size and SHA-256. The [docs of the live API](https://api-test.scyu.dev/docs?api=api#tag/monthly-files) explain each file and its columns",
+        "description": "Every finished month, with its files, their size and SHA-256. The [docs of the live API](https://api.wynnic.com/docs?api=api#tag/monthly-files) explain each file and its columns",
         "parameters": [],
         "responses": {
           "200": {

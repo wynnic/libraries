@@ -1,0 +1,68 @@
+{
+  "about": "A key without the right: its project can't read this, or it is a public key.",
+  "notIn": {
+    "java": "Joins with SCY-208."
+  },
+  "client": {
+    "key": "platform_public_only-for-these-cases"
+  },
+  "requests": [
+    {
+      "path": "/guilds/v1/0dd24dcc-370c-4e27-a1b4-2dfa92e76667/members",
+      "answer": {
+        "status": 403,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "/errors#no-access",
+          "title": "Your project can't read guilds.",
+          "status": 403,
+          "detail": "Your project can't read guilds.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    },
+    {
+      "path": "/adverts/v1/with-players",
+      "query": {
+        "limit": "1000"
+      },
+      "answer": {
+        "status": 403,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "/errors#secret-key-needed",
+          "title": "This is a public key, and those can't read this.",
+          "status": 403,
+          "detail": "This is a public key, and those can't read this.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "guilds.members",
+      "with": [
+        "0dd24dcc-370c-4e27-a1b4-2dfa92e76667"
+      ],
+      "fails": {
+        "error": "api",
+        "type": "/errors#no-access",
+        "status": 403
+      }
+    },
+    {
+      "call": "adverts.withPlayers",
+      "with": [],
+      "fails": {
+        "error": "api",
+        "type": "/errors#secret-key-needed",
+        "status": 403
+      }
+    }
+  ]
+}

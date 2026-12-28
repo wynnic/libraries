@@ -20,7 +20,8 @@ from stand_in import StandIn
 
 TESTS = Path(__file__).parent
 CASES = TESTS.parents[1] / "cases"
-ERRORS = {"api": ApiError, "limit": LimitError, "no-answer": NoAnswerError}
+# A lookup without a key is a mistake in the program, so it is no error of the library's own.
+ERRORS = {"api": ApiError, "limit": LimitError, "no-answer": NoAnswerError, "no-key": ValueError}
 PROJECT = tomllib.loads((TESTS.parent / "pyproject.toml").read_text("utf-8"))["project"]
 LIBRARY = f"{PROJECT['name']}-python/{PROJECT['version']}"
 
@@ -66,6 +67,7 @@ class SharedCases(unittest.TestCase):
         clock, passed = time.time, 0
         self.enterContext(mock.patch("time.time", lambda: clock() + passed))
         self.api = start()
+        self.check_safe(f"{self.api!r} {vars(self.api)}")
         for step in case.get("calls", []):
             if "pass" in step:
                 passed += step["pass"]
@@ -92,6 +94,8 @@ class SharedCases(unittest.TestCase):
                 self.answer(call)
             self.assertEqual({name: getattr(failed.exception, name) for name in fields}, fields)
             self.check_safe(everything_in(failed.exception))
+            if kind is ValueError:
+                self.assertIn("needs a key", str(failed.exception))
         self.assertLess(time.monotonic() - begun, call.get("within", float("inf")), f"{call['call']} took too long")
 
     def answer(self, call: dict[str, Any]) -> Any:
@@ -109,7 +113,7 @@ class SharedCases(unittest.TestCase):
     def check_safe(self, printed: str) -> None:
         for secret in (self.key and self.key.strip(), "authorization", LIBRARY):
             if secret:
-                self.assertNotIn(secret.lower(), printed.lower(), "The error shows the key or the headers")
+                self.assertNotIn(secret.lower(), printed.lower(), "The error or the client shows the key or the headers")
 
 
 class SharedCasesAsync(SharedCases):

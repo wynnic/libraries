@@ -22,7 +22,7 @@ export class ApiError extends Error {
   }
 }
 
-/** You are at a limit, and the wait is longer than you allow or didn't help. */
+/** You are at a limit, and the wait is longer than you allow or didn't help. `type` says whether it is your limit or that our lookups are busy. */
 export class LimitError extends ApiError {
   override readonly name = 'LimitError'
 }

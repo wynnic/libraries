@@ -64,6 +64,29 @@ class Guilds(Subject[_client.Guilds]):
         """The totals of all guilds on one day in UTC, such as `2026-12-26`. A day that we didn't record is an `ApiError` with the type `/errors#day-not-recorded`."""
         return await self._background.run(lambda: self._plain.on_day(day))
 
+    async def members(self, uuid: str) -> live.GuildMemberList:
+        """
+        The guild's totals and its members now. `leftOut` is how many asked us to leave them out. Needs a key.
+        This is data about players: see the API's `/rules#players`. Where a player hides something it is None, and `hides` names it.
+        """
+        return await self._background.run(lambda: self._plain.members(uuid))
+
+
+class Players(Subject[_client.Players]):
+    """Data about players, with rules: see the API's `/rules#players`. Every method needs a key. `readAt` says how old an answer is."""
+
+    async def find(self, name: str) -> list[live.Player]:
+        """Everyone who had this name when they last played. Always a list, because there can be several. Capitals don't matter. Store the UUID."""
+        return await self._background.run(lambda: self._plain.find(name))
+
+    async def get(self, uuid: str) -> live.PlayerAnswer:
+        """One player. What they hide is None, and `hides` names it. Never show that as zero."""
+        return await self._background.run(lambda: self._plain.get(uuid))
+
+    async def characters(self, uuid: str) -> live.CharacterList:
+        """A player's characters. `data` is None, not empty, when we can't tell which there are, normally because `hides` has `characters`."""
+        return await self._background.run(lambda: self._plain.characters(uuid))
+
 
 class Worlds(Subject[_client.Worlds]):
     async def now(self) -> live.WorldList:
@@ -115,6 +138,13 @@ class Adverts(Subject[_client.Adverts]):
     def all(self, *, limit: int | None = None, after: str | None = None) -> AsyncPages[live.Advert, live.AdvertPage]:
         """Items that players want to sell or buy now, newest first. Stop showing what isn't in it any more."""
         return AsyncPages(self._background, self._plain.all(limit=limit, after=after))
+
+    def with_players(self, *, limit: int | None = None, after: str | None = None) -> AsyncPages[live.AdvertWithPlayer, live.AdvertWithPlayerPage]:
+        """
+        The same with the players who posted them. Needs a secret key. This is data about players: see the API's `/rules#players`.
+        Delete a name as soon as its advert is gone from here.
+        """
+        return AsyncPages(self._background, self._plain.with_players(limit=limit, after=after))
 
 
 class Months(Subject[_client.Months]):
@@ -281,6 +311,7 @@ class AsyncClient(Closes):
         plain = _client.Client(key=key, program=program, longest_wait=longest_wait, timeout=timeout, more_tries=more_tries, folder=folder, api_address=api_address, data_address=data_address)
         self.territories = Territories(self._background, plain.territories)
         self.guilds = Guilds(self._background, plain.guilds)
+        self.players = Players(self._background, plain.players)
         self.worlds = Worlds(self._background, plain.worlds)
         self.world_events = WorldEvents(self._background, plain.world_events)
         self.annihilation = Annihilations(self._background, plain.annihilation)

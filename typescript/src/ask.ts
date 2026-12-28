@@ -81,7 +81,8 @@ export function asker(headers: Record<string, string>, { longestWait = 60, timeo
 
   function askingFor(before?: Kept): RequestInit {
     // The browser has a store of its own and asks with the tag from there. A header of ours would need a permission that not every address gives.
-    if (inBrowser()) return { headers, cache: 'no-cache' }
+    // With a key, the browser must not have a store: what it keeps is on a disk, and can reach a page with another key.
+    if (inBrowser()) return { headers, cache: headers.Authorization ? 'no-store' : 'no-cache' }
     return { headers: before?.tag ? { ...headers, 'If-None-Match': before.tag } : headers }
   }
 
@@ -115,5 +116,6 @@ function problemIn(response: Response, body: ArrayBuffer, seconds: number | null
     requestId: problem?.requestId ?? response.headers.get('X-Request-Id'),
     seconds,
   }
-  return response.status === 429 ? new LimitError(about) : new ApiError(about)
+  const isLimit = response.status === 429 || about.type === '/errors#lookups-used-up'
+  return isLimit ? new LimitError(about) : new ApiError(about)
 }

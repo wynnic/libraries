@@ -6,6 +6,8 @@ import type { ExpectedRequest } from './stand-in.ts'
 const cases: { requests?: ExpectedRequest[]; calls?: object[] }[] = caseFiles.map(({ text }) => JSON.parse(text))
 const goesWell = ({ calls = [] }: (typeof cases)[number]) => calls.flat().every((call) => !('fails' in call))
 const requests = [...cases.filter(goesWell), ...cases.filter((one) => !goesWell(one))].flatMap(({ requests = [] }) => requests)
+// An example gets an ordinary answer where a case has one, and not the busy one before it.
+requests.sort((one, other) => Number((one.answer.status ?? 200) !== 200) - Number((other.answer.status ?? 200) !== 200))
 
 globalThis.fetch = async (input) => {
   const { pathname, searchParams } = new URL(`${input}`)

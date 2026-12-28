@@ -1,4 +1,4 @@
-"""The small part of discord.py that the README uses. `run` gives each command to the bot once, with the prefix Aeq, and prints the reply."""
+"""The small part of discord.py that the README uses. `run` gives each command to the bot once, with the name ExamplePlayer, and prints the reply."""
 
 import asyncio
 from collections.abc import Awaitable, Callable
@@ -40,7 +40,7 @@ class Client:
         async def start() -> None:
             await self.setup_hook()
             for command in _commands:
-                await command(Interaction(), "Aeq")
+                await command(Interaction(), "ExamplePlayer")
 
         asyncio.run(start())
 

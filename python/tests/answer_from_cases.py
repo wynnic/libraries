@@ -19,6 +19,8 @@ def goes_badly(case: dict[str, Any]) -> bool:
 
 
 requests = [request for case in sorted(cases, key=goes_badly) for request in case.get("requests", [])]
+# An example gets an ordinary answer where a case has one, and not the busy one before it.
+requests.sort(key=lambda request: request["answer"].get("status", 200) != 200)
 
 
 def answer(_: OpenerDirector, request: Request, **options: Any) -> addinfourl:

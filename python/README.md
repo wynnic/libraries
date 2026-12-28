@@ -16,7 +16,7 @@ for territory in api.territories.now()["data"]:
 Ragni: Aequitas
 ```
 
-You need no key. Answers are dictionaries that look like the JSON in the docs, and your editor knows their fields. The types have names too, in `live` and for the data files in `data`, such as `data.Gear`. A time that you give is a `datetime`, or a text such as `2026-12-25T18:00:00Z`. Make one client and use it everywhere, also from several threads. It keeps answers in memory for as long as the API says, so you can call it as often as you like, and everybody who asks gets the same object: copy it before you change one. At a limit it waits as long as the API says, up to 60 seconds in all for one call, and other calls go on. It tries again up to two times after a lost connection, and new fields and values in the API cause no error. Data from Wynnpool and Wynntils comes with a `source`: whom to credit, and the licence.
+Open data needs no key. Answers are dictionaries that look like the JSON in the docs, and your editor knows their fields. The types have names too, in `live` and for the data files in `data`, such as `data.Gear`. A time that you give is a `datetime`, or a text such as `2026-12-25T18:00:00Z`. Make one client and use it everywhere, also from several threads. It keeps answers in memory for as long as the API says, so you can call it as often as you like, and everybody who asks gets the same object: copy it before you change one. At a limit it waits as long as the API says, up to 60 seconds in all for one call, and other calls go on. It tries again up to two times after a lost connection, and new fields and values in the API cause no error. Data from Wynnpool and Wynntils comes with a `source`: whom to credit, and the licence.
 
 ## Methods
 
@@ -30,6 +30,8 @@ You need no key. Answers are dictionaries that look like the JSON in the docs, a
 | `guilds.get(uuid)` | One guild with its earlier names | `/guilds/v1/{uuid}` |
 | `guilds.days(uuid)` | Its totals for each day. In pages | `/guilds/v1/{uuid}/days` |
 | `guilds.on_day(day)` | The totals of all guilds on one day | `/guilds/v1/days/{day}` |
+| `guilds.members(uuid)` (key) | A guild now, with its members | `/guilds/v1/{uuid}/members` |
+| `players.find(name)`, `players.get(uuid)`, `players.characters(uuid)` (key) | Everyone with a name, one player, their characters | `/players/v1`, `/players/v1/{uuid}`, `/players/v1/{uuid}/characters` |
 | `worlds.now()` | Worlds with their age and players | `/worlds/v1` |
 | `worlds.hours(from_=, to=, world=)` | Players in each hour. In pages | `/worlds/v1/hours` |
 | `worlds.runs(world=)` | When each world was seen. In pages | `/worlds/v1/runs` |
@@ -38,6 +40,7 @@ You need no key. Answers are dictionaries that look like the JSON in the docs, a
 | `weights.all()` | How much each bonus of an item counts | `/weights/v1` |
 | `guild_colors.all()` | Colours on the map of Wynntils | `/guild-colors/v1` |
 | `adverts.all()` | What players sell and buy now. In pages | `/adverts/v1` |
+| `adverts.with_players()` (secret key) | The same, with who posted each one. In pages | `/adverts/v1/with-players` |
 | `months.all()` | Finished months and their files | `/months/v1` |
 | `months.file("2026-12", 1, "changes.csv.gz")` | One file as text, unpacked and checked | data: `/months/v1/{month}/{revision}/{file}` |
 | `files.gear()`, `files.tools()`, `files.ingredients()`, `files.materials()`, `files.recipes()`, `files.sets()`, `files.tomes()`, `files.charms()`, `files.major_ids()`, `files.bonuses()`, `files.attack_speeds()`, `files.history()`, `files.history_before_wynn2()` | Items and what belongs to them | `/items/v1/{version}/`, the last two without a version |
@@ -49,24 +52,15 @@ You need no key. Answers are dictionaries that look like the JSON in the docs, a
 
 Each method of `files` gives a whole file. It is fetched once for each version, and compared with the SHA-256 in the manifest. `Client(folder="wynncraft-data")` keeps files there too, for when the address is down or after a restart. `files.gear(version="2.2.7_5-13e00303")` gives one fixed version. An older one has no SHA-256 to compare with. Neither have `history`, `history_before_wynn2` and `corrections`.
 
-**Results in pages** can be read in one loop, such as `for change in api.territories.changes(limit=3)`. It loads the next page when it needs it, and with `limit` you get at most that many in all. `changes().pages()` gives whole pages, which also say which times were recorded. **To miss no capture,** save your place. This program prints what is new each time you start it:
+**Results in pages** can be read in one loop, such as `for change in api.territories.changes(limit=3)`. It loads the next page when it needs it, and with `limit` you get at most that many in all. `changes().pages()` gives whole pages, which also say which times were recorded. **To miss no capture,** pass the `since` of the map now, or `latest`, to `changes_since` and save the `next` that you get. Pass that the next time.
 
-```python
-from pathlib import Path
-from placeholder import Client
+## Players and guild members
 
-api, saved, more = Client(), Path("place.txt"), True
-while more:
-    new = api.territories.changes_since(saved.read_text() if saved.exists() else "latest")
-    for change in new["data"]:
-        print(change["at"], change["territory"])
-    saved.write_text(new["next"])
-    more = bool(new["data"])
-```
+These need a key of your project. A key comes from the developer panel, in your project's Data tab. A public key, for programs on other people's computers, can do all of them but `adverts.with_players()`. Never put a secret key in a program that others download. This is data about players, with rules (the API's `/rules#players`): show it, don't collect it. What a player hides is `None` and named in `hides`: it is hidden, not zero.
 
 ## Bots and other programs with async
 
-`AsyncClient` has the same methods with `await`. While a call waits, your bot and its other calls go on. This one uses [discord.py](https://discordpy.readthedocs.io):
+`AsyncClient` has the same methods with `await`. While a call waits, your bot and its other calls go on. This one looks up a player with [discord.py](https://discordpy.readthedocs.io):
 
 ```python
 import discord
@@ -76,17 +70,22 @@ class Bot(discord.Client):
     async def setup_hook(self) -> None:
         await commands.sync()
 
-api, bot = AsyncClient(program="my-bot/1.0", longest_wait=5), Bot(intents=discord.Intents.default())
+api, bot = AsyncClient(key="your-secret-key", longest_wait=5), Bot(intents=discord.Intents.default())
 commands = discord.app_commands.CommandTree(bot)
 
-@commands.command(description="Which guilds have this prefix?")
-async def guild(interaction: discord.Interaction, prefix: str) -> None:
+@commands.command(description="How long has this player played?")
+async def played(interaction: discord.Interaction, name: str) -> None:
     await interaction.response.defer()
     try:
-        found = ", ".join(guild["name"] for guild in await api.guilds.find(prefix=prefix)) or "None"
+        lines = []
+        for one in await api.players.find(name):  # Several players can have had a name.
+            player = (await api.players.get(one["uuid"]))["data"]
+            totals = player["totals"]
+            lines.append(f"{player['name']}, hours played: {totals['hoursPlayed'] if totals else 'hidden'}")
+        reply = "\n".join(lines)
     except (ApiError, NoAnswerError) as error:
-        found = str(error)
-    await interaction.followup.send(found)
+        reply = str(error)
+    await interaction.followup.send(reply)
 
 bot.run("the token of your bot")
 ```
@@ -95,5 +94,4 @@ Read pages with `async for`. `async for page in api.territories.changes_since(pl
 
 ## Errors and settings
 
-An `ApiError` is an answer that says no, with `type`, `status`, `detail`, `request_id`, and `seconds` if you should wait. `LimitError` is the kind for a limit. A `NoAnswerError` means that nothing readable came back.
-`longest_wait` and `timeout` are in seconds. With `longest_wait=0` it never waits, and with `more_tries=0` it never asks again. `data_address` and `api_address` change where requests go. A proxy in `HTTPS_PROXY` is used. Each request names the library, its version and your `program`. A `key` goes only to our API and is never in an error.
+An `ApiError` is an answer that says no, with `type`, `status`, `detail`, `request_id`, and `seconds` if you should wait. `LimitError` is the kind for a limit: its `type` is `/errors#too-many-requests` for yours, and `/errors#lookups-used-up` when our lookups are busy. A `NoAnswerError` means that nothing readable came back. `longest_wait` and `timeout` are in seconds. With `longest_wait=0` it never waits, and with `more_tries=0` it never asks again. `data_address` and `api_address` change where requests go. A proxy in `HTTPS_PROXY` is used. Each request names the library, its version and your `program`. A `key` goes only to our API and is never in an error.

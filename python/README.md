@@ -3,7 +3,6 @@
 # wynnic
 
 Wynncraft's territories, guilds, worlds, items and more, now and in the past, for Python 3.11 and newer. It asks our API, reads our data files and brings no other packages. Wynnic is an unofficial community project. It isn't made or run by Wynncraft. It is not released yet. Later you install it with `pip install wynnic`.
-
 ```python
 from wynnic import Client
 

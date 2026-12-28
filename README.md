@@ -82,18 +82,21 @@ Two jobs run every day, and by hand under "Actions". Neither merges or releases 
 - **If something is gone,** the pull request begins with a warning. Usually an older API is running then. Leave it open until the new one runs. If you close it, it comes again the next day.
 - **A new language** adds its own step to `descriptions.yml` and its own job to `real-api.yml`.
 
-The same by hand, for example with a description from your own computer:
+The same by hand:
 
 ```sh
-python3 scripts/descriptions.py    # or with two addresses, such as http://127.0.0.1:3000/openapi.json and file:///tmp/openapi.json
+python3 scripts/descriptions.py              # the API's address and that of the data files can follow, such as file:///tmp/api.json
+(cd typescript && npm run real)
+(cd java && ./gradlew real)
+(cd python && uv run tests/real.py)
 ```
 
-**What a person has to switch on,** once:
+**What a person has to do:**
 
-1. In the organisation's settings, and then in the repository's: Actions, General, "Allow GitHub Actions to create and approve pull requests". It is off in a new organisation. The job needs no other token.
+1. Once, in the organisation's settings, and then in the repository's: Actions, General, "Allow GitHub Actions to create and approve pull requests". It is off in a new organisation. The job needs no other token.
 2. Each time the job opens or updates its pull request, [choose "Approve workflows to run"](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs) in it. Until then its checks don't start.
-3. In your own [notification settings](https://github.com/settings/notifications), under "Actions", choose email and "Only notify for failed workflows". GitHub tells [only one person](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs) about a scheduled job: whoever last changed its `cron` line, or whoever last switched the job off and on again under "Actions". So the maintainer who wants to hear of it does that with both jobs.
-4. Watch the repository's pull requests, to hear about new types.
+3. Once, in your own [notification settings](https://github.com/settings/notifications), under "Actions", choose email and "Only notify for failed workflows". GitHub tells [only one person](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs) about a scheduled job: whoever last changed its `cron` line, or whoever last switched the job off and on again under "Actions". So the maintainer who wants to hear of it does that with both jobs.
+4. Once, watch the repository's pull requests, to hear about new types.
 
 In a public repository, GitHub stops scheduled jobs after 60 days without activity. Switch them on again under "Actions".
 

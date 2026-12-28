@@ -10,6 +10,7 @@ from ._about import API_ADDRESS, DATA_ADDRESS
 from ._ask import Api, Asker, WithoutKey
 from ._files import Files
 from ._pages import Pages
+from ._share import Waited
 
 
 class MapNow(live.TerritoryMap):
@@ -226,13 +227,14 @@ class Months:
         One file of a month as text, already unpacked: CSV, or JSON if its name ends with that. For example `file("2026-12", 1, "changes.csv.gz")`.
         It is compared with the SHA-256 in the manifest of the month.
         """
+        waited = Waited()
         folder = f"/months/v1/{_part(month)}/{revision}"
 
         def json_bytes(body: bytes) -> bytes:
             loads(body)
             return body
 
-        manifest: bytes = self._data.get(f"{folder}/manifest.json", read=json_bytes)
+        manifest: bytes = self._data.get(f"{folder}/manifest.json", read=json_bytes, waited=waited)
         if name == "manifest.json":
             return manifest.decode()
         wanted = next((file["sha256"] for file in loads(manifest)["files"] if file["path"].endswith(f"/{name}")), None)
@@ -242,7 +244,7 @@ class Months:
                 raise ValueError(f"{name} doesn't match its SHA-256")
             return body
 
-        body: bytes = self._data.get(f"{folder}/{_part(name)}", read=check)
+        body: bytes = self._data.get(f"{folder}/{_part(name)}", read=check, waited=waited)
         return (decompress(body) if name.endswith(".gz") else body).decode()
 
 

@@ -1,0 +1,60 @@
+{
+  "about": "The longest wait counts for the manifest of a month and the file together.",
+  "client": {
+    "longestWait": 2
+  },
+  "requests": [
+    {
+      "path": "/months/v1/2026-12/1/manifest.json",
+      "to": "data",
+      "answer": {
+        "status": 429,
+        "headers": {
+          "Retry-After": "1"
+        }
+      }
+    },
+    {
+      "path": "/months/v1/2026-12/1/manifest.json",
+      "to": "data",
+      "after": 0.9,
+      "answer": {
+        "body": {
+          "month": "2026-12",
+          "revision": 1,
+          "files": [
+            {
+              "path": "/months/v1/2026-12/1/guilds.csv",
+              "sha256": "2e264dc748c602ad51bee18c5d458549b7ddeadd62aee15a27b4f9a9075ad896"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/months/v1/2026-12/1/guilds.csv",
+      "to": "data",
+      "answer": {
+        "status": 429,
+        "headers": {
+          "Retry-After": "2"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "months.file",
+      "with": [
+        "2026-12",
+        1,
+        "guilds.csv"
+      ],
+      "fails": {
+        "error": "limit",
+        "seconds": 2
+      },
+      "within": 1.9
+    }
+  ]
+}

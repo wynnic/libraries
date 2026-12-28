@@ -1,0 +1,105 @@
+{
+  "about": "A fixed version came before the manifest listed it, and is wrong. Once it is the newest one, it is compared and fetched again.",
+  "requests": [
+    {
+      "path": "/items/v1/manifest.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=300"
+        },
+        "body": {
+          "dataset": "items",
+          "current": "1.0-aaaaaaaa",
+          "files": [
+            {
+              "path": "1.0-aaaaaaaa/gear.json",
+              "sha256": "2e264dc748c602ad51bee18c5d458549b7ddeadd62aee15a27b4f9a9075ad896"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/items/v1/1.0-bbbbbbbb/gear.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=31536000, immutable"
+        },
+        "text": "[{\"id\":\"Az\",\"name\":\"Az\"}]"
+      }
+    },
+    {
+      "path": "/items/v1/manifest.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=300"
+        },
+        "body": {
+          "dataset": "items",
+          "current": "1.0-bbbbbbbb",
+          "files": [
+            {
+              "path": "1.0-bbbbbbbb/gear.json",
+              "sha256": "7cb443bc02adeb61697ab14c16241a6d2be8762b999bddce192bf7d67605e02a"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/items/v1/1.0-bbbbbbbb/gear.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=31536000, immutable"
+        },
+        "text": "[{\"id\":\"Warp\",\"name\":\"Warp\"}]"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "files.gear",
+      "with": [
+        {
+          "version": "1.0-bbbbbbbb"
+        }
+      ],
+      "gives": [
+        {
+          "id": "Az"
+        }
+      ]
+    },
+    {
+      "pass": 301
+    },
+    {
+      "call": "files.gear",
+      "with": [],
+      "gives": [
+        {
+          "id": "Warp"
+        }
+      ]
+    },
+    {
+      "call": "files.gear",
+      "with": [
+        {
+          "version": "1.0-bbbbbbbb"
+        }
+      ],
+      "gives": [
+        {
+          "id": "Warp"
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,7 @@ package placeholder;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicLong;
 
 public final class Months {
     private final Asker asker;
@@ -23,18 +24,19 @@ public final class Months {
      * It is compared with the SHA-256 in the manifest of the month.
      */
     public CompletableFuture<String> file(String month, int revision, String name) {
+        var waited = new AtomicLong();
         var folder = "/months/v1/" + Asker.encoded(month) + "/" + revision;
         var path = folder + "/" + Asker.encoded(name);
         var manifest = data.bytes(folder + "/manifest.json", (body) -> {
             Asker.json(body, Live.Month.class);
             return body;
-        }, true);
+        }, waited, true);
         var packed = name.equals("manifest.json")
                 ? manifest
                 : manifest.thenCompose((listed) -> data.bytes(path, (body) -> {
                             if (!Bytes.sha256(body).equals(checksumIn(Asker.json(listed, Live.Month.class), name))) throw new IllegalStateException(name + " doesn't match its SHA-256");
                             return body;
-                        }, true));
+                        }, waited, true));
         return Asker.own(packed.thenApplyAsync((body) -> Bytes.text(name.endsWith(".gz") ? Bytes.unpacked(body) : body)));
     }
 

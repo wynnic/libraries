@@ -26,12 +26,24 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 
 /** Asks one address, keeps answers, waits and tries again. Nothing here holds up the thread that calls it. */
 final class Asker {
     private record Kept(Object answer, String tag, long until) {}
+
+    /**
+     * A request waits as long as the call that began it may. Who joins it gets the same answer or error at the same time,
+     * and what it waited meanwhile counts for them too. `waited` is in milliseconds, for all requests of one call together.
+     */
+    record Underway<Answer>(CompletableFuture<Answer> answer, AtomicLong waited) {
+        <Same> CompletableFuture<Same> join(AtomicLong own) {
+            var before = waited.get();
+            return own(answer.whenComplete((done, error) -> own.addAndGet(waited.get() - before)));
+        }
+    }
 
     /** Either an answer or an error. */
     private record Result(Object answer, RuntimeException error, boolean last, Long seconds) {
@@ -68,7 +80,7 @@ final class Asker {
     private final HttpClient ownHttp;
     private final InstantSource clock;
     private final Map<String, Kept> kept = new LinkedHashMap<>();
-    private final Map<String, CompletableFuture<Object>> underway = new HashMap<>();
+    private final Map<String, Underway<Object>> underway = new HashMap<>();
 
     /** The key is only for the API. */
     static Asker ofApi(Settings settings, InstantSource clock) {
@@ -126,7 +138,7 @@ final class Asker {
             url.append(separator).append(query[index]).append('=').append(encoded(query[index + 1]));
             separator = '&';
         }
-        return ask(url.toString(), (body) -> part.apply(json(body, type)), true);
+        return ask(url.toString(), (body) -> part.apply(json(body, type)), new AtomicLong(), true);
     }
 
     /** Like `get`, for what needs a key. Without one it fails here, so that nothing is sent. */
@@ -146,8 +158,8 @@ final class Asker {
      * `read` never runs on the thread that calls this. If it throws, the answer is not kept.
      * With `keeps` false it isn't kept here either way, for a caller that keeps it itself.
      */
-    <Answer> CompletableFuture<Answer> bytes(String path, Function<byte[], Answer> read, boolean keeps) {
-        return ask(address + path, read, keeps);
+    <Answer> CompletableFuture<Answer> bytes(String path, Function<byte[], Answer> read, AtomicLong waited, boolean keeps) {
+        return ask(address + path, read, waited, keeps);
     }
 
     static <Answer> Answer json(byte[] body, Type type) {
@@ -156,28 +168,25 @@ final class Asker {
         return answer;
     }
 
-    private <Answer> CompletableFuture<Answer> ask(String url, Function<byte[], Answer> read, boolean keeps) {
-        CompletableFuture<Object> asking;
+    private <Answer> CompletableFuture<Answer> ask(String url, Function<byte[], Answer> read, AtomicLong waited, boolean keeps) {
         synchronized (this) {
             var before = kept.get(url);
             if (before != null && clock.millis() < before.until) return CompletableFuture.completedFuture(as(before.answer));
-            asking = underway.get(url);
-            if (asking == null) {
-                asking = new CompletableFuture<>();
-                underway.put(url, asking);
-                var mine = asking;
-                CompletableFuture.supplyAsync(() -> askUntilAnswered(url, read, before, 1, longestWait))
-                        .thenCompose(Function.identity())
-                        .whenComplete((answer, error) -> {
-                            synchronized (this) {
-                                underway.remove(url);
-                                if (!keeps) kept.remove(url);
-                            }
-                            finish(mine, answer, error);
-                        });
-            }
+            var asking = underway.get(url);
+            if (asking != null) return asking.join(waited);
+            var mine = new CompletableFuture<Object>();
+            underway.put(url, new Underway<>(mine, waited));
+            CompletableFuture.supplyAsync(() -> askUntilAnswered(url, read, before, 1, waited))
+                    .thenCompose(Function.identity())
+                    .whenComplete((answer, error) -> {
+                        synchronized (this) {
+                            underway.remove(url);
+                            if (!keeps) kept.remove(url);
+                        }
+                        finish(mine, answer, error);
+                    });
+            return own(mine);
         }
-        return own(asking);
     }
 
     /** A future for each caller, so that nobody can cancel or hold up the others. */
@@ -188,13 +197,17 @@ final class Asker {
         return own;
     }
 
-    private CompletableFuture<Object> askUntilAnswered(String url, Function<byte[], ?> read, Kept before, int tries, long left) {
+    private CompletableFuture<Object> askUntilAnswered(String url, Function<byte[], ?> read, Kept before, int tries, AtomicLong waited) {
         return askOnce(url, read, before).thenCompose((result) -> {
             if (result.error == null) return CompletableFuture.completedFuture(result.answer);
+            var left = Math.max(longestWait - waited.get(), 0);
             var wait = result.seconds != null ? result.seconds * 1000 : tries > PAUSES.length ? 0 : Math.min(PAUSES[tries - 1], left);
             if (result.last || tries > moreTries || wait > left) return CompletableFuture.failedFuture(result.error);
             return CompletableFuture.supplyAsync(
-                            () -> askUntilAnswered(url, read, before, tries + 1, left - wait),
+                            () -> {
+                                waited.addAndGet(wait);
+                                return askUntilAnswered(url, read, before, tries + 1, waited);
+                            },
                             CompletableFuture.delayedExecutor(wait, TimeUnit.MILLISECONDS))
                     .thenCompose(Function.identity());
         });

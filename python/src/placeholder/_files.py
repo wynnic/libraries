@@ -4,17 +4,22 @@ import time
 from collections.abc import Callable
 from hashlib import sha256
 from os import PathLike
-from typing import Any, Literal
+from typing import Any, Literal, NamedTuple
 
 from . import data
 from ._ask import Asker
 from ._errors import NoAnswerError
 from ._folder import Folder
-from ._share import Shared
+from ._share import Shared, Waited
 
 Dataset = Literal["items", "abilities", "map", "loot", "wynntils", "noncommercial"]
 
 BETWEEN_ASKING = 300
+
+
+class _Copy(NamedTuple):
+    content: Any
+    sum: str
 
 
 class Files:
@@ -29,7 +34,7 @@ class Files:
         self._base = address.removesuffix("/")
         self._folder = Folder(folder)
         self._shared = Shared()
-        self._held: dict[str, Any] = {}
+        self._held: dict[str, _Copy] = {}
         self._newest: dict[str, str] = {}
         self._fixed: set[str] = set()
         self._lately: dict[str, tuple[Any, float]] = {}
@@ -148,29 +153,30 @@ class Files:
         return self._latest("corrections.json")
 
     def _file(self, dataset: Dataset, file: str, version: str | None) -> Any:
+        waited = Waited()
         folder = f"{dataset}/v1"
         if version is None:
-            return self._shared.once(f"{folder}/{file}", lambda: self._newest_file(folder, file))
+            return self._shared.once(f"{folder}/{file}", lambda: self._newest_file(folder, file, waited), waited)
         path = _path(folder, version, file)
         self._fixed.add(path)
-        return self._copy(path, lambda: _checksum_in(self._manifest(folder), version, file))
+        return self._copy(path, lambda: _checksum_in(self._manifest(folder, waited), version, file), waited)
 
-    def _newest_file(self, folder: str, file: str) -> Any:
+    def _newest_file(self, folder: str, file: str, waited: Waited) -> Any:
         name = f"{folder}/{file}"
         resting = self._lately.get(name)
         if resting and time.time() < resting[1]:
             return resting[0]
         before = self._newest.get(name)
         try:
-            manifest = self._manifest(folder)
+            manifest = self._manifest(folder, waited)
             current = manifest["current"]
-            content = self._copy(_path(folder, current, file), _checksum_in(manifest, current, file))
+            content = self._copy(_path(folder, current, file), _checksum_in(manifest, current, file), waited)
         except Exception as error:
             stored = self._folder.read(f"{name}.newest")
             before = before or (stored.decode() if stored else None)
             if before is None:
                 raise
-            content = self._copy(_path(folder, before, file), lambda: _fail(error))
+            content = self._copy(_path(folder, before, file), lambda: _fail(error), waited)
             # A broken new version must not be downloaded again for every call.
             self._lately[name] = content, time.time() + BETWEEN_ASKING
             return content
@@ -181,48 +187,61 @@ class Files:
             self._folder.write(f"{name}.newest", current.encode())
         return content
 
-    def _copy(self, path: str, wanted: str | None | Callable[[], str | None]) -> Any:
-        """A version never changes, so what is held or in the folder needs no asking. `wanted` is its SHA-256."""
+    def _copy(self, path: str, wanted: str | None | Callable[[], str | None], waited: Waited) -> Any:
+        """
+        A version never changes, so what is held or in the folder needs no asking. `wanted` is its SHA-256.
+        What came before the manifest listed it can be wrong. Then it is fetched again.
+        """
 
-        def work() -> Any:
-            if path not in self._held:
-                self._held[path] = self._load(path, wanted)
-            return self._held[path]
+        def fits(copy: _Copy) -> bool:
+            return not isinstance(wanted, str) or wanted == copy.sum
 
-        return self._shared.once(path, work)
+        def work() -> _Copy:
+            held = self._held.get(path)
+            if held is None or not fits(held):
+                self._held.pop(path, None)
+                held = self._held[path] = self._load(path, wanted, waited)
+            return held
 
-    def _load(self, path: str, wanted: str | None | Callable[[], str | None]) -> Any:
+        while True:
+            copy: _Copy = self._shared.once(path, work, waited)
+            # Another call can have fetched it without a SHA-256.
+            if fits(copy):
+                return copy.content
+
+    def _load(self, path: str, wanted: str | None | Callable[[], str | None], waited: Waited) -> _Copy:
         stored = self._folder.read(path)
         if stored is not None:
             actual = sha256(stored).hexdigest()
             if self._folder.read(f"{path}.sha256") == actual.encode() and (callable(wanted) or wanted == actual):
-                return _parse(stored, path)
+                return _Copy(_parse(stored, path), actual)
         # Only the newest version has a SHA-256 in the manifest, so an older fixed one can't be compared.
         expected = wanted() if callable(wanted) else wanted
-        body = self._asker.ask(f"{self._base}/{path}", bytes, keeps=False)
+        body = self._asker.ask(f"{self._base}/{path}", bytes, waited, keeps=False)
         actual = sha256(body).hexdigest()
         if expected is not None and actual != expected:
             raise NoAnswerError(f"The file {self._base}/{path} doesn't match its SHA-256")
         content = _parse(body, path)
         self._folder.write(path, body)
         self._folder.write(f"{path}.sha256", actual.encode())
-        return content
+        return _Copy(content, actual)
 
-    def _manifest(self, folder: str) -> data.Manifest:
-        return self._latest(f"{folder}/manifest.json")
+    def _manifest(self, folder: str, waited: Waited) -> data.Manifest:
+        return self._latest(f"{folder}/manifest.json", waited)
 
-    def _latest(self, path: str) -> Any:
+    def _latest(self, path: str, waited: Waited | None = None) -> Any:
         """
         For addresses whose content changes. Asked at most every five minutes. When asking fails, what was read before is given.
         Apart from the manifests these are files without a version or a SHA-256.
         """
+        waited = waited or Waited()
 
         def work() -> Any:
             last = self._lately.get(path)
             if last and time.time() < last[1]:
                 return last[0]
             try:
-                body, content = self._asker.ask(f"{self._base}/{path}", lambda body: (body, _parse(body, path)))
+                body, content = self._asker.ask(f"{self._base}/{path}", lambda body: (body, _parse(body, path)), waited)
                 self._folder.write(path, body)
             except Exception:
                 stored = None if last else self._folder.read(path)
@@ -235,7 +254,7 @@ class Files:
             self._lately[path] = content, time.time() + BETWEEN_ASKING
             return content
 
-        return self._shared.once(path, work)
+        return self._shared.once(path, work, waited)
 
 
 def _path(folder: str, version: str, file: str) -> str:

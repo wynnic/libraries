@@ -250,18 +250,19 @@ class Months {
    * It is compared with the SHA-256 in the manifest of the month.
    */
   async file(month: string, revision: number, name: string): Promise<string> {
+    const waited = { seconds: 0 }
     const folder = `/months/v1/${encodeURIComponent(month)}/${revision}`
     const manifest = await this.#data(`${folder}/manifest.json`, {}, async (body) => {
       JSON.parse(await textOf('manifest.json', body))
       return body
-    })
+    }, waited)
     if (name === 'manifest.json') return textOf(name, manifest)
     const { files }: Month = JSON.parse(await textOf('manifest.json', manifest))
     const listed = files.find(({ path }) => path.endsWith(`/${name}`))
     const bytes = await this.#data(`${folder}/${encodeURIComponent(name)}`, {}, async (body) => {
       if ((await sha256(body)) !== listed?.sha256) throw new Error(`${name} doesn't match its SHA-256`)
       return body
-    })
+    }, waited)
     return textOf(name, bytes)
   }
 }

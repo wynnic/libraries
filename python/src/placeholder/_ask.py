@@ -13,7 +13,7 @@ from urllib.request import Request
 from ._about import LIBRARY
 from ._errors import ApiError, LimitError, NoAnswerError
 from ._send import Response, send
-from ._share import Shared, wait_for
+from ._share import Shared, Waited, wait_for
 
 Answer = TypeVar("Answer")
 Query = dict[str, str | int | datetime | None]
@@ -63,33 +63,34 @@ class Asker:
         self._kept: dict[str, _Kept] = {}
         self._lock = Lock()
 
-    def ask(self, url: str, read: Callable[[bytes], Answer], keeps: bool = True) -> Answer:
+    def ask(self, url: str, read: Callable[[bytes], Answer], waited: Waited | None = None, keeps: bool = True) -> Answer:
         """If `read` throws, the answer is not kept. `keeps=False` leaves it out of memory here, for a caller that keeps it itself."""
+        waited = waited or Waited()
 
         def work() -> Any:
             before = self._kept.get(url)
             if before and time.time() < before.until:
                 return before.answer
-            answer = self._ask_until_answered(url, read, before)
+            answer = self._ask_until_answered(url, read, before, waited)
             if not keeps:
                 self._forget(url)
             return answer
 
-        return self._shared.once(url, work)
+        return self._shared.once(url, work, waited)
 
-    def _ask_until_answered(self, url: str, read: Callable[[bytes], Any], before: _Kept | None) -> Any:
-        left = self._longest_wait
+    def _ask_until_answered(self, url: str, read: Callable[[bytes], Any], before: _Kept | None, waited: Waited) -> Any:
         for pause in (*PAUSES[: self._more_tries], None):
             result = self._ask_once(url, read, before)
             if not isinstance(result, _Failure):
                 return result
             if result.final or pause is None:
                 break
+            left = max(self._longest_wait - waited.seconds, 0)
             wait = min(pause, left) if result.seconds is None else result.seconds
             if wait > left:
                 break
-            left -= wait
             wait_for(Future(), wait)
+            waited.seconds += wait
         raise result.error
 
     def _ask_once(self, url: str, read: Callable[[bytes], Any], before: _Kept | None) -> Any:
@@ -143,7 +144,7 @@ class Api:
         self._asker = asker
         self._base = address.removesuffix("/")
 
-    def get(self, path: str, query: Query | None = None, read: Callable[[bytes], Any] = json.loads) -> Any:
+    def get(self, path: str, query: Query | None = None, read: Callable[[bytes], Any] = json.loads, waited: Waited | None = None) -> Any:
         """Reads JSON unless `read` says otherwise."""
         asked = urlencode({name: _text(value) for name, value in (query or {}).items() if value is not None})
         url = f"{self._base}{path}?{asked}" if asked else self._base + path
@@ -154,13 +155,13 @@ class Api:
             except Exception as cause:
                 raise NoAnswerError(f"We can't read the answer from {urlsplit(url).netloc}") from cause
 
-        return self._asker.ask(url, read_or_fail)
+        return self._asker.ask(url, read_or_fail, waited)
 
 
 class WithoutKey(Api):
     """For what needs a key, when there is none. It fails here, so that nothing is sent."""
 
-    def get(self, path: str, query: Query | None = None, read: Callable[[bytes], Any] = json.loads) -> Any:
+    def get(self, path: str, query: Query | None = None, read: Callable[[bytes], Any] = json.loads, waited: Waited | None = None) -> Any:
         raise ValueError("This needs a key of your project: Client(key=...). Create one in the developer panel, in your project's Data tab.")
 
 

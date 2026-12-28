@@ -14,8 +14,11 @@ export type Sending = {
 
 /** Reads what came. If it throws, the answer is not kept. */
 type Read<Answer> = (body: ArrayBuffer) => Answer | Promise<Answer>
+/** How long one call has waited so far, for a call that needs several requests. */
+export type Waited = { seconds: number }
 /** `keeps: false` leaves the answer out of memory here, for a caller that keeps it itself. */
-export type Ask = <Answer>(url: string, read: Read<Answer>, keeps?: boolean) => Promise<Answer>
+export type Ask = <Answer>(url: string, read: Read<Answer>, waited?: Waited, keeps?: boolean) => Promise<Answer>
+export type Underway<Answer> = { answer: Promise<Answer>; waited: Waited }
 
 type Kept = { answer: unknown; tag: string | null; until: number }
 
@@ -27,6 +30,19 @@ const PAUSES = [0.5, 1]
 export const inBrowser = () => 'document' in globalThis || 'importScripts' in globalThis
 
 /**
+ * A request waits as long as the call that began it may. Who joins it gets the same answer or error at the same time,
+ * and what it waited meanwhile counts for them too.
+ */
+export async function join<Answer>(underway: Underway<Answer>, waited: Waited): Promise<Answer> {
+  const before = underway.waited.seconds
+  try {
+    return await underway.answer
+  } finally {
+    waited.seconds += underway.waited.seconds - before
+  }
+}
+
+/**
  * Asks any address with these headers, keeps answers, waits and tries again.
  * What one asker keeps can depend on its key, so it is never shared with another one.
  */
@@ -35,29 +51,28 @@ export function asker(headers: Record<string, string>, { longestWait = 60, timeo
   if (![0, 1, 2].includes(moreTries)) throw new RangeError('moreTries is 0, 1 or 2')
   if (!(timeout > 0 && timeout <= 3600)) throw new RangeError('timeout is in seconds, more than 0 and at most 3600')
   const kept = new Map<string, Kept>()
-  const underway = new Map<string, Promise<unknown>>()
+  const underway = new Map<string, Underway<unknown>>()
 
-  return async <Answer>(url: string, read: Read<Answer>, keeps = true) => {
+  return async <Answer>(url: string, read: Read<Answer>, waited = { seconds: 0 }, keeps = true) => {
     const before = kept.get(url)
     if (before && Date.now() < before.until) return before.answer as Answer
-    let asking = underway.get(url)
-    if (!asking) {
-      asking = askUntilAnswered(url, read, before).then((answer) => (keeps || kept.delete(url), answer)).finally(() => underway.delete(url))
-      underway.set(url, asking)
-    }
-    return asking as Promise<Answer>
+    const asking = underway.get(url)
+    if (asking) return join(asking as Underway<Answer>, waited)
+    const answer = askUntilAnswered(url, read, waited, before).then((answer) => (keeps || kept.delete(url), answer)).finally(() => underway.delete(url))
+    underway.set(url, { answer, waited })
+    return answer as Promise<Answer>
   }
 
-  async function askUntilAnswered(url: string, read: Read<unknown>, before?: Kept): Promise<unknown> {
-    let left = longestWait
+  async function askUntilAnswered(url: string, read: Read<unknown>, waited: Waited, before?: Kept): Promise<unknown> {
     for (let tries = 1; ; tries++) {
       const result = await askOnce(url, read, before)
       if ('answer' in result) return result.answer
       const { error, final, seconds } = result
+      const left = Math.max(longestWait - waited.seconds, 0)
       const wait = seconds ?? Math.min(PAUSES[tries - 1] ?? 0, left)
       if (final || tries > moreTries || wait > left) throw error
-      left -= wait
       if (wait) await new Promise((done) => setTimeout(done, wait * 1000))
+      waited.seconds += wait
     }
   }
 

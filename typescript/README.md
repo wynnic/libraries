@@ -1,4 +1,6 @@
-# <img src="https://raw.githubusercontent.com/wynnic/libraries/main/logo.png" alt="" width="32"> wynnic
+<img src="https://raw.githubusercontent.com/wynnic/libraries/main/logo.png" alt="Wynnic" width="203">
+
+# wynnic
 
 Wynncraft's territories, guilds, worlds, items and more, now and in the past, for TypeScript and JavaScript. It asks [our API](https://api.wynnic.com/docs), reads our data files and brings no other packages. Wynnic is an unofficial community project. It isn't made or run by Wynncraft. Install it with `npm install wynnic`.
 

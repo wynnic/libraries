@@ -1,7 +1,8 @@
-# <img src="https://raw.githubusercontent.com/wynnic/libraries/main/logo.png" alt="" width="32"> wynnic
+<img src="https://raw.githubusercontent.com/wynnic/libraries/main/logo.png" alt="Wynnic" width="203">
+
+# wynnic
 
 Wynncraft's territories, guilds, worlds, items and more, now and in the past, for Java 17 and newer. It asks our API, reads our data files, and needs only Gson 2.10 or newer, which Minecraft has since 1.19.4. Wynnic is an unofficial community project. It isn't made or run by Wynncraft. It is not released yet.
-
 ```java
 import com.wynnic.*;
 class Example {
@@ -34,7 +35,6 @@ dependencies {
 ## In a mod
 
 No call holds up the game. Each gives a `CompletableFuture`, and files are read and checked on another thread too. **Never call `join()` or `get()` on the game's thread.** What you do with an answer usually runs on another thread, so go back to the game's with `execute`:
-
 ```java
 import net.minecraft.client.Minecraft;
 import com.wynnic.*;

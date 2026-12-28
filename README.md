@@ -1,4 +1,6 @@
-# <img src="logo.png" alt="" width="32"> Wynnic libraries
+<img src="logo.png" alt="Wynnic" width="203">
+
+# Wynnic libraries
 
 Libraries for our API and data files, in TypeScript, Java and Python. The one for TypeScript is on npm as `wynnic`. Java and Python aren't released yet. Wynnic is an unofficial community project. It isn't made or run by Wynncraft.
 
@@ -103,4 +105,4 @@ In a public repository, GitHub stops scheduled jobs after 60 days without activi
 
 ## Licence
 
-MIT, in [LICENSE](LICENSE). That doesn't cover the logo, `logo.png`: its letter is from Wynncraft's own font.
+MIT, in [LICENSE](LICENSE). That doesn't cover the logo, `logo.png`: its letters are from Wynncraft's own fonts.

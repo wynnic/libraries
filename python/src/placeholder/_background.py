@@ -74,7 +74,10 @@ class Closes:
         self._background = Background()
 
     async def close(self) -> None:
-        """Ends every call that is underway, and waits until nothing runs any more. Such a call, and each later one, raises a `RuntimeError`."""
+        """
+        Ends every call that is underway, and waits for that. Such a call, and each later one, raises a `RuntimeError`.
+        Only a connection that is still being made can't be ended. It goes on in a thread that doesn't keep your program running, usually until `timeout` at the latest.
+        """
         await self._background.close()
 
     async def __aenter__(self) -> Self:

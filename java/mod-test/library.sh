@@ -10,9 +10,7 @@ for version in 0.0.0 0.0.1; do
     cp "$java/../LICENSE" "$work/"
     sed -i.bak "s/^version = \".*\"/version = \"$version\"/" "$work/java/build.gradle.kts"
     sed -i.bak "s|placeholder-java/[0-9.]*|placeholder-java/$version|" "$work/java/src/main/java/placeholder/About.java"
-    "$java/gradlew" --no-daemon -q -p "$work/java" jar
-    out=$here/build/repo/placeholder/placeholder/$version
-    mkdir -p "$out"
-    cp "$work/java/build/libs/placeholder-$version.jar" "$out/"
-    printf '<project><modelVersion>4.0.0</modelVersion><groupId>placeholder</groupId><artifactId>placeholder</artifactId><version>%s</version></project>\n' "$version" > "$out/placeholder-$version.pom"
+    "$java/gradlew" --no-daemon -q -p "$work/java" publish
+    mkdir -p "$here/build/repo"
+    cp -R "$work/java/build/repo/" "$here/build/repo"
 done

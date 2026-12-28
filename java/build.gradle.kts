@@ -1,7 +1,9 @@
 plugins {
     `java-library`
+    `maven-publish`
 }
 
+group = "placeholder"
 version = "0.0.0"
 
 val oldestGson = "com.google.code.gson:gson:2.10"
@@ -38,9 +40,21 @@ tasks.processResources {
     filesMatching("fabric.mod.json") { expand("version" to version) }
 }
 
-tasks.jar {
-    manifest.attributes("Automatic-Module-Name" to "placeholder", "FMLModType" to "LIBRARY")
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
+
+tasks.javadoc {
+    (options as StandardJavadocDocletOptions).addBooleanOption("Xdoclint:all,-missing", true)
+}
+
+tasks.withType<Jar>().configureEach {
     from("../LICENSE") { into("META-INF") }
+}
+
+tasks.jar {
+    manifest.attributes("Automatic-Module-Name" to "${project.group}", "FMLModType" to "LIBRARY")
 }
 
 tasks.withType<Test>().configureEach {
@@ -60,6 +74,41 @@ val testWithNewestGson = tasks.register<Test>("testWithNewestGson") {
     classpath = sourceSets.test.get().output + sourceSets.main.get().output + withNewestGson
 }
 
+publishing {
+    repositories {
+        maven {
+            name = "folder"
+            url = uri(layout.buildDirectory.dir("repo"))
+        }
+    }
+    publications.create<MavenPublication>("library") {
+        from(components["java"])
+        pom {
+            val repository = "github.com/placeholder/placeholder"
+            name = project.name
+            description = "Territories, guilds, worlds and more of Wynncraft, now and in the past. Not official."
+            url = "https://$repository"
+            licenses {
+                license {
+                    name = "MIT"
+                    url = "https://opensource.org/license/mit"
+                }
+            }
+            developers {
+                developer {
+                    name = project.name
+                    url = "https://$repository"
+                }
+            }
+            scm {
+                connection = "scm:git:https://$repository.git"
+                developerConnection = "scm:git:https://$repository.git"
+                url = "https://$repository"
+            }
+        }
+    }
+}
+
 tasks.check {
     dependsOn(testWithNewestGson)
 }
@@ -67,5 +116,5 @@ tasks.check {
 tasks.register<JavaExec>("types") {
     description = "Writes the types again from the API's description."
     classpath = writer.runtimeClasspath
-    mainClass = "placeholder.WriteTypes"
+    mainClass = "${project.group}.WriteTypes"
 }

@@ -4,9 +4,11 @@ version = "0.0.0"
 description = "Territories, guilds, worlds and more of Wynncraft, now and in the past. Not official."
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = []
 classifiers = ["Private :: Do Not Upload"]
+urls = { Repository = "https://github.com/placeholder/placeholder" }
 
 [dependency-groups]
 dev = ["datamodel-code-generator==0.117.0", "mypy==2.5.0"]

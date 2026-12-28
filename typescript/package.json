@@ -4,9 +4,16 @@
   "private": true,
   "description": "Territories, guilds, worlds and more of Wynncraft, now and in the past. Not official.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/placeholder/placeholder.git",
+    "directory": "typescript"
+  },
   "type": "module",
   "exports": "./dist/index.js",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "sideEffects": false,
   "scripts": {
     "types": "node scripts/write-types.ts",

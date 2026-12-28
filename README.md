@@ -34,6 +34,7 @@ api.guilds().find(new GuildSearch().prefix("Aeq")).thenAccept(guilds -> System.o
 | `typescript` | The library for TypeScript and JavaScript |
 | `java` | The library for Java 17 and newer. It needs Gson 2.10 or newer, and no call holds up the thread that makes it |
 | `python` | The library for Python 3.11 and newer, with nothing but the standard library. It has a plain client and one for `async` |
+| `scripts` | What a [release](RELEASING.md) needs |
 | `cases` | [Shared cases](cases/README.md) that every language is tested with |
 | `descriptions` | Copies of the descriptions of the API and of the data files (`data.json`), from which the types are written. `answer-names.json` names the answers that have no name in it yet |
 
@@ -65,6 +66,6 @@ uv run python -m unittest discover tests # tests
 uv run scripts/write_types.py            # writes live.py, data.py and the async client again after a change in descriptions, _client.py or _files.py
 ```
 
-The oldest Python that has to work is the oldest one that [still gets security fixes](https://devguide.python.org/versions/) on the day of a release. It is in `pyproject.toml` twice, `scripts/write_types.py`, `python/README.md`, the table above and the workflow.
+The oldest Python that has to work is the oldest one that [still gets security fixes](https://devguide.python.org/versions/) on the day of a release. It is in `pyproject.toml` twice, `scripts/write_types.py`, `python/README.md`, the table above and both Python workflows.
 
-**The placeholder name** is in `typescript/package.json`, its lock file, `typescript/src/about.ts`, and the examples in the READMEs. `about.ts` also has the addresses of the API and of the data files. For Java it is in `java/settings.gradle.kts`, `About.java`, `fabric.mod.json` and the name of the package, which is also in `java/build.gradle.kts`, `WriteTypes.java` and the folders. For Python it is in `python/pyproject.toml`, its lock file, `_about.py`, both `scripts`, the names of the threads in `_send.py` and `_background.py`, the tests, and the folder of the package. In `cases`, keys start with `platform_`, which will change too.
+**To release a version,** follow [RELEASING.md](RELEASING.md). It also says how the libraries get their name.

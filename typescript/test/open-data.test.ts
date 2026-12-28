@@ -18,7 +18,7 @@ for (const [path, operations] of Object.entries(paths))
     })
   }
 
-/** An address without a placeholder wins, as at the API. */
+/** An address without a part to fill in wins, as at the API. */
 function operationOf(asked: string) {
   const fitting = Object.keys(paths).filter((path) => new RegExp(`^${path.replaceAll(/\{\w+\}/g, '[^/]+')}$`).test(asked))
   const best = fitting.sort((one, other) => one.split('{').length - other.split('{').length)[0]

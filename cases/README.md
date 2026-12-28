@@ -71,7 +71,7 @@ Every open dataset of the API has a case with an ordinary answer and with all th
 | `{ "pass": 300 }` | So many seconds go by. A runner can move its clock instead of waiting |
 | `{ "restart": true }` | Go on with a new client that has the same settings |
 
-**Placeholders** can be in any text:
+**Words in braces** can be in any text:
 
 | Text | Becomes |
 |---|---|

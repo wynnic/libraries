@@ -1,0 +1,70 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.20.2' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.20.2' apply false
+}
+
+def mc = providers.gradleProperty('mc').get()
+def which = project.hasProperty('second') ? 'second' : 'first'
+def obfuscated = mc.startsWith('1.')
+def javaVersion = ['1.19.4': 17, '1.21.11': 21, '26.4.1': 25][mc]
+def fabricApi = ['1.19.4': '0.87.2+1.19.4', '1.21.11': '0.141.7+1.21.11', '26.4.1': '0.170.1+26.4.1'][mc]
+
+apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+layout.buildDirectory = file("build/$mc-$which")
+base.archivesName = "libtest-$which-$mc"
+
+repositories {
+    maven { url = uri('../build/repo') }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:$mc"
+    if (obfuscated) mappings loom.officialMojangMappings()
+    def mod = obfuscated ? 'modImplementation' : 'implementation'
+    add mod, 'net.fabricmc:fabric-loader:0.20.1'
+    add mod, "net.fabricmc.fabric-api:fabric-api:$fabricApi"
+
+    include(implementation("placeholder:placeholder:${which == 'first' ? '0.0.0' : '0.0.1'}"))
+}
+
+sourceSets.main {
+    java.srcDirs = ["src/$which/java", *(which == 'first' ? ['../shared', mc.startsWith('1.') ? '../screens-1' : '../screens-26'] : ['../second'])]
+    resources.srcDirs = ["src/$which/resources"]
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+
+def gameOptions = 'onboardAccessibility:false\npauseOnLostFocus:false\nsoundCategory_master:0.0\nrenderDistance:2\n'
+def passedOn = ['address', 'quitAfter'].collectMany { name ->
+    providers.gradleProperty(name).isPresent() ? ["-Dlibtest.$name=${providers.gradleProperty(name).get()}".toString()] : []
+}
+def window = ['--width', '640', '--height', '360']
+
+loom.runs.named('client') {
+    runDir = "build/$mc-$which/run"
+    ideConfigGenerated = false
+    programArgs(*window)
+    vmArgs(passedOn)
+}
+
+// The game as players have it: only the built jars, from the mods folder.
+tasks.register('runPlayer', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    def folder = file("build/player-$mc")
+    runDir.set(folder)
+    mods.from(configurations.detachedConfiguration(dependencies.create("net.fabricmc.fabric-api:fabric-api:$fabricApi")).tap { transitive = false })
+    mods.from(providers.gradleProperty('jars').map { it.split(',').collect { file(it) } })
+    jvmArgs.addAll(passedOn)
+    programArgs.addAll(window)
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(javaVersion) })
+}
+
+tasks.matching { it.name in ['runClient', 'runPlayer'] }.configureEach {
+    def options = file(name == 'runClient' ? "build/$mc-$which/run/options.txt" : "build/player-$mc/options.txt")
+    def text = gameOptions
+    doFirst {
+        options.parentFile.mkdirs()
+        options.text = text
+    }
+}

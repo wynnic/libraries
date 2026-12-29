@@ -1,6 +1,6 @@
 # Release a library
 
-Each library has its own version and its own list of changes. A tag such as `python-v0.2.0` makes GitHub test and build that library. Nothing is public until a person approves it. No token or signing key is stored at GitHub.
+Each library has its own version and its own list of changes. A tag such as `python-v0.2.0` makes GitHub test and build that library. Nothing is public until a person approves it there. After that, GitHub publishes it by itself. The only secrets at GitHub are Java's signing key and a token for Maven Central. They are in the environment `maven`, which only a release that was approved can read.
 
 ## A normal release
 
@@ -20,54 +20,26 @@ Each library has its own version and its own list of changes. A tag such as `pyt
    ```
 
 4. GitHub builds the packages and looks into them with `scripts/check_release.py`. It stops at a test, a test address, or a version that is missing from the list of changes.
-5. Approve it, as below. Look at the tag, the commit and the list of changes first. If you didn't start this release, refuse it.
+5. Approve it: open the run under "Actions", choose "Review deployments", and approve `npm`, `maven` or `pypi`. Look at the tag, the commit and the list of changes first. If you didn't start this release, reject it. npm and PyPI have it a minute later. Maven Central takes up to 20 minutes, and the run waits for it.
 6. Install it in an empty project and run the README's first example.
 
-If the build fails, nothing went out. Mend it on `main`, delete the tag and set it again.
-
-### TypeScript: approve at npm
-
-```sh
-npm login
-npm stage list wynnic
-npm stage download <stage id>   # look inside
-npm stage approve <stage id>    # asks for your second factor
-npm logout
-```
-
-The npm website has the same under "Staged Packages". To refuse, use `npm stage reject <stage id>`.
-
-### Java: sign and upload
-
-You need `gh`, `gpg` and `zip`, and the key from "Before the first release".
-
-```sh
-gh run list --workflow release-java.yml            # the number of the run
-gh run download <run> --name maven --dir signed    # what GitHub built
-scripts/sign_java.sh signed <key id>               # asks for the key's password
-```
-
-Go to [central.sonatype.com](https://central.sonatype.com/publishing/deployments), choose "Publish Component" and upload `signed/bundle.zip`. When it says "Validated", press "Publish". To refuse, press "Drop". Then delete the folder `signed`.
-
-### Python: approve at GitHub
-
-Open the run under "Actions", choose "Review deployments", and approve `pypi`. PyPI has it a minute later.
+If the job `build` fails, nothing went out. Mend it on `main`, delete the tag and set it again. If `publish` fails, look at the registry before you run it again: the version can be there already. For Java, look at [the deployments](https://central.sonatype.com/publishing/deployments), and press "Drop" on one that failed.
 
 ## After a bad release
 
-A version that is out can't be changed, and its number can't be used again. So always release a mended version, with a higher number. Until then, warn people off the bad one:
+A version that is out can't be changed, and its number can't be used again. A release that waits for approval can be rejected at GitHub, and then nothing went out. After that, always release a mended version, with a higher number. Until then, warn people off the bad one:
 
-| Where | Not approved yet | Already public |
-|---|---|---|
-| npm | `npm stage reject <stage id>` | `npm deprecate wynnic@0.2.0 "Broken, use 0.2.1"`. To send new installs back to the old version at once: `npm dist-tag add wynnic@0.1.0 latest`. Within 72 hours, `npm unpublish wynnic@0.2.0` can work too, but breaks whoever has it already |
-| Maven Central | "Drop" | Nothing can be taken back. Say so in the list of changes and in the README |
-| PyPI | Reject it at GitHub | "Yank" the version in the project's release settings, with a reason. Whoever asks for exactly that version still gets it. Don't delete it |
+| Where | Already public |
+|---|---|
+| npm | `npm deprecate wynnic@0.2.0 "Broken, use 0.2.1"`. To send new installs back to the old version at once: `npm dist-tag add wynnic@0.1.0 latest`. Within 72 hours, `npm unpublish wynnic@0.2.0` can work too, but breaks whoever has it already |
+| Maven Central | Nothing can be taken back. Say so in the list of changes and in the README |
+| PyPI | "Yank" the version in the project's release settings, with a reason. Whoever asks for exactly that version still gets it. Don't delete it |
 
 Write what was wrong in `CHANGELOG.md`, in the part of the bad version too.
 
 **If somebody else made the release,** or an account, key or computer may be in the wrong hands:
 
-1. Set `NPM_RELEASES` and `PYPI_RELEASES` to `off` in the repository's variables, and refuse all that waits for approval.
+1. Set `NPM_RELEASES`, `MAVEN_RELEASES` and `PYPI_RELEASES` to `off` in the repository's variables, reject all that waits for approval, and delete the secrets of the environment `maven`.
 2. Remove the trusted publisher at npm (`npm trust list wynnic`, then `npm trust revoke --id <id> wynnic`) and at PyPI. End all sessions and tokens at npm, PyPI, Maven Central and GitHub.
 3. Warn people off the version as above, and write to the registry: [npm](https://www.npmjs.com/support), [PyPI](https://pypi.org/security/), or central-support@sonatype.com.
 4. If the signing key is lost or stolen, revoke it, send that to the key server, and make a new one.
@@ -82,7 +54,7 @@ Only once, and in this order. A person does all of it.
 **2. GitHub.** Make the repository public. The free plan has none of these protections for a private one.
 
 - Two rulesets. One for `main`: changes only by pull request, with green checks. One for tags `*-v*`: only admins may create, move or delete them.
-- An environment named `pypi`, with yourself as required reviewer, only for tags `python-v*`, and without "Allow administrators to bypass". **Make it before step 6.** If a workflow names an environment that isn't there, GitHub makes one that asks nobody.
+- Three environments: `npm` for tags `typescript-v*`, `maven` for `java-v*` and `pypi` for `python-v*`. Each has yourself as required reviewer, allows only its tags, and is without "Allow administrators to bypass". **Make them before steps 4 to 6.** If a workflow names an environment that isn't there, GitHub makes one that asks nobody.
 - What the README lists under "Keep up with the API".
 - A passkey or security key as second factor, here and at the registries.
 
@@ -90,7 +62,7 @@ Only once, and in this order. A person does all of it.
 
 **4. npm.** A package must exist before npm trusts a workflow, so the very first version goes out by hand:
 
-1. Release `0.1.0` as above, up to the tag. The job `stage` is skipped, because `NPM_RELEASES` isn't set.
+1. Release `0.1.0` as above, up to the tag. The job `publish` is skipped, because `NPM_RELEASES` isn't set.
 2. Publish the file that GitHub built. npm asks for your second factor.
 
    ```sh
@@ -99,10 +71,10 @@ Only once, and in this order. A person does all of it.
    npm publish first/wynnic-0.1.0.tgz
    ```
 
-3. Let the workflow stage versions, but not publish them. `--allow-publish` must not be there:
+3. Let the workflow publish, but only from the environment `npm`. Without `--env npm` it could publish without your approval:
 
    ```sh
-   npm trust github wynnic --repo wynnic/libraries --file release-npm.yml --allow-stage-publish
+   npm trust github wynnic --repo wynnic/libraries --file release-npm.yml --env npm --allow-publish
    npm logout
    ```
 
@@ -116,6 +88,19 @@ gpg --quick-gen-key "Wynnic <address of the project>" rsa4096 sign 2y
 gpg --keyserver keyserver.ubuntu.com --send-keys <key id>
 ```
 
-Keep a copy of the key and its password where a second person can find them, but not at GitHub. You need no token of the portal, because you upload by hand. Ask Sonatype before the platform takes money, because they [charge for commercial projects](https://central.sonatype.org/publish/producer-terms/).
+Keep a copy of the key and its password where a second person can find them.
+
+Then make a [user token](https://central.sonatype.com/usertoken), and store all four as secrets of the environment `maven`, never of the repository. Each command asks for its value, or reads it from the one before:
+
+```sh
+gpg --armor --export-secret-keys <key id> | gh secret set SIGNING_KEY --env maven
+gh secret set SIGNING_KEY_PASSWORD --env maven
+gh secret set CENTRAL_USERNAME --env maven
+gh secret set CENTRAL_PASSWORD --env maven
+```
+
+The key's ID is in `release-java.yml`. Set the repository variable `MAVEN_RELEASES` to `on`. Make a new token before the old one ends, and a new key before this one ends on 2028-12-27.
+
+Ask Sonatype before the platform takes money, because they [charge for commercial projects](https://central.sonatype.org/publish/producer-terms/).
 
 **6. PyPI.** Add a [pending publisher](https://pypi.org/manage/account/publishing/) with the name `wynnic`, the repository, the workflow `release-pypi.yml` and the environment `pypi`. Set the repository variable `PYPI_RELEASES` to `on`, and release soon: the name isn't yours until then.

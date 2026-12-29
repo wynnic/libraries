@@ -1,5 +1,5 @@
 import { DATA_ADDRESS } from './about.ts'
-import { sha256, textOf } from './bytes.ts'
+import { pngOf, sha256, textOf } from './bytes.ts'
 import { Files } from './files.ts'
 import type {
   Advert, AdvertPage, AdvertWithPlayer, AdvertWithPlayerPage, AllGuildsDay, AnnihilationAnswer, CharacterList, GuildAnswer, GuildColorList, GuildDay,
@@ -7,7 +7,7 @@ import type {
   TerritoryChange, TerritoryChangePage, TerritoryMap, WeightList, WorldEventList, WorldHour, WorldHourPage, WorldList, WorldRun, WorldRunPage,
 } from './live-types.ts'
 import { Pages, type Some } from './pages.ts'
-import { requests, type Get, type Settings } from './request.ts'
+import { requests, type Get, type Query, type Settings } from './request.ts'
 
 const NO_KEY = "This needs a key of your project: new Client({ key }). Create one in the developer panel, in your project's Data tab."
 
@@ -41,6 +41,7 @@ export class Client {
   readonly weights: Weights
   readonly guildColors: GuildColors
   readonly sharedItems: SharedItems
+  readonly itemPictures: ItemPictures
   readonly adverts: Adverts
   readonly months: Months
   readonly files: Files
@@ -58,6 +59,7 @@ export class Client {
     this.weights = new Weights(get)
     this.guildColors = new GuildColors(get)
     this.sharedItems = new SharedItems(get)
+    this.itemPictures = new ItemPictures(get)
     this.adverts = new Adverts(get, withKey)
     // The files of a month never change, and their address has no limit. The key is only for the API.
     this.months = new Months(get, requests({ ...settings, key: undefined, apiAddress: settings.dataAddress ?? DATA_ADDRESS }))
@@ -223,6 +225,30 @@ class SharedItems {
    */
   read(characters: string): Promise<SharedItem> {
     return this.#get('/shared-items/v1', { item: characters })
+  }
+}
+
+/**
+ * Pictures that the API draws of items, as the bytes of a PNG. `design` is `card`, `bars` or `strip`, and a Card without one.
+ * The art in a picture belongs to Wynncraft, and our licence doesn't cover it.
+ */
+class ItemPictures {
+  readonly #get: Get
+  constructor(get: Get) { this.#get = get }
+
+  /** An item that a player shared from Wynntils, with its rolls. Give it only the characters of the item, as for `sharedItems.read`, and one that can't be drawn is the same error. */
+  shared(characters: string, design?: string): Promise<Uint8Array<ArrayBuffer>> {
+    return this.#picture('/item-pictures/v1/shared', { item: characters, design })
+  }
+
+  /** An item of the game without rolls. `kind` is `gear`, `tomes` or `charms`, and `id` is the item's ID in the item files. */
+  plain(kind: string, id: string, design?: string): Promise<Uint8Array<ArrayBuffer>> {
+    return this.#picture(`/item-pictures/v1/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`, { design })
+  }
+
+  /** Each caller gets bytes of its own, so that a change doesn't reach the kept ones. */
+  async #picture(path: string, query: Query): Promise<Uint8Array<ArrayBuffer>> {
+    return (await this.#get(path, query, pngOf)).slice()
   }
 }
 

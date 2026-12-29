@@ -144,6 +144,21 @@ class SharedItems(Subject[_client.SharedItems]):
         return await self._background.run(lambda: self._plain.read(characters))
 
 
+class ItemPictures(Subject[_client.ItemPictures]):
+    """
+    Pictures that the API draws of items, as the bytes of a PNG. `design` is `card`, `bars` or `strip`, and a Card without one.
+    The art in a picture belongs to Wynncraft, and our licence doesn't cover it.
+    """
+
+    async def shared(self, characters: str, design: str | None = None) -> bytes:
+        """An item that a player shared from Wynntils, with its rolls. Give it only the characters of the item, as for `shared_items.read`, and one that can't be drawn is the same error."""
+        return await self._background.run(lambda: self._plain.shared(characters, design))
+
+    async def plain(self, kind: str, id: str, design: str | None = None) -> bytes:
+        """An item of the game without rolls. `kind` is `gear`, `tomes` or `charms`, and `id` is the item's ID in the item files."""
+        return await self._background.run(lambda: self._plain.plain(kind, id, design))
+
+
 class Adverts(Subject[_client.Adverts]):
     def all(self, *, limit: int | None = None, after: str | None = None) -> AsyncPages[live.Advert, live.AdvertPage]:
         """Items that players want to sell or buy now, newest first. Stop showing what isn't in it any more."""
@@ -328,6 +343,7 @@ class AsyncClient(Closes):
         self.weights = Weights(self._background, plain.weights)
         self.guild_colors = GuildColors(self._background, plain.guild_colors)
         self.shared_items = SharedItems(self._background, plain.shared_items)
+        self.item_pictures = ItemPictures(self._background, plain.item_pictures)
         self.adverts = Adverts(self._background, plain.adverts)
         self.months = Months(self._background, plain.months)
         self.files = Files(self._background, plain.files)

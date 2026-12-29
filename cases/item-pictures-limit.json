@@ -1,0 +1,51 @@
+{
+  "about": "At the limit a picture waits as long as the API says and asks again, as every call does.",
+  "client": {
+    "longestWait": 5
+  },
+  "requests": [
+    {
+      "path": "/item-pictures/v1/shared",
+      "query": {
+        "item": "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff"
+      },
+      "answer": {
+        "status": 429,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Retry-After": "1"
+        },
+        "body": {
+          "type": "/errors#too-many-requests",
+          "title": "Example",
+          "status": 429,
+          "detail": "Wait a moment.",
+          "requestId": "3f0c9a52-6a0e-4c0b-9b43-0f3f8f3c2f11"
+        }
+      }
+    },
+    {
+      "path": "/item-pictures/v1/shared",
+      "query": {
+        "item": "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "private, max-age=300"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      },
+      "after": 1
+    }
+  ],
+  "calls": [
+    {
+      "call": "itemPictures.shared",
+      "with": [
+        "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    }
+  ]
+}

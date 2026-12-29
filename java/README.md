@@ -25,9 +25,9 @@ These lines are for `build.gradle`. Take those for your kind of program. Those f
 ```groovy
 repositories { mavenCentral() }
 dependencies {
-    include(implementation("com.wynnic:wynnic:0.1.0"))   // a mod for Fabric
-    jarJar(implementation("com.wynnic:wynnic:0.1.0"))    // a mod for NeoForge
-    implementation("com.wynnic:wynnic:0.1.0")            // a plain program
+    include(implementation("com.wynnic:wynnic:0.1.1"))   // a mod for Fabric
+    jarJar(implementation("com.wynnic:wynnic:0.1.1"))    // a mod for NeoForge
+    implementation("com.wynnic:wynnic:0.1.1")            // a plain program
     implementation("com.google.code.gson:gson:2.15.0")   // and this too, because the game isn't there to bring it
 }
 ```
@@ -54,21 +54,21 @@ class MyMod {
 
 **A mod that others download gets a public key,** because everybody who has the mod can read it. **Never put a secret key in it:** that one is only for your own server. An owner of your project creates keys, and first accepts the rules for data about players. Without a key, these calls fail before anything is sent. What a player hides is null, and `hides` says so: don't show it as zero. These answers are never written to disk.
 
-Mod sites want to know what a mod sends. Put this on your page, with your own reason. Leave out the second address if you read no data files or months. If you look up players or members, add that it sends their UUID or name, or that of the guild. If you read shared items, add that it sends those:
+Mod sites want to know what a mod sends. Put this on your page, with your own reason. Leave out the second address if you read no data files or months. If you look up players or members, add that it sends their UUID or name, or that of the guild. If you read shared items or ask for pictures of them, add that it sends those:
 > This mod contacts api.wynnic.com and data.wynnic.com to show who holds each territory. It sends what it asks for and the name and version of the mod, but not who you are. Like every server, they see your IP address.
 
 ## Methods
 
 | Method | What you get | Address |
 |---|---|---|
-| `territories().now()`, `territories().at(time)` | Who holds each territory, now or at a moment | `/territories/v1` |
-| `territories().changes(new ChangeSearch()…)`, `territories().changesSince(place)` | Captures, newest first. In pages. `changesSince(place)` gives one page of what came after a place | `/territories/v1/changes` |
+| `territories().now()`, `territories().at(time)`, `territories().changes(new ChangeSearch()…)`, `territories().changesSince(place)` | Who holds each territory, now or at a moment. Captures, newest first, in pages. `changesSince(place)` gives one page of what came after a place | `/territories/v1`, `/territories/v1/changes` |
 | `guilds().find(new GuildSearch()…)` | A list, because several guilds can fit | `/guilds/v1` |
 | `guilds().get(uuid)`, `guilds().days(uuid)`, `guilds().onDay(day)` | One guild with its earlier names. Its totals for each day, in pages. The totals of all guilds on one day | `/guilds/v1/{uuid}`, `/guilds/v1/{uuid}/days`, `/guilds/v1/days/{day}` |
 | `guilds().members(uuid)` | With a key: a guild now, and its members | `/guilds/v1/{uuid}/members` |
 | `players().find(name)`, `players().get(uuid)`, `players().characters(uuid)` | With a key: a list, because several players can have had a name. One player. Their characters | `/players/v1`, `/players/v1/{uuid}`, and `/characters` after it |
 | `worlds().now()`, `worlds().hours(new HourSearch()…)`, `worlds().runs(world)` | Worlds with their age and players. In pages: players in each hour, and when each world was seen | `/worlds/v1`, and `/hours` or `/runs` after it |
 | `worldEvents().all()`, `annihilation().next()`, `weights().all()`, `guildColors().all()`, `sharedItems().read(characters)` | World events, Prelude to Annihilation, how much each bonus counts, colours of guilds, and an item that a player shared from Wynntils. For that, send only its characters, never the whole message | `/world-events/v1`, `/annihilation/v1`, `/weights/v1`, `/guild-colors/v1`, `/shared-items/v1` |
+| `itemPictures().shared(characters, design)`, `itemPictures().plain(kind, id, design)` | A PNG as `byte[]`: a shared item, or one of the game by its kind and ID. `design`, if you give one: `card`, `bars` or `strip` | `/item-pictures/v1/shared`, `/item-pictures/v1/{kind}/{id}` |
 | `adverts().all()`, `adverts().withPlayers()` | What players sell and buy now. In pages. With a secret key also who | `/adverts/v1`, and `/with-players` after it |
 | `months().all()`, `months().file("2026-12", 1, "changes.csv.gz")` | Finished months, and one file as text, unpacked and checked | `/months/v1` |
 | `files().gear()`, `files().tools()`, `files().ingredients()`, `files().materials()`, `files().recipes()`, `files().sets()`, `files().tomes()`, `files().charms()`, `files().majorIds()`, `files().bonuses()`, `files().attackSpeeds()`, `files().history()`, `files().historyBeforeWynn2()`, `files().abilities()`, `files().archetypes()`, `files().aspects()` | Whole data files with full types, such as `List<Data.Gear>` | data: `/items/v1/`, and `/abilities/v1/` for the last three |

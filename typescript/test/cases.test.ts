@@ -67,7 +67,8 @@ async function check(api: Client, { call, with: given, gives, fails, within = In
   const answer: Promise<unknown> = Symbol.asyncIterator in result ? listOf(byPage ? result.pages() : result, take) : result
   const inTime = () => assert.ok(performance.now() - from < within * 1000, `${call} took too long`)
   if (!fails) {
-    assert.deepEqual(onlyNamedIn(gives, await answer), gives)
+    const got = await answer
+    assert.deepEqual(onlyNamedIn(gives, got instanceof Uint8Array ? Buffer.from(got).toString('base64') : got), gives)
     return inTime()
   }
   const { error: kind, ...fields } = fails
@@ -75,7 +76,7 @@ async function check(api: Client, { call, with: given, gives, fails, within = In
     assert.ok(error instanceof ERRORS[kind], `Expected the error "${kind}", got ${inspect(error)}`)
     assert.deepEqual(onlyNamedIn(fields, error), fields)
     if (kind === 'no-key') assert.match((error as Error).message, /needs a key/)
-    if (call === 'sharedItems.read') for (const item of [given[0] as string, encodeURIComponent(given[0] as string)]) assert.ok(!inspect(error, { depth: Infinity }).includes(item), 'The error shows the item')
+    if (call === 'sharedItems.read' || call === 'itemPictures.shared') for (const item of [given[0] as string, encodeURIComponent(given[0] as string)]) assert.ok(!inspect(error, { depth: Infinity }).includes(item), 'The error shows the item')
     return isSafe(error, key)
   })
   inTime()

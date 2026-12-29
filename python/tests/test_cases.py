@@ -1,6 +1,7 @@
 """Runs the shared cases. The rules are in cases/README.md."""
 
 import asyncio
+import base64
 import json
 import re
 import tempfile
@@ -88,7 +89,10 @@ class SharedCases(unittest.TestCase):
     def check(self, call: dict[str, Any]) -> None:
         begun = time.monotonic()
         if "gives" in call:
-            self.assertEqual(only_named_in(call["gives"], self.answer(call)), call["gives"])
+            got = self.answer(call)
+            if isinstance(got, bytes):
+                got = base64.b64encode(got).decode()
+            self.assertEqual(only_named_in(call["gives"], got), call["gives"])
         else:
             fields = in_python(call["fails"])
             kind: type[Exception] = ERRORS[fields.pop("error")]
@@ -96,7 +100,7 @@ class SharedCases(unittest.TestCase):
                 self.answer(call)
             self.assertEqual({name: getattr(failed.exception, name) for name in fields}, fields)
             self.check_safe(everything_in(failed.exception))
-            if call["call"] == "sharedItems.read":
+            if call["call"] in ("sharedItems.read", "itemPictures.shared"):
                 printed = f"{failed.exception!r}" + "".join(traceback.format_exception(failed.exception))
                 for item in (call["with"][0], quote(call["with"][0])):
                     self.assertNotIn(item, printed, "The error shows the item")

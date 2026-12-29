@@ -1,0 +1,37 @@
+{
+  "about": "A web page gets the bytes of a picture too, with no header of our own.",
+  "in": "browser",
+  "notIn": {
+    "java": "Java does not run in a web page.",
+    "python": "Python does not run in a web page."
+  },
+  "requests": [
+    {
+      "path": "/item-pictures/v1/gear/Example%20Wand",
+      "query": {
+        "design": "strip"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      },
+      "headers": {
+        "User-Agent": null
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "itemPictures.plain",
+      "with": [
+        "gear",
+        "Example Wand",
+        "strip"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    }
+  ]
+}

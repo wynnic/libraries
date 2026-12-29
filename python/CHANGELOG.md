@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.1 - 2026-12-29
+
+- `item_pictures.shared` and `item_pictures.plain` give the picture of a shared item or of an item of the game, as the bytes of a PNG, in the design `card`, `bars` or `strip`.
+
 ## 0.1.0 - 2026-12-28
 
 - The first version: all open data of our API, and all data files.

@@ -62,6 +62,7 @@ class Client:
         self.weights = Weights(api)
         self.guild_colors = GuildColors(api)
         self.shared_items = SharedItems(api)
+        self.item_pictures = ItemPictures(api)
         self.adverts = Adverts(api, with_key)
         # The files of a month never change, and their address has no limit. The key is only for the API.
         self.months = Months(api, Api(asker(), data_address))
@@ -211,6 +212,21 @@ class SharedItems(_Subject):
         return self._api.get("/shared-items/v1", {"item": characters})
 
 
+class ItemPictures(_Subject):
+    """
+    Pictures that the API draws of items, as the bytes of a PNG. `design` is `card`, `bars` or `strip`, and a Card without one.
+    The art in a picture belongs to Wynncraft, and our licence doesn't cover it.
+    """
+
+    def shared(self, characters: str, design: str | None = None) -> bytes:
+        """An item that a player shared from Wynntils, with its rolls. Give it only the characters of the item, as for `shared_items.read`, and one that can't be drawn is the same error."""
+        return self._api.get("/item-pictures/v1/shared", {"item": characters, "design": design}, _png)
+
+    def plain(self, kind: str, id: str, design: str | None = None) -> bytes:
+        """An item of the game without rolls. `kind` is `gear`, `tomes` or `charms`, and `id` is the item's ID in the item files."""
+        return self._api.get(f"/item-pictures/v1/{_part(kind)}/{_part(id)}", {"design": design}, _png)
+
+
 class Adverts(_SomeWithKey):
     def all(self, *, limit: int | None = None, after: str | None = None) -> Pages[live.Advert, live.AdvertPage]:
         """Items that players want to sell or buy now, newest first. Stop showing what isn't in it any more."""
@@ -257,6 +273,12 @@ class Months:
 
         body: bytes = self._data.get(f"{folder}/{_part(name)}", read=check, waited=waited)
         return (decompress(body) if name.endswith(".gz") else body).decode()
+
+
+def _png(body: bytes) -> bytes:
+    if not body.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("It isn't a PNG")
+    return body
 
 
 def _part(text: str) -> str:

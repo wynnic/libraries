@@ -36,11 +36,11 @@ Open data needs no key. Answers are dictionaries that look like the JSON in the 
 | `worlds.now()` | Worlds with their age and players | `/worlds/v1` |
 | `worlds.hours(from_=, to=, world=)` | Players in each hour. In pages | `/worlds/v1/hours` |
 | `worlds.runs(world=)` | When each world was seen. In pages | `/worlds/v1/runs` |
-| `world_events.all()` | World events and their next starts | `/world-events/v1` |
-| `annihilation.next()` | When Prelude to Annihilation starts | `/annihilation/v1` |
+| `world_events.all()`, `annihilation.next()` | World events and their next starts, and when Prelude to Annihilation starts | `/world-events/v1`, `/annihilation/v1` |
 | `weights.all()` | How much each bonus of an item counts | `/weights/v1` |
 | `guild_colors.all()` | Colours on the map of Wynntils | `/guild-colors/v1` |
 | `shared_items.read(characters)` | An item that a player shared from Wynntils. Send only its characters, never the whole message | `/shared-items/v1` |
+| `item_pictures.shared(characters, design)`, `item_pictures.plain(kind, id, design)` | A PNG as `bytes`: a shared item, or one of the game by its kind and ID. `design`, if you give one: `card`, `bars` or `strip` | `/item-pictures/v1/shared`, `/item-pictures/v1/{kind}/{id}` |
 | `adverts.all()` | What players sell and buy now. In pages | `/adverts/v1` |
 | `adverts.with_players()` (secret key) | The same, with who posted each one. In pages | `/adverts/v1/with-players` |
 | `months.all()` | Finished months and their files | `/months/v1` |

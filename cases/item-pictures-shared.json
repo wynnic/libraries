@@ -1,0 +1,126 @@
+{
+  "about": "A picture of a shared item comes as the bytes of its PNG, in the default design or a chosen one. It is kept in memory as long as the API says, and never in the folder.",
+  "client": {
+    "folder": true
+  },
+  "requests": [
+    {
+      "path": "/item-pictures/v1/shared",
+      "query": {
+        "item": "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "private, max-age=300"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/shared",
+      "query": {
+        "item": "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff",
+        "design": "card"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "private, max-age=300"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/shared",
+      "query": {
+        "item": "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff",
+        "design": "bars"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "private, max-age=300"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/shared",
+      "query": {
+        "item": "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff",
+        "design": "strip"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "private, max-age=300"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/shared",
+      "query": {
+        "item": "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "private, max-age=300"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "itemPictures.shared",
+      "with": [
+        "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.shared",
+      "with": [
+        "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.shared",
+      "with": [
+        "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff",
+        "card"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.shared",
+      "with": [
+        "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff",
+        "bars"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.shared",
+      "with": [
+        "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff",
+        "strip"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "restart": true
+    },
+    {
+      "call": "itemPictures.shared",
+      "with": [
+        "\udb80\udc03\udb80\udd00\udb80\ude41\udb9c\udf63\udb99\udd6e\udb99\udc65\udb99\udc20\udb93\udc61\udb9b\udd65\udb9b\ude74\udb80\udc03\udb81\udd01\udb80\udd39\udb91\ude1e\udbab\udf09\udbad\udf0b\udb81\udd00\udb88\udf50\udb97\udc1d\udb80\udc17\udb99\udc80\udb80\udd23\udb80\udc52\udbb2\udc01\udba1\udc02\udb89\udc01\udb80\udc36\udb91\udc20\udb80\udc04\udb80\udf03\udb95\udd55\udb90\udc05\udb81\udf05\udb81\udcff"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    }
+  ]
+}

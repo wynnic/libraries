@@ -41,6 +41,7 @@ Open data needs no key. Make one client and use it everywhere. It keeps answers 
 | `weights.all()` | How much each bonus of an item counts | `/weights/v1` |
 | `guildColors.all()` | Colours on the map of Wynntils | `/guild-colors/v1` |
 | `sharedItems.read(characters)` | An item that a player shared from Wynntils. Send only its characters, never the whole message | `/shared-items/v1` |
+| `itemPictures.shared(characters, design)`, `itemPictures.plain(kind, id, design)` | A PNG as bytes: a shared item, or one of the game by its kind and ID. `design`, if you give one: `card`, `bars` or `strip` | `/item-pictures/v1/shared`, `/item-pictures/v1/{kind}/{id}` |
 | `adverts.all()` | What players sell and buy now. In pages | `/adverts/v1` |
 | `adverts.withPlayers()` (secret key) | The same, with who posted each one. In pages | `/adverts/v1/with-players` |
 | `months.all()` | Finished months and their files | `/months/v1` |

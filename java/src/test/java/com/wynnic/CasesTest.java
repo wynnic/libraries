@@ -22,6 +22,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -66,6 +67,12 @@ class CasesTest {
             Map.entry("weights.all", (api, with) -> api.weights().all()),
             Map.entry("guildColors.all", (api, with) -> api.guildColors().all()),
             Map.entry("sharedItems.read", (api, with) -> api.sharedItems().read(with.get(0).getAsString())),
+            Map.entry("itemPictures.shared", (api, with) -> with.size() > 1
+                    ? api.itemPictures().shared(with.get(0).getAsString(), with.get(1).getAsString())
+                    : api.itemPictures().shared(with.get(0).getAsString())),
+            Map.entry("itemPictures.plain", (api, with) -> with.size() > 2
+                    ? api.itemPictures().plain(with.get(0).getAsString(), with.get(1).getAsString(), with.get(2).getAsString())
+                    : api.itemPictures().plain(with.get(0).getAsString(), with.get(1).getAsString())),
             Map.entry("adverts.all", (api, with) -> inPages(api.adverts().all(), optionsAt(0, with))),
             Map.entry("adverts.withPlayers", (api, with) -> inPages(api.adverts().withPlayers(), optionsAt(0, with))),
             Map.entry("months.all", (api, with) -> api.months().all()),
@@ -175,7 +182,7 @@ class CasesTest {
     private static void check(JsonObject call, Object outcome, String key) {
         if (call.has("gives")) {
             if (outcome instanceof Throwable error) throw new AssertionError("The call failed", error);
-            assertSame(call.get("gives"), GSON.toJsonTree(outcome), "");
+            assertSame(call.get("gives"), GSON.toJsonTree(outcome instanceof byte[] bytes ? Base64.getEncoder().encodeToString(bytes) : outcome), "");
             return;
         }
         var fails = call.getAsJsonObject("fails").deepCopy();
@@ -198,7 +205,7 @@ class CasesTest {
             assertEquals(Set.of(), fails.keySet());
         }
         assertSafe(error, key);
-        if (call.get("call").getAsString().equals("sharedItems.read")) {
+        if (Set.of("sharedItems.read", "itemPictures.shared").contains(call.get("call").getAsString())) {
             var item = call.getAsJsonArray("with").get(0).getAsString();
             for (var shown : List.of(item, Asker.encoded(item))) assertFalse(printed(error).contains(shown), "The error shows the item");
         }

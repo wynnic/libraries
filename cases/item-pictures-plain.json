@@ -1,0 +1,99 @@
+{
+  "about": "A picture of a plain item of each kind, by its ID in the item files, which is written for a URL.",
+  "requests": [
+    {
+      "path": "/item-pictures/v1/gear/Masterwork%20Lament",
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/tomes/Example%20Tome%20%2F%20II%3F",
+      "query": {
+        "design": "bars"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/charms/Example%20Charm",
+      "query": {
+        "design": "strip"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/gear/Masterwork%20Lament",
+      "query": {
+        "design": "card"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "itemPictures.plain",
+      "with": [
+        "gear",
+        "Masterwork Lament"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.plain",
+      "with": [
+        "gear",
+        "Masterwork Lament"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.plain",
+      "with": [
+        "tomes",
+        "Example Tome / II?",
+        "bars"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.plain",
+      "with": [
+        "charms",
+        "Example Charm",
+        "strip"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.plain",
+      "with": [
+        "gear",
+        "Masterwork Lament",
+        "card"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    }
+  ]
+}

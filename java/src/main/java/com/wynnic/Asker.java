@@ -131,6 +131,15 @@ final class Asker {
      * What `part` gives is kept, so every call for one address must have the same one.
      */
     <Whole, Part> CompletableFuture<Part> get(String path, Class<Whole> type, Function<Whole, Part> part, String... query) {
+        return ask(url(path, query), (body) -> part.apply(json(body, type)), new AtomicLong(), true);
+    }
+
+    /** Like `get`, for a picture. Each caller gets bytes of its own, so that a change doesn't reach the kept ones. */
+    CompletableFuture<byte[]> picture(String path, String... query) {
+        return own(this.<byte[]>ask(url(path, query), Bytes::png, new AtomicLong(), true).thenApply(byte[]::clone));
+    }
+
+    private String url(String path, String... query) {
         var url = new StringBuilder(address + path);
         var separator = '?';
         for (var index = 0; index < query.length; index += 2) {
@@ -138,7 +147,7 @@ final class Asker {
             url.append(separator).append(query[index]).append('=').append(encoded(query[index + 1]));
             separator = '&';
         }
-        return ask(url.toString(), (body) -> part.apply(json(body, type)), new AtomicLong(), true);
+        return url.toString();
     }
 
     /** Like `get`, for what needs a key. Without one it fails here, so that nothing is sent. */

@@ -31,6 +31,7 @@ public final class Live {
      * @param guildKnown False when we have no record of who held it at that moment.
      * @param acquiredAt When this guild took it. Null when we don't know.
      * @param exact False when the time is the one at which we noticed, because Wynncraft gave none we could use. Can be null.
+     * @param headquarters Whether it is the headquarters of {@code guild} now. Null when we don't know, and always null for a past moment.
      * @param links The territories it is connected to.
      */
     public record Territory(
@@ -39,6 +40,7 @@ public final class Live {
             boolean guildKnown,
             String acquiredAt,
             Boolean exact,
+            Boolean headquarters,
             TerritoryLocation location,
             List<String> links) {}
 
@@ -65,7 +67,7 @@ public final class Live {
             long z) {}
 
     /**
-     * @param type What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are {@code /errors#invalid-request}, {@code /errors#unknown-number}, {@code /errors#broken-item}, {@code /errors#newer-format}, {@code /errors#unsupported-item}, {@code /errors#key-needed}, {@code /errors#key-refused}, {@code /errors#no-access}, {@code /errors#secret-key-needed}, {@code /errors#rules-not-accepted}, {@code /errors#unknown-territory}, {@code /errors#unknown-guild}, {@code /errors#unknown-player}, {@code /errors#unknown-item}, {@code /errors#unknown-world}, {@code /errors#day-not-recorded}, {@code /errors#unknown-file}, {@code /errors#unknown-address}, {@code /errors#read-only}, {@code /errors#request-unfinished}, {@code /errors#too-many-requests}, {@code /errors#request-too-long}, {@code /errors#server-error}, {@code /errors#keys-not-checked}, {@code /errors#adverts-not-known}, {@code /errors#source-silent}, {@code /errors#wynncraft-silent}, {@code /errors#lookups-used-up}, {@code /errors#players-not-ready}, {@code /errors#items-not-ready}, {@code /errors#nothing-recorded}.
+     * @param type What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are {@code /errors#invalid-request}, {@code /errors#unknown-number}, {@code /errors#broken-item}, {@code /errors#newer-format}, {@code /errors#unsupported-item}, {@code /errors#key-needed}, {@code /errors#key-refused}, {@code /errors#no-access}, {@code /errors#secret-key-needed}, {@code /errors#rules-not-accepted}, {@code /errors#unknown-territory}, {@code /errors#unknown-guild}, {@code /errors#unknown-player}, {@code /errors#unknown-item}, {@code /errors#unknown-world}, {@code /errors#day-not-recorded}, {@code /errors#unknown-file}, {@code /errors#unknown-address}, {@code /errors#read-only}, {@code /errors#request-unfinished}, {@code /errors#too-many-requests}, {@code /errors#request-too-long}, {@code /errors#server-error}, {@code /errors#keys-not-checked}, {@code /errors#adverts-not-known}, {@code /errors#source-silent}, {@code /errors#wynncraft-silent}, {@code /errors#lookups-used-up}, {@code /errors#players-not-ready}, {@code /errors#items-not-ready}, {@code /errors#pictures-busy}, {@code /errors#nothing-recorded}.
      * @param title The same for every problem of this type.
      * @param detail What went wrong this time, for a person to read.
      * @param requestId The same as in {@code X-Request-Id}.
@@ -94,6 +96,7 @@ public final class Live {
      * @param guild Who took it. Null when it now belongs to nobody.
      * @param previousGuild Who lost it. Null when nobody held it, or when we don't know: see {@code previousGuildKnown}.
      * @param previousGuildKnown False when someone else may have held it in between, because that time was not recorded.
+     * @param wasHeadquarters Whether it was the headquarters of {@code previousGuild}, by the last list before the capture. Null when we don't know: we had no list in the minute before, or weren't recording headquarters yet.
      */
     public record TerritoryChange(
             String id,
@@ -102,7 +105,8 @@ public final class Live {
             String territory,
             Guild guild,
             Guild previousGuild,
-            boolean previousGuildKnown) {}
+            boolean previousGuildKnown,
+            Boolean wasHeadquarters) {}
 
     /**
      * @param uuid Stays the same when the guild is renamed.
@@ -438,9 +442,10 @@ public final class Live {
      * @param identified Whether the item is identified. An item whose bonuses never vary always is.
      * @param rolls Its rolls, in the order of our item files. A bonus that is the same on every copy isn't in here. Empty when the item isn't identified.
      * @param overall The average of all {@code percent}, with one decimal. Null when there are no rolls.
+     * @param powderSpecial What its powders do together. Null when they do nothing special, or when the item was shared in version 1, 2 or 3 of the format, which don't say.
      * @param rerolls How often it was rerolled.
      * @param shiny The counter of a shiny item. Null for any other.
-     * @param changed True when what was shared no longer fits the item in our files, such as after a game update. {@code rolls} and {@code powders} then only have what still fits.
+     * @param changed True when what was shared no longer fits the item in our files, such as after a game update. {@code rolls} still has the numbers that were shared. A roll is only left out when the item no longer has that bonus, or when we can't tell how good the roll was. {@code powders} only has what still fits.
      * @param format The version of Wynntils' format that it was shared in, from 1 to 4 today.
      * @param itemFiles The version of our item files that we read it with.
      */
@@ -450,6 +455,7 @@ public final class Live {
             List<ItemRoll> rolls,
             Double overall,
             List<SharedPowder> powders,
+            PowderSpecial powderSpecial,
             long rerolls,
             ShinyCounter shiny,
             boolean changed,
@@ -468,6 +474,7 @@ public final class Live {
 
     /**
      * @param bonus The bonus, by its ID in game-data's {@code bonuses.json}.
+     * @param value As the player shared it.
      * @param percent How good the roll is, from 0 to 100, with one decimal.
      */
     public record ItemRoll(
@@ -483,11 +490,20 @@ public final class Live {
             long tier) {}
 
     /**
+     * @param id {@code quake}, {@code chainLightning}, {@code curse}, {@code courage} or {@code windPrison} on a weapon, and {@code rage}, {@code killStreak}, {@code concentration}, {@code endurance} or {@code dodge} on armour. New ones can appear, and until we know one, this is null.
+     */
+    public record PowderSpecial(
+            String id,
+            long tier) {}
+
+    /**
      * @param stat What it counts, by its ID in game-data's {@code shiny-stats.json}. Null when that file doesn't have it yet.
+     * @param rerolls How often what it counts was rerolled. Null for version 1 of the format, which doesn't say.
      */
     public record ShinyCounter(
             String stat,
-            long amount) {}
+            long amount,
+            Long rerolls) {}
 
     public record MonthList(
             List<Month> data) {}
@@ -775,6 +791,7 @@ public final class Live {
      * @param type Whether the player wants to sell this item or buy one. New values can appear.
      * @param identified Whether the item for sale is identified. Null when someone wants to buy, or when the item has gone from the game since.
      * @param rolls The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases.
+     * @param changed True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases.
      * @param price For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald.
      * @param postedAt When it was posted, to the minute.
      */
@@ -784,6 +801,7 @@ public final class Live {
             AdvertItem item,
             Boolean identified,
             List<ItemRoll> rolls,
+            Boolean changed,
             long price,
             String postedAt) {}
 
@@ -808,6 +826,7 @@ public final class Live {
      * @param type Whether the player wants to sell this item or buy one. New values can appear.
      * @param identified Whether the item for sale is identified. Null when someone wants to buy, or when the item has gone from the game since.
      * @param rolls The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases.
+     * @param changed True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases.
      * @param price For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald.
      * @param postedAt When it was posted, to the minute.
      */
@@ -817,6 +836,7 @@ public final class Live {
             AdvertItem item,
             Boolean identified,
             List<ItemRoll> rolls,
+            Boolean changed,
             long price,
             String postedAt,
             AdvertPlayer player) {}

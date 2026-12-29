@@ -22,7 +22,7 @@ class Corner(TypedDict):
 
 class Problem(TypedDict):
     type: str
-    """What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are `/errors#invalid-request`, `/errors#unknown-number`, `/errors#broken-item`, `/errors#newer-format`, `/errors#unsupported-item`, `/errors#key-needed`, `/errors#key-refused`, `/errors#no-access`, `/errors#secret-key-needed`, `/errors#rules-not-accepted`, `/errors#unknown-territory`, `/errors#unknown-guild`, `/errors#unknown-player`, `/errors#unknown-item`, `/errors#unknown-world`, `/errors#day-not-recorded`, `/errors#unknown-file`, `/errors#unknown-address`, `/errors#read-only`, `/errors#request-unfinished`, `/errors#too-many-requests`, `/errors#request-too-long`, `/errors#server-error`, `/errors#keys-not-checked`, `/errors#adverts-not-known`, `/errors#source-silent`, `/errors#wynncraft-silent`, `/errors#lookups-used-up`, `/errors#players-not-ready`, `/errors#items-not-ready`, `/errors#nothing-recorded`."""
+    """What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are `/errors#invalid-request`, `/errors#unknown-number`, `/errors#broken-item`, `/errors#newer-format`, `/errors#unsupported-item`, `/errors#key-needed`, `/errors#key-refused`, `/errors#no-access`, `/errors#secret-key-needed`, `/errors#rules-not-accepted`, `/errors#unknown-territory`, `/errors#unknown-guild`, `/errors#unknown-player`, `/errors#unknown-item`, `/errors#unknown-world`, `/errors#day-not-recorded`, `/errors#unknown-file`, `/errors#unknown-address`, `/errors#read-only`, `/errors#request-unfinished`, `/errors#too-many-requests`, `/errors#request-too-long`, `/errors#server-error`, `/errors#keys-not-checked`, `/errors#adverts-not-known`, `/errors#source-silent`, `/errors#wynncraft-silent`, `/errors#lookups-used-up`, `/errors#players-not-ready`, `/errors#items-not-ready`, `/errors#pictures-busy`, `/errors#nothing-recorded`."""
     title: str
     """The same for every problem of this type."""
     status: int
@@ -183,6 +183,7 @@ class ItemRoll(TypedDict):
     bonus: str
     """The bonus, by its ID in game-data's `bonuses.json`."""
     value: float
+    """As the player shared it."""
     percent: float
     """How good the roll is, from 0 to 100, with one decimal."""
 
@@ -193,10 +194,18 @@ class SharedPowder(TypedDict):
     tier: int
 
 
+class PowderSpecial(TypedDict):
+    id: str | None
+    """`quake`, `chainLightning`, `curse`, `courage` or `windPrison` on a weapon, and `rage`, `killStreak`, `concentration`, `endurance` or `dodge` on armour. New ones can appear, and until we know one, this is null."""
+    tier: int
+
+
 class ShinyCounter(TypedDict):
     stat: str | None
     """What it counts, by its ID in game-data's `shiny-stats.json`. Null when that file doesn't have it yet."""
     amount: int
+    rerolls: int | None
+    """How often what it counts was rerolled. Null for version 1 of the format, which doesn't say."""
 
 
 class MonthNotRecorded(TypedDict):
@@ -345,6 +354,8 @@ class TerritoryChange(TypedDict):
     """Who lost it. Null when nobody held it, or when we don't know: see `previousGuildKnown`."""
     previousGuildKnown: bool
     """False when someone else may have held it in between, because that time was not recorded."""
+    wasHeadquarters: bool | None
+    """Whether it was the headquarters of `previousGuild`, by the last list before the capture. Null when we don't know: we had no list in the minute before, or weren't recording headquarters yet."""
 
 
 class GuildList(TypedDict):
@@ -463,12 +474,14 @@ class SharedItem(TypedDict):
     overall: float | None
     """The average of all `percent`, with one decimal. Null when there are no rolls."""
     powders: list[SharedPowder]
+    powderSpecial: PowderSpecial | None
+    """What its powders do together. Null when they do nothing special, or when the item was shared in version 1, 2 or 3 of the format, which don't say."""
     rerolls: int
     """How often it was rerolled."""
     shiny: ShinyCounter | None
     """The counter of a shiny item. Null for any other."""
     changed: bool
-    """True when what was shared no longer fits the item in our files, such as after a game update. `rolls` and `powders` then only have what still fits."""
+    """True when what was shared no longer fits the item in our files, such as after a game update. `rolls` still has the numbers that were shared. A roll is only left out when the item no longer has that bonus, or when we can't tell how good the roll was. `powders` only has what still fits."""
     format: int
     """The version of Wynntils' format that it was shared in, from 1 to 4 today."""
     itemFiles: str
@@ -576,6 +589,8 @@ class Advert(TypedDict):
     """Whether the item for sale is identified. Null when someone wants to buy, or when the item has gone from the game since."""
     rolls: list[ItemRoll] | None
     """The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases."""
+    changed: bool | None
+    """True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases."""
     price: int
     """For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald."""
     postedAt: str
@@ -592,6 +607,8 @@ class AdvertWithPlayer(TypedDict):
     """Whether the item for sale is identified. Null when someone wants to buy, or when the item has gone from the game since."""
     rolls: list[ItemRoll] | None
     """The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases."""
+    changed: bool | None
+    """True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases."""
     price: int
     """For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald."""
     postedAt: str
@@ -609,6 +626,8 @@ class Territory(TypedDict):
     """When this guild took it. Null when we don't know."""
     exact: bool | None
     """False when the time is the one at which we noticed, because Wynncraft gave none we could use."""
+    headquarters: bool | None
+    """Whether it is the headquarters of `guild` now. Null when we don't know, and always null for a past moment."""
     location: TerritoryLocation
     links: list[str]
     """The territories it is connected to."""

@@ -22,6 +22,8 @@ export type Territory = {
   acquiredAt: string | null
   /** False when the time is the one at which we noticed, because Wynncraft gave none we could use. */
   exact: boolean | null
+  /** Whether it is the headquarters of `guild` now. Null when we don't know, and always null for a past moment. */
+  headquarters: boolean | null
   location: TerritoryLocation
   /** The territories it is connected to. */
   links: Array<string>
@@ -49,7 +51,7 @@ export type Corner = {
 }
 
 export type Problem = {
-  /** What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are `/errors#invalid-request`, `/errors#unknown-number`, `/errors#broken-item`, `/errors#newer-format`, `/errors#unsupported-item`, `/errors#key-needed`, `/errors#key-refused`, `/errors#no-access`, `/errors#secret-key-needed`, `/errors#rules-not-accepted`, `/errors#unknown-territory`, `/errors#unknown-guild`, `/errors#unknown-player`, `/errors#unknown-item`, `/errors#unknown-world`, `/errors#day-not-recorded`, `/errors#unknown-file`, `/errors#unknown-address`, `/errors#read-only`, `/errors#request-unfinished`, `/errors#too-many-requests`, `/errors#request-too-long`, `/errors#server-error`, `/errors#keys-not-checked`, `/errors#adverts-not-known`, `/errors#source-silent`, `/errors#wynncraft-silent`, `/errors#lookups-used-up`, `/errors#players-not-ready`, `/errors#items-not-ready`, `/errors#nothing-recorded`. */
+  /** What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are `/errors#invalid-request`, `/errors#unknown-number`, `/errors#broken-item`, `/errors#newer-format`, `/errors#unsupported-item`, `/errors#key-needed`, `/errors#key-refused`, `/errors#no-access`, `/errors#secret-key-needed`, `/errors#rules-not-accepted`, `/errors#unknown-territory`, `/errors#unknown-guild`, `/errors#unknown-player`, `/errors#unknown-item`, `/errors#unknown-world`, `/errors#day-not-recorded`, `/errors#unknown-file`, `/errors#unknown-address`, `/errors#read-only`, `/errors#request-unfinished`, `/errors#too-many-requests`, `/errors#request-too-long`, `/errors#server-error`, `/errors#keys-not-checked`, `/errors#adverts-not-known`, `/errors#source-silent`, `/errors#wynncraft-silent`, `/errors#lookups-used-up`, `/errors#players-not-ready`, `/errors#items-not-ready`, `/errors#pictures-busy`, `/errors#nothing-recorded`. */
   type: string
   /** The same for every problem of this type. */
   title: string
@@ -83,6 +85,8 @@ export type TerritoryChange = {
   previousGuild: Guild | null
   /** False when someone else may have held it in between, because that time was not recorded. */
   previousGuildKnown: boolean
+  /** Whether it was the headquarters of `previousGuild`, by the last list before the capture. Null when we don't know: we had no list in the minute before, or weren't recording headquarters yet. */
+  wasHeadquarters: boolean | null
 }
 
 export type Guild = {
@@ -400,11 +404,13 @@ export type SharedItem = {
   /** The average of all `percent`, with one decimal. Null when there are no rolls. */
   overall: number | null
   powders: Array<SharedPowder>
+  /** What its powders do together. Null when they do nothing special, or when the item was shared in version 1, 2 or 3 of the format, which don't say. */
+  powderSpecial: PowderSpecial | null
   /** How often it was rerolled. */
   rerolls: number
   /** The counter of a shiny item. Null for any other. */
   shiny: ShinyCounter | null
-  /** True when what was shared no longer fits the item in our files, such as after a game update. `rolls` and `powders` then only have what still fits. */
+  /** True when what was shared no longer fits the item in our files, such as after a game update. `rolls` still has the numbers that were shared. A roll is only left out when the item no longer has that bonus, or when we can't tell how good the roll was. `powders` only has what still fits. */
   changed: boolean
   /** The version of Wynntils' format that it was shared in, from 1 to 4 today. */
   format: number
@@ -424,6 +430,7 @@ export type GameItem = {
 export type ItemRoll = {
   /** The bonus, by its ID in game-data's `bonuses.json`. */
   bonus: string
+  /** As the player shared it. */
   value: number
   /** How good the roll is, from 0 to 100, with one decimal. */
   percent: number
@@ -435,10 +442,18 @@ export type SharedPowder = {
   tier: number
 }
 
+export type PowderSpecial = {
+  /** `quake`, `chainLightning`, `curse`, `courage` or `windPrison` on a weapon, and `rage`, `killStreak`, `concentration`, `endurance` or `dodge` on armour. New ones can appear, and until we know one, this is null. */
+  id: string | null
+  tier: number
+}
+
 export type ShinyCounter = {
   /** What it counts, by its ID in game-data's `shiny-stats.json`. Null when that file doesn't have it yet. */
   stat: string | null
   amount: number
+  /** How often what it counts was rerolled. Null for version 1 of the format, which doesn't say. */
+  rerolls: number | null
 }
 
 export type MonthList = {
@@ -715,6 +730,8 @@ export type Advert = {
   identified: boolean | null
   /** The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases. */
   rolls: Array<ItemRoll> | null
+  /** True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases. */
+  changed: boolean | null
   /** For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald. */
   price: number
   /** When it was posted, to the minute. */
@@ -745,6 +762,8 @@ export type AdvertWithPlayer = {
   identified: boolean | null
   /** The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases. */
   rolls: Array<ItemRoll> | null
+  /** True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases. */
+  changed: boolean | null
   /** For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald. */
   price: number
   /** When it was posted, to the minute. */

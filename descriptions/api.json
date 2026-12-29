@@ -5,7 +5,7 @@
       "get": {
         "operationId": "getTerritories",
         "summary": "The map, now or at a past moment",
-        "description": "Every territory with the guild that holds it. For the map now, we read Wynncraft's list every 10 seconds, and that list can be 10 seconds old. With caching, a capture shows up here within about 40 seconds.\n\nWe leave out headquarters, treasury and defences. They are in [Wynncraft's own list](https://api.wynncraft.com/v3/guild/list/territory).\n\n`guild.color` is from the map of [Wynntils](https://wynntils.com). You may use it if you credit Wynntils. It is not under the MIT licence.\n\nAnswers may be cached for 10 seconds.",
+        "description": "Every territory with the guild that holds it. For the map now, we read Wynncraft's list every 10 seconds, and that list can be 10 seconds old. With caching, a capture shows up here within about 40 seconds.\n\n`headquarters` is only known for the map now, because we don't record when a guild moves it.\n\nWe leave out treasury, resources and defences. They are in [Wynncraft's own list](https://api.wynncraft.com/v3/guild/list/territory).\n\n`guild.color` is from the map of [Wynntils](https://wynntils.com). You may use it if you credit Wynntils. It is not under the MIT licence.\n\nAnswers may be cached for 10 seconds.",
         "parameters": [
           {
             "in": "query",
@@ -3394,6 +3394,653 @@
         }
       }
     },
+    "/item-pictures/v1/shared": {
+      "get": {
+        "operationId": "drawSharedItem",
+        "summary": "A picture of an item that someone shared from Wynntils",
+        "description": "Send the same characters as to [Shared items](/docs#tag/shared-items), and get a PNG with the item, its rolls, powders and rerolls. It is 1100 px wide, and as high as the item needs, except a Strip, which is always 176 px high. It reads gear, tomes and charms, and refuses everything else with the same errors as Shared items.\n\nThere are three designs, and `design` picks one. Here they are with Signal Flare and made-up rolls:\n\n**`card`**, for one item. You get it without `design`.\n\n![A Card of Signal Flare: the item on the colour of its rarity, and beside it the average roll and a ring for each roll](/assets/pictures/card.png)\n\n**`bars`**, with a bar for each roll and the skill points that the item needs.\n\n![Bars of Signal Flare: the average roll, each roll on its own bar, and the skill points that it needs](/assets/pictures/bars.png)\n\n**`strip`**, one low line for a chat with many items. It doesn't name the bonuses.\n\n![A Strip of Signal Flare: its name, a small bar for each roll and the average roll](/assets/pictures/strip.png)\n\nYou can use this address as the source of an image on a web page. Encode the characters for the URL first, and never send the rest of the message.\n\n**Give the picture a description** for people who can't see it, such as in `alt`. `/shared-items/v1` has what is in it: the name of the item, its rolls and how good each one is.\n\n**It shows scores by [Wynnpool's weights](https://www.wynnpool.com/item/weight)**, which say how good the rolls are for a way to play. Card and Bars have up to four, the best first, and Strip has the best one. About 90 items have any. The weights are the ones of [Item weights](/docs#tag/weights), made by Wynnpool's team, under the [MIT licence](/LICENSE-WYNNPOOL.txt). Name Wynnpool with a link where you show the picture. Without a recent copy of the weights, the picture comes without scores.\n\n**The art in it belongs to Wynncraft**, such as the icons of the items and the letters of their names. Our licence doesn't cover it.\n\nA picture draws what the item says. `changed` in [Shared items](/docs#tag/shared-items) tells whether its numbers still fit today's item.\n\nAn item whose icon we don't have yet gets a plain one of its type. Our API doesn't store or log the item, or who asked for it.\n\nAnswers may be cached for 300 seconds.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "item",
+            "schema": {
+              "type": "string",
+              "description": "The characters of one shared item, 256 at most."
+            },
+            "required": true,
+            "description": "The characters of one shared item, 256 at most."
+          },
+          {
+            "in": "query",
+            "name": "design",
+            "schema": {
+              "default": "card",
+              "description": "How the picture looks.",
+              "type": "string",
+              "enum": [
+                "card",
+                "bars",
+                "strip"
+              ]
+            },
+            "description": "How the picture looks."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              },
+              "ETag": {
+                "required": true,
+                "description": "Send it as `If-None-Match` next time.",
+                "schema": {
+                  "type": "string",
+                  "description": "Send it as `If-None-Match` next time."
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "description": "For how many seconds you may keep this answer, in `max-age`. With `no-cache`, ask again each time.",
+                "schema": {
+                  "type": "string",
+                  "description": "For how many seconds you may keep this answer, in `max-age`. With `no-cache`, ask again each time."
+                }
+              },
+              "Age": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many seconds old this copy already is, when it comes from a cache between us. Take them off `max-age`."
+                }
+              }
+            },
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "We can't read this item. The `type` says whether it is damaged, in a newer format, of a kind that we don't read, or not an item at all.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Our item files have nothing with its name.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from your IP address.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds to wait."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "It's a problem on our side.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "We don't have the item files yet. Or too many pictures are being drawn: wait for the seconds in `Retry-After`.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/item-pictures/v1/{kind}/{id}": {
+      "get": {
+        "operationId": "drawPlainItem",
+        "summary": "A picture of an item as the game has it",
+        "description": "Name a piece of gear, a tome or a charm, and get a PNG with it and with what it can roll. `kind` is `gear`, `tomes` or `charms`. `id` is the item's `id` in `gear.json`, `tomes.json` or `charms.json` of our item files, encoded for a URL, such as `Ascended%20Example` for an ID with a space. An ID isn't always the name that the game shows.\n\nThere are the same three designs as for [a shared item](/docs#tag/item-pictures/GET/item-pictures/v1/shared), and `design` picks one. You get a Card without it. Card and Bars say \"Possible rolls\" above the range of each bonus. Strip has the icon, name, type and level, and nothing about rolls. An item with nothing to roll shows its fixed bonuses. A plain item has no scores by weights.\n\nYou can use this address as the source of an image on a web page. We look for new item files every half hour, so an item from a new game update can be unknown for a while.\n\n**Give the picture a description** for people who can't see it, such as in `alt`. The item files have what is in it.\n\n**The art in it belongs to Wynncraft**, such as the icons of the items and the letters of their names. Our licence doesn't cover it. An item whose icon we don't have yet gets a plain one of its type.\n\nAnswers may be cached for 3600 seconds.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "gear",
+                "tomes",
+                "charms"
+              ],
+              "description": "Which of the item files has it."
+            },
+            "required": true,
+            "description": "Which of the item files has it."
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "string",
+              "description": "The item's `id` in that file, encoded for a URL."
+            },
+            "required": true,
+            "description": "The item's `id` in that file, encoded for a URL."
+          },
+          {
+            "in": "query",
+            "name": "design",
+            "schema": {
+              "default": "card",
+              "description": "How the picture looks.",
+              "type": "string",
+              "enum": [
+                "card",
+                "bars",
+                "strip"
+              ]
+            },
+            "description": "How the picture looks."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              },
+              "ETag": {
+                "required": true,
+                "description": "Send it as `If-None-Match` next time.",
+                "schema": {
+                  "type": "string",
+                  "description": "Send it as `If-None-Match` next time."
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "description": "For how many seconds you may keep this answer, in `max-age`. With `no-cache`, ask again each time.",
+                "schema": {
+                  "type": "string",
+                  "description": "For how many seconds you may keep this answer, in `max-age`. With `no-cache`, ask again each time."
+                }
+              },
+              "Age": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many seconds old this copy already is, when it comes from a cache between us. Take them off `max-age`."
+                }
+              }
+            },
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What you asked for isn't possible. `detail` says why.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Our item files have no item of this kind with this ID.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from your IP address.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds to wait."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "It's a problem on our side.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "We don't have the item files yet. Or too many pictures are being drawn: wait for the seconds in `Retry-After`.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/months/v1": {
       "get": {
         "operationId": "listMonths",
@@ -5885,6 +6532,13 @@
             ],
             "description": "False when the time is the one at which we noticed, because Wynncraft gave none we could use."
           },
+          "headquarters": {
+            "description": "Whether it is the headquarters of `guild` now. Null when we don't know, and always null for a past moment.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "location": {
             "$ref": "#/components/schemas/TerritoryLocation"
           },
@@ -5902,6 +6556,7 @@
           "guildKnown",
           "acquiredAt",
           "exact",
+          "headquarters",
           "location",
           "links"
         ]
@@ -5974,7 +6629,7 @@
         "properties": {
           "type": {
             "type": "string",
-            "description": "What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are `/errors#invalid-request`, `/errors#unknown-number`, `/errors#broken-item`, `/errors#newer-format`, `/errors#unsupported-item`, `/errors#key-needed`, `/errors#key-refused`, `/errors#no-access`, `/errors#secret-key-needed`, `/errors#rules-not-accepted`, `/errors#unknown-territory`, `/errors#unknown-guild`, `/errors#unknown-player`, `/errors#unknown-item`, `/errors#unknown-world`, `/errors#day-not-recorded`, `/errors#unknown-file`, `/errors#unknown-address`, `/errors#read-only`, `/errors#request-unfinished`, `/errors#too-many-requests`, `/errors#request-too-long`, `/errors#server-error`, `/errors#keys-not-checked`, `/errors#adverts-not-known`, `/errors#source-silent`, `/errors#wynncraft-silent`, `/errors#lookups-used-up`, `/errors#players-not-ready`, `/errors#items-not-ready`, `/errors#nothing-recorded`."
+            "description": "What kind of problem it is, for a program to compare. It leads to an explanation. New ones can appear. Now there are `/errors#invalid-request`, `/errors#unknown-number`, `/errors#broken-item`, `/errors#newer-format`, `/errors#unsupported-item`, `/errors#key-needed`, `/errors#key-refused`, `/errors#no-access`, `/errors#secret-key-needed`, `/errors#rules-not-accepted`, `/errors#unknown-territory`, `/errors#unknown-guild`, `/errors#unknown-player`, `/errors#unknown-item`, `/errors#unknown-world`, `/errors#day-not-recorded`, `/errors#unknown-file`, `/errors#unknown-address`, `/errors#read-only`, `/errors#request-unfinished`, `/errors#too-many-requests`, `/errors#request-too-long`, `/errors#server-error`, `/errors#keys-not-checked`, `/errors#adverts-not-known`, `/errors#source-silent`, `/errors#wynncraft-silent`, `/errors#lookups-used-up`, `/errors#players-not-ready`, `/errors#items-not-ready`, `/errors#pictures-busy`, `/errors#nothing-recorded`."
           },
           "title": {
             "type": "string",
@@ -6083,6 +6738,13 @@
           "previousGuildKnown": {
             "type": "boolean",
             "description": "False when someone else may have held it in between, because that time was not recorded."
+          },
+          "wasHeadquarters": {
+            "description": "Whether it was the headquarters of `previousGuild`, by the last list before the capture. Null when we don't know: we had no list in the minute before, or weren't recording headquarters yet.",
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "required": [
@@ -6092,7 +6754,8 @@
           "territory",
           "guild",
           "previousGuild",
-          "previousGuildKnown"
+          "previousGuildKnown",
+          "wasHeadquarters"
         ]
       },
       "Guild": {
@@ -7195,6 +7858,17 @@
               "$ref": "#/components/schemas/SharedPowder"
             }
           },
+          "powderSpecial": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PowderSpecial"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What its powders do together. Null when they do nothing special, or when the item was shared in version 1, 2 or 3 of the format, which don't say."
+          },
           "rerolls": {
             "type": "integer",
             "description": "How often it was rerolled.",
@@ -7213,7 +7887,7 @@
           },
           "changed": {
             "type": "boolean",
-            "description": "True when what was shared no longer fits the item in our files, such as after a game update. `rolls` and `powders` then only have what still fits."
+            "description": "True when what was shared no longer fits the item in our files, such as after a game update. `rolls` still has the numbers that were shared. A roll is only left out when the item no longer has that bonus, or when we can't tell how good the roll was. `powders` only has what still fits."
           },
           "format": {
             "type": "integer",
@@ -7231,6 +7905,7 @@
           "rolls",
           "overall",
           "powders",
+          "powderSpecial",
           "rerolls",
           "shiny",
           "changed",
@@ -7272,7 +7947,8 @@
             "description": "The bonus, by its ID in game-data's `bonuses.json`."
           },
           "value": {
-            "type": "number"
+            "type": "number",
+            "description": "As the player shared it."
           },
           "percent": {
             "type": "number",
@@ -7302,6 +7978,26 @@
           "tier"
         ]
       },
+      "PowderSpecial": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "`quake`, `chainLightning`, `curse`, `courage` or `windPrison` on a weapon, and `rage`, `killStreak`, `concentration`, `endurance` or `dodge` on armour. New ones can appear, and until we know one, this is null.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tier": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "tier"
+        ]
+      },
       "ShinyCounter": {
         "type": "object",
         "properties": {
@@ -7315,11 +8011,20 @@
           "amount": {
             "type": "integer",
             "format": "int64"
+          },
+          "rerolls": {
+            "description": "How often what it counts was rerolled. Null for version 1 of the format, which doesn't say.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
           }
         },
         "required": [
           "stat",
-          "amount"
+          "amount",
+          "rerolls"
         ]
       },
       "MonthList": {
@@ -8430,6 +9135,13 @@
               "$ref": "#/components/schemas/ItemRoll"
             }
           },
+          "changed": {
+            "description": "True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "price": {
             "type": "integer",
             "exclusiveMinimum": 0,
@@ -8448,6 +9160,7 @@
           "item",
           "identified",
           "rolls",
+          "changed",
           "price",
           "postedAt"
         ]
@@ -8535,6 +9248,13 @@
               "$ref": "#/components/schemas/ItemRoll"
             }
           },
+          "changed": {
+            "description": "True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "price": {
             "type": "integer",
             "exclusiveMinimum": 0,
@@ -8556,6 +9276,7 @@
           "item",
           "identified",
           "rolls",
+          "changed",
           "price",
           "postedAt",
           "player"

@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.wynnic"
-version = "0.1.1"
+version = "0.1.2"
 
 val oldestGson = "com.google.code.gson:gson:2.10"
 val newestGson = "com.google.code.gson:gson:2.15.0"

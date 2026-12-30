@@ -29,7 +29,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
+import java.util.function.LongFunction;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -45,13 +49,18 @@ class CasesTest {
         Object call(Client api, List<JsonElement> with);
     }
 
-    /** Each gives a CompletableFuture, or Pages. */
+    private interface Loop {
+        Following begin(Consumer<Object> each, Consumer<Throwable> failed);
+    }
+
+    /** Each gives a CompletableFuture, Pages or a Loop. */
     @SuppressWarnings("deprecation")
     private static final Map<String, Method> METHODS = Map.ofEntries(
             Map.entry("territories.now", (api, with) -> api.territories().now()),
             Map.entry("territories.at", (api, with) -> api.territories().at(Instant.parse(with.get(0).getAsString()))),
             Map.entry("territories.changes", (api, with) -> inPages(api.territories().changes(changesIn(optionsAt(0, with))), optionsAt(0, with))),
             Map.entry("territories.changesSince", (api, with) -> api.territories().changesSince(with.get(0).getAsString(), sinceIn(optionsAt(1, with)))),
+            Map.entry("territories.follow", (api, with) -> (Loop) (each, failed) -> api.territories().follow(with.get(0).getAsString(), sinceIn(optionsAt(1, with)), each, failed)),
             Map.entry("guilds.find", (api, with) -> api.guilds().find(searchIn(with.get(0).getAsJsonObject()))),
             Map.entry("guilds.get", (api, with) -> api.guilds().get(with.get(0).getAsString())),
             Map.entry("guilds.days", (api, with) -> inPages(api.guilds().days(with.get(0).getAsString()), optionsAt(1, with))),
@@ -127,14 +136,22 @@ class CasesTest {
                     : List.of();
             server.expect(requests);
 
-            var api = new Client(settingsIn(client, folder).apiAddress(server.api).dataAddress(server.data), clock::get);
+            // Only a loop that follows captures pauses like this. The clock moves instead.
+            var pauses = new ConcurrentHashMap<Integer, Double>();
+            LongFunction<CompletableFuture<Void>> pause = (milliseconds) -> {
+                pauses.put(server.came.size(), milliseconds / 1000.0);
+                clock.updateAndGet((now) -> now.plusMillis(milliseconds));
+                return CompletableFuture.completedFuture(null);
+            };
+            Supplier<Client> start = () -> new Client(settingsIn(client, folder).apiAddress(server.api).dataAddress(server.data), clock::get, pause);
+            var api = start.get();
             assertSafe(api.toString(), key);
             for (var step : one.getAsJsonArray("calls")) {
                 if (step.isJsonObject() && step.getAsJsonObject().has("pass")) {
                     var seconds = step.getAsJsonObject().get("pass").getAsLong();
                     clock.updateAndGet((now) -> now.plusSeconds(seconds));
                 } else if (step.isJsonObject() && step.getAsJsonObject().has("restart")) {
-                    api = new Client(settingsIn(client, folder).apiAddress(server.api).dataAddress(server.data), clock::get);
+                    api = start.get();
                 } else {
                     callAll(api, atOnce(step), key);
                 }
@@ -147,6 +164,9 @@ class CasesTest {
             for (var index = 0; index < requests.size(); index++) {
                 var after = requests.get(index).after();
                 if (after != null) assertTrue(server.came.get(index).secondsAfter() >= after, "Request " + (index + 1) + " came too early");
+                var allowed = requests.get(index).pause() == null ? List.of(0.0, 0.0) : requests.get(index).pause();
+                var wanted = pauses.getOrDefault(index, 0.0);
+                assertTrue(allowed.get(0) <= wanted && wanted <= allowed.get(1), "The library wanted to wait " + wanted + " seconds before request " + (index + 1));
             }
         }
     }
@@ -173,6 +193,18 @@ class CasesTest {
     private static CompletableFuture<?> resultOf(Object given, JsonObject call) {
         var take = call.has("take") ? call.get("take").getAsInt() : 0;
         var byPage = call.has("byPage") && call.get("byPage").getAsBoolean();
+        if (given instanceof Loop loop) {
+            var pages = new ArrayList<Object>();
+            var result = new CompletableFuture<List<Object>>();
+            var following = new CompletableFuture<Following>();
+            following.complete(loop.begin((page) -> {
+                pages.add(page);
+                if (pages.size() < take || take == 0) return;
+                following.join().close();
+                result.complete(pages);
+            }, result::completeExceptionally));
+            return result;
+        }
         if (!(given instanceof Pages<?, ?> pages)) {
             assertTrue(take == 0 && !byPage, "This call has no pages");
             return assertInstanceOf(CompletableFuture.class, given);
@@ -364,7 +396,7 @@ class CasesTest {
         if (one.has("client")) allowOnly(one.getAsJsonObject("client"), "key", "program", "longestWait", "timeout", "moreTries", "folder");
         for (var element : one.has("requests") ? one.getAsJsonArray("requests") : new JsonArray()) {
             var request = element.getAsJsonObject();
-            allowOnly(request, "to", "path", "query", "headers", "after", "answer");
+            allowOnly(request, "to", "path", "query", "headers", "after", "pause", "answer");
             if (request.has("to")) assertTrue(Set.of("api", "data", "elsewhere").contains(request.get("to").getAsString()));
             allowOnly(request.getAsJsonObject("answer"), "status", "headers", "body", "text", "base64", "delay", "drop");
         }

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The explanation of `guilds.days` was wrong about `xp`. It is only the progress within the current level, so subtract two days only if `level` stayed the same.
+- After an empty page, a loop over `changes_since` waits 11 to 12 seconds, or longer if the API says so. Before, it was 10 seconds, and the loop could get the same empty page from memory.
 
 ## 0.1.3 - 2026-12-30
 

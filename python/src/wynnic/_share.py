@@ -10,6 +10,9 @@ from typing import Any, NamedTuple
 stopping: ContextVar[Future[None]] = ContextVar("stopping", default=Future())
 """Set this to a future of your own around a call. Once that is done, the call ends with `Stopped`, wherever it waits."""
 
+kept_until: ContextVar[float] = ContextVar("kept_until", default=0)
+"""Until when the last answer here is given from memory, in seconds since 1970."""
+
 
 class Stopped(BaseException):
     """Whoever asked doesn't want the answer any more. Like `KeyboardInterrupt`, it is no `Exception`, so nothing tries again after it."""

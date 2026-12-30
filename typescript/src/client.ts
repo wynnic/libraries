@@ -1,4 +1,5 @@
 import { DATA_ADDRESS } from './about.ts'
+import { pause, type Call } from './ask.ts'
 import { pngOf, sha256, textOf } from './bytes.ts'
 import { Files, Store } from './files.ts'
 import type {
@@ -8,6 +9,9 @@ import type {
 } from './live-types.ts'
 import { Pages, type Some } from './pages.ts'
 import { requests, type Get, type Query, type Settings } from './request.ts'
+
+/** Seconds before `follow` asks again after an empty page, at the least. */
+const BETWEEN_ASKING = 10
 
 const NO_KEY = "This needs a key of your project: new Client({ key }). Create one in the developer panel, in your project's Data tab."
 
@@ -152,6 +156,27 @@ class Territories {
    */
   changesSince(place: string, only: Captures & Pick<Some, 'limit'> = {}): Promise<TerritoryChangePage & { next: string }> {
     return this.#get('/territories/v1/changes', { ...only, since: place })
+  }
+
+  /**
+   * Every page that came after a place, and then each new one, without an end. It asks and waits as `changesSince` says, so a page can be empty.
+   * Save the `next` of a page once you are done with it, and go on from there after a restart. If your program ends before that, the same page comes again.
+   * An error ends the loop. Begin a new one then, from your place, or from the map now if we don't know that place any more.
+   * `api.with({ signal })` stops it, also while it waits. Run one loop on your server, and not one for each visitor of a web page.
+   */
+  async *follow(place: string, only: Captures & {
+    /** The most captures in one page, up to 1000. */
+    limit?: number
+  } = {}): AsyncGenerator<TerritoryChangePage & { next: string }, void, undefined> {
+    for (;;) {
+      const call: Call = { seconds: 0 }
+      const page = await this.#get<TerritoryChangePage & { next: string }>('/territories/v1/changes', { ...only, since: place }, undefined, call)
+      place = page.next
+      const isEmpty = !page.data.length
+      yield page
+      // Any earlier, and it could get the same empty page from memory.
+      if (isEmpty) await pause(Math.max(BETWEEN_ASKING, ((call.keptUntil ?? 0) - Date.now()) / 1000) + 1 + Math.random(), call.signal)
+    }
   }
 }
 

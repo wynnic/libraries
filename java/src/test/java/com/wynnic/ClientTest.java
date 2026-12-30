@@ -12,9 +12,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.net.ProxySelector;
+import java.net.ServerSocket;
 import java.net.SocketAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -23,6 +25,8 @@ import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
@@ -187,6 +191,69 @@ class ClientTest {
         clientHere().territories().changes().forEach((change) -> { throw mine; }).whenComplete((nothing, failure) -> error.complete(failure));
         assertSame(mine, error.join());
         assertEquals(2, server.came.size());
+    }
+
+    @Test
+    void closingALoopThatFollowsCapturesEndsItWhereverItIs() throws Exception {
+        var page = StandIn.answer(200, null, "{\"data\":[{\"id\":\"1\"}],\"next\":\"1\"}");
+        var empty = StandIn.answer(200, null, "{\"data\":[],\"next\":\"1\"}");
+        var slow = new StandIn.Answer(200, null, null, "{}", null, 5.0, null);
+        var atALimit = StandIn.answer(429, Map.of("Retry-After", "1"), "");
+        for (var answers : List.of(List.of(empty), List.of(page, slow), List.of(page, atALimit))) {
+            server.came.clear();
+            server.expect(answers.stream().map((answer) -> new StandIn.Request(null, "", null, null, null, answer)).toList());
+            var pauses = new ArrayList<CompletableFuture<Void>>();
+            var api = new Client(new Settings().apiAddress(server.api).longestWait(Duration.ofSeconds(60)), Instant::now, (milliseconds) -> {
+                pauses.add(Asker.pause(milliseconds));
+                return pauses.get(0);
+            });
+            var heard = new ArrayList<Object>();
+            var following = api.territories().follow("latest", heard::add, heard::add);
+            Thread.sleep(300);
+            following.close();
+            following.close();
+            Thread.sleep(1200);
+            assertEquals(1, heard.size(), "After it is closed, there is no page and no error");
+            assertEquals(answers.size(), server.came.size());
+            assertTrue(pauses.stream().allMatch(CompletableFuture::isDone));
+        }
+    }
+
+    @Test
+    void closingALoopThatFollowsCapturesEndsItsRequest() throws Exception {
+        try (var listening = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
+            var api = new Client(new Settings().apiAddress("http://127.0.0.1:" + listening.getLocalPort()));
+            var following = api.territories().follow("latest", (page) -> {}, (error) -> {});
+            try (var connection = listening.accept()) {
+                connection.setSoTimeout(5000);
+                connection.getInputStream().read();
+                following.close();
+                // There is only an end to what comes if the library closes the connection.
+                connection.getInputStream().readAllBytes();
+            }
+        }
+    }
+
+    @Test
+    void anErrorEndsALoopThatFollowsCapturesAndIsNeverLost() throws Exception {
+        server.always(StandIn.answer(200, null, "{\"data\":[{\"id\":\"1\"}],\"next\":\"1\"}"));
+        var mine = new IllegalStateException("mine");
+        var error = new CompletableFuture<Throwable>();
+        clientHere().territories().follow("latest", (page) -> { throw mine; }, error::complete);
+        assertSame(mine, error.get(5, TimeUnit.SECONDS));
+        Thread.sleep(100);
+        assertEquals(1, server.came.size());
+        assertThrows(NullPointerException.class, () -> clientHere().territories().follow(null, (page) -> {}, (failure) -> {}));
+    }
+
+    @Test
+    void aCallRightAfterTheOnlyOneWasCancelledAsksAgain() {
+        server.always(StandIn.answer(200, KEPT, "{\"data\":{\"name\":\"Aequitas\"}}"));
+        var api = clientHere();
+        for (var guild = 0; guild < 100; guild++) {
+            api.guilds().get("" + guild).cancel(true);
+            assertEquals("Aequitas", api.guilds().get("" + guild).join().name());
+        }
     }
 
     @Test

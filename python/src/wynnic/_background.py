@@ -1,4 +1,6 @@
 import asyncio
+import random
+import time
 from collections.abc import AsyncIterator, Awaitable, Callable, Generator
 from concurrent.futures import Future
 from contextvars import copy_context
@@ -8,13 +10,13 @@ from typing import Any, Generic, Self, TypeVar
 
 from ._client import ChangesSince
 from ._pages import Item, Page, Pages
-from ._share import Stopped, stopping, wait_for
+from ._share import Stopped, kept_until, stopping, wait_for
 
 Answer = TypeVar("Answer")
 Plain = TypeVar("Plain")
 
 BETWEEN_ASKING = 10
-"""Seconds before `changes_since` asks again after an empty page."""
+"""Seconds before `changes_since` asks again after an empty page, at the least."""
 
 
 class Background:
@@ -129,8 +131,13 @@ class AsyncChangesSince(Awaitable[ChangesSince]):
     async def __aiter__(self) -> AsyncIterator[ChangesSince]:
         place = self._place
         while True:
-            page = await self._background.run(partial(self._ask, place))
+            page, until = await self._background.run(partial(self._ask_for_loop, place))
             yield page
             place = page["next"]
             if not page["data"]:
-                await self._background.run(partial(wait_for, Future(), BETWEEN_ASKING))
+                # Any earlier, and it could get the same empty page from memory.
+                seconds = max(BETWEEN_ASKING, until - time.time()) + random.uniform(1, 2)
+                await self._background.run(partial(wait_for, Future(), seconds))
+
+    def _ask_for_loop(self, place: str) -> tuple[ChangesSince, float]:
+        return self._ask(place), kept_until.get()

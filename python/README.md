@@ -92,7 +92,7 @@ async def played(interaction: discord.Interaction, name: str) -> None:
 bot.run("the token of your bot")
 ```
 
-Read pages with `async for`. `async for page in api.territories.changes_since(place)` gives every later page too, without an end: save the `next` of each. A call that you cancel ends at once, and `await api.close()` or `async with` ends all of them.
+Read pages with `async for`. `async for page in api.territories.changes_since(place)` gives every later page too, without an end, and waits when there is nothing new. Save the `next` of a page once you are done with it, and go on from there after a restart. If your program ends before that, the same page comes again. An error ends the loop: begin a new one from your place, or from the map now if the `type` is `/errors#unknown-number`, because captures may be missing then. Run one loop on your server, and not one for each visitor of a web page. A call that you cancel ends at once, and `await api.close()` or `async with` ends all of them.
 
 ## Errors and settings
 

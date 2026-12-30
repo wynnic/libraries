@@ -1,6 +1,6 @@
 package com.wynnic;
 
-/** Which captures to give in {@link Territories#changesSince}. Leave out what you don't need. */
+/** Which captures to give in {@link Territories#changesSince} and {@link Territories#follow}. Leave out what you don't need. */
 public final class SinceSearch {
     String territory;
     String guild;

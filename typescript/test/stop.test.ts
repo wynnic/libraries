@@ -64,6 +64,23 @@ test('a signal stops a loop over pages', async (t) => {
   assert.equal(server.came.length, 2)
 })
 
+for (const [when, answers, asked, pages] of [
+  ['waits after an empty page', [{ body: { data: [], next: '2' } }], 1, 1],
+  ['asks', [{ body: { data: [{}], next: '2' } }, { body: {}, delay: 1 }], 2, 1],
+  ['asks for the first page', [{ body: {}, delay: 1 }], 1, 0],
+] as const)
+  test(`a signal stops a loop that follows captures while it ${when}, and nothing goes on`, async (t) => {
+    const { server, api, came } = await start(t, [...answers])
+    const before = timers()
+    const places: string[] = []
+    await stops(async (api) => { for await (const { next } of api.territories.follow('latest')) places.push(next) }, api, came(asked))
+    await sleep(20)
+    // The stand-in has a timer of its own for a slow answer.
+    assert.ok(timers() - before <= answers.filter((one) => 'delay' in one).length)
+    assert.equal(places.length, pages)
+    assert.equal(server.came.length, asked)
+  })
+
 test('a signal stops a data file, and nothing older is given or remembered instead', async (t) => {
   const file = { text: '[]' }
   for (const [answers, asked] of [[[AT_A_LIMIT, MANIFEST, file], 1], [[MANIFEST, AT_A_LIMIT, file], 2]] as const) {

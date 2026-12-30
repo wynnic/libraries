@@ -28,7 +28,8 @@ class AsyncClient(Closes):
 '''
 
 FOLLOW = """        `await` gives this one page. `async for` gives it and all later pages, and does the asking and the waiting.
-        An error ends the loop. Begin a new one then, from your place.
+        Save the `next` of a page once you are done with it, and go on from there after a restart. If your program ends before that, the same page comes again.
+        An error ends the loop. Begin a new one then, from your place, or from the map now if we don't know that place any more. Run one loop on your server, and not one for each visitor of a web page.
 """
 
 

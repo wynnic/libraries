@@ -9,6 +9,7 @@ export type ExpectedRequest = {
   query?: Record<string, string>
   headers?: Record<string, string | null>
   after?: number
+  pause?: [from: number, to: number]
   answer: Answer
 }
 
@@ -18,7 +19,7 @@ const NAMELESS = 'node'
 /** Listens at three addresses and answers the first request with the first answer, and so on. */
 export async function standIn() {
   let expected: ExpectedRequest[] = []
-  const came: Omit<ExpectedRequest, 'answer' | 'after'>[] = []
+  const came: Omit<ExpectedRequest, 'answer' | 'after' | 'pause'>[] = []
   /** Seconds between each request and the one before it. */
   const waits: number[] = []
   let last = performance.now()

@@ -20,6 +20,8 @@ export type Call = {
   seconds: number
   /** Ends it, wherever it waits. */
   signal?: AbortSignal
+  /** Until when its answer is given from memory, once it has one that is kept. */
+  keptUntil?: number
 }
 /** `keeps: false` leaves the answer out of memory here, for a caller that keeps it itself. */
 export type Ask = <Answer>(url: string, read: Read<Answer>, call?: Call, keeps?: boolean) => Promise<Answer>
@@ -79,7 +81,7 @@ function unlessStopped<Answer>(answer: Promise<Answer>, signal?: AbortSignal): P
   })
 }
 
-async function pause(seconds: number, signal?: AbortSignal) {
+export async function pause(seconds: number, signal?: AbortSignal) {
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
     await unlessStopped(new Promise<void>((done) => { timer = setTimeout(done, seconds * 1000) }), signal)
@@ -102,14 +104,20 @@ export function asker(headers: Record<string, string>, { longestWait = 60, timeo
   return async <Answer>(url: string, read: Read<Answer>, call: Call = { seconds: 0 }, keeps = true) => {
     call.signal?.throwIfAborted()
     const before = kept.get(url)
-    if (before && Date.now() < before.until) return before.answer as Answer
+    const answer = before && Date.now() < before.until ? before.answer : await requestFor(url, read, call, keeps, before).join(call)
+    call.keptUntil = kept.get(url)?.until
+    return answer as Answer
+  }
+
+  /** The one that is underway, or a new one. */
+  function requestFor(url: string, read: Read<unknown>, call: Call, keeps: boolean, before?: Kept): Underway<unknown> {
     const asking = underway.get(url)
-    if (asking && !asking.isStopped) return asking.join(call) as Promise<Answer>
+    if (asking && !asking.isStopped) return asking
     const mine: Underway<unknown> = new Underway((call) => askUntilAnswered(url, read, call, before)
       .then((answer) => (keeps || kept.delete(url), answer))
       .finally(() => { if (underway.get(url) === mine) underway.delete(url) }), call)
     underway.set(url, mine)
-    return mine.join(call) as Promise<Answer>
+    return mine
   }
 
   async function askUntilAnswered(url: string, read: Read<unknown>, call: Call, before?: Kept): Promise<unknown> {

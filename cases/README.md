@@ -49,17 +49,18 @@ Every dataset of the API has a case with an ordinary answer and with all that it
 | `query` | The whole query, decoded. The order doesn't matter. None if left out |
 | `headers` | Only the headers to compare. `null`: the library doesn't send it. What an HTTP client adds by itself, such as its own `User-Agent`, counts as not sent |
 | `after` | It comes at least this many seconds after the request before it. This shows that the library waited |
+| `pause` | Only for `territories.follow`: the library wants to wait before this request, at least the first number of seconds and at most the second. The runner writes down how long, moves its clock that far, and doesn't wait. Without `pause`, the request comes at once |
 | `answer` | `status` (200 if left out), `headers`, and `body` for JSON, `text` for exact text, or `base64` for exact bytes, such as a compressed file. `body` has the `Content-Type` `application/json` unless `headers` says otherwise. `"drop": true` closes the connection without an answer. `delay`: seconds before the stand-in answers |
 
 **A call**
 
 | Field | Meaning |
 |---|---|
-| `call` | Subject and method as in TypeScript. Other languages change the spelling, so `changesSince` is `changes_since` in Python |
+| `call` | Subject and method as in TypeScript. Other languages change the spelling, so `changesSince` is `changes_since` in Python. There, `territories.follow` is an `async for` over `changes_since`, which only the async client has |
 | `with` | The arguments in order. A time is text here. An object is a set of named arguments. Only `itemPictures.advert` takes an object as it is: an advert as the API gives it if it has an `id`, and otherwise one that a program made |
 | `gives` | The result. Compare only the fields that are named, at every depth. Lists must have the same length. `null` means null. Bytes, such as a picture, are written in base64 |
 | `fails` | `error` is `api` (an answer that says no), `limit` (a kind of `api`: 429, or 503 with `/errors#lookups-used-up`), `no-answer`, `busy` (only for lookups in Java, in place of `limit`, `no-answer` and any status from 500 on), or `no-key` (refused before anything is sent: the language's usual error for a wrong argument or state, whose message says `needs a key`). Compare the fields that are named: `type`, `status`, `detail`, `requestId`, and `seconds`, which is how long to wait and null if the answer didn't say. `busy` only has `seconds` and `address`, which is where Wynncraft answers the same |
-| `take` | Only for a method whose results come in pages. Stop after this many. Without it, read all of them. `gives` is a list either way |
+| `take` | Only for a method whose results come in pages. Stop after this many. Without it, read all of them. `gives` is a list either way. `territories.follow` has no end, so it needs this or `fails`, and it counts whole pages |
 | `byPage` | `true`, also only for such a method: read whole pages, so `gives` is a list of pages |
 | `within` | The result comes in fewer seconds than this. This shows that an error came at once |
 

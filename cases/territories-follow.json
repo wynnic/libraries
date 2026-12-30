@@ -1,0 +1,260 @@
+{
+  "about": "A loop that follows captures asks again at once after a page with captures. After an empty one it waits 11 to 12 seconds, or longer if the answer can be kept for longer. Then the request always reaches the API.",
+  "requests": [
+    {
+      "path": "/territories/v1/changes",
+      "query": {
+        "since": "latest"
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=10",
+          "ETag": "\"a\""
+        },
+        "body": {
+          "data": [],
+          "next": "3884",
+          "recorded": [
+            {
+              "startedAt": "2026-12-25T02:17:35.000Z",
+              "endedAt": "2026-12-26T21:45:34.000Z"
+            }
+          ],
+          "recordingStartedAt": "2026-12-25T02:17:35.000Z"
+        }
+      }
+    },
+    {
+      "path": "/territories/v1/changes",
+      "query": {
+        "since": "3884"
+      },
+      "pause": [
+        11,
+        12
+      ],
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=10",
+          "ETag": "\"b\""
+        },
+        "body": {
+          "data": [
+            {
+              "id": "3885",
+              "at": "2026-12-26T19:38:33.336Z",
+              "exact": true,
+              "territory": "Ragni",
+              "guild": {
+                "uuid": "77fe2851-1e3b-4b78-9a95-6295f1ead642",
+                "name": "Polish Hussars",
+                "prefix": "PLHR"
+              },
+              "previousGuild": null,
+              "previousGuildKnown": true
+            },
+            {
+              "id": "3886",
+              "at": "2026-12-26T19:38:33.336Z",
+              "exact": true,
+              "territory": "Ragni",
+              "guild": {
+                "uuid": "77fe2851-1e3b-4b78-9a95-6295f1ead642",
+                "name": "Polish Hussars",
+                "prefix": "PLHR"
+              },
+              "previousGuild": null,
+              "previousGuildKnown": true
+            }
+          ],
+          "next": "3886",
+          "recorded": [
+            {
+              "startedAt": "2026-12-25T02:17:35.000Z",
+              "endedAt": "2026-12-26T21:45:34.000Z"
+            }
+          ],
+          "recordingStartedAt": "2026-12-25T02:17:35.000Z"
+        }
+      }
+    },
+    {
+      "path": "/territories/v1/changes",
+      "query": {
+        "since": "3886"
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=10",
+          "ETag": "\"c\""
+        },
+        "body": {
+          "data": [
+            {
+              "id": "3887",
+              "at": "2026-12-26T19:38:33.336Z",
+              "exact": true,
+              "territory": "Ragni",
+              "guild": {
+                "uuid": "77fe2851-1e3b-4b78-9a95-6295f1ead642",
+                "name": "Polish Hussars",
+                "prefix": "PLHR"
+              },
+              "previousGuild": null,
+              "previousGuildKnown": true
+            }
+          ],
+          "next": "3887",
+          "recorded": [
+            {
+              "startedAt": "2026-12-25T02:17:35.000Z",
+              "endedAt": "2026-12-26T21:45:34.000Z"
+            }
+          ],
+          "recordingStartedAt": "2026-12-25T02:17:35.000Z"
+        }
+      }
+    },
+    {
+      "path": "/territories/v1/changes",
+      "query": {
+        "since": "3887"
+      },
+      "headers": {
+        "If-None-Match": null
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=10",
+          "ETag": "\"d\""
+        },
+        "body": {
+          "data": [],
+          "next": "3887",
+          "recorded": [
+            {
+              "startedAt": "2026-12-25T02:17:35.000Z",
+              "endedAt": "2026-12-26T21:45:34.000Z"
+            }
+          ],
+          "recordingStartedAt": "2026-12-25T02:17:35.000Z"
+        }
+      }
+    },
+    {
+      "path": "/territories/v1/changes",
+      "query": {
+        "since": "3887"
+      },
+      "headers": {
+        "If-None-Match": "\"d\""
+      },
+      "pause": [
+        11,
+        12
+      ],
+      "answer": {
+        "status": 304,
+        "headers": {
+          "Cache-Control": "public, max-age=30",
+          "ETag": "\"d\""
+        },
+        "text": ""
+      }
+    },
+    {
+      "path": "/territories/v1/changes",
+      "query": {
+        "since": "3887"
+      },
+      "headers": {
+        "If-None-Match": "\"d\""
+      },
+      "pause": [
+        30,
+        32
+      ],
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=10",
+          "ETag": "\"e\""
+        },
+        "body": {
+          "data": [
+            {
+              "id": "3888",
+              "at": "2026-12-26T19:38:33.336Z",
+              "exact": true,
+              "territory": "Ragni",
+              "guild": {
+                "uuid": "77fe2851-1e3b-4b78-9a95-6295f1ead642",
+                "name": "Polish Hussars",
+                "prefix": "PLHR"
+              },
+              "previousGuild": null,
+              "previousGuildKnown": true
+            }
+          ],
+          "next": "3888",
+          "recorded": [
+            {
+              "startedAt": "2026-12-25T02:17:35.000Z",
+              "endedAt": "2026-12-26T21:45:34.000Z"
+            }
+          ],
+          "recordingStartedAt": "2026-12-25T02:17:35.000Z"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "territories.follow",
+      "with": [
+        "latest"
+      ],
+      "take": 6,
+      "gives": [
+        {
+          "data": [],
+          "next": "3884"
+        },
+        {
+          "data": [
+            {
+              "id": "3885"
+            },
+            {
+              "id": "3886"
+            }
+          ],
+          "next": "3886"
+        },
+        {
+          "data": [
+            {
+              "id": "3887"
+            }
+          ],
+          "next": "3887"
+        },
+        {
+          "data": [],
+          "next": "3887"
+        },
+        {
+          "data": [],
+          "next": "3887"
+        },
+        {
+          "data": [
+            {
+              "id": "3888"
+            }
+          ],
+          "next": "3888"
+        }
+      ]
+    }
+  ]
+}

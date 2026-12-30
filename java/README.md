@@ -61,7 +61,7 @@ Mod sites want to know what a mod sends. Put this on your page, with your own re
 
 | Method | What you get | Address |
 |---|---|---|
-| `territories().now()`, `territories().at(time)`, `territories().changes(new ChangeSearch()…)`, `territories().changesSince(place)` | Who holds each territory, now or at a moment. Captures, newest first, in pages. `changesSince(place)` gives one page of what came after a place | `/territories/v1`, `/territories/v1/changes` |
+| `territories().now()`, `territories().at(time)`, `territories().changes(new ChangeSearch()…)`, `territories().changesSince(place)`, `territories().follow(place, each, failed)` | Who holds each territory, now or at a moment. Captures, newest first, in pages. One page of what came after a place. Each new capture, in a loop without an end | `/territories/v1`, `/territories/v1/changes` |
 | `guilds().find(new GuildSearch()…)`, `guilds().get(uuid)`, `guilds().days(uuid)`, `guilds().onDay(day)` | A list, because several guilds can fit. One guild with its earlier names. Its totals for each day, in pages. The totals of all guilds on one day | `/guilds/v1`, `/guilds/v1/{uuid}`, `/guilds/v1/{uuid}/days`, `/guilds/v1/days/{day}` |
 | `guilds().members(uuid)`, `players().find(name)`, `players().get(uuid)`, `players().characters(uuid)` | With a key: a guild now, and its members. A list, because several players can have had a name. One player. Their characters | `/guilds/v1/{uuid}/members`, `/players/v1`, `/players/v1/{uuid}`, and `/characters` after it |
 | `worlds().now()`, `worlds().hours(new HourSearch()…)`, `worlds().runs(world)` | Worlds with their age and players. In pages: players in each hour, and when each world was seen | `/worlds/v1`, and `/hours` or `/runs` after it |
@@ -78,8 +78,9 @@ A file is fetched once for each version, and compared with the SHA-256 in the ma
 
 **An advert can be for several items.** Read its `priceFor()` before you show its `price()`: `one` means that it is for each of them, and `all` that it is for all of its `amount()` together. Both are null when it is open to offers. `api.itemPictures().advert(advert)` draws it. One of your own is a `new AdvertToDraw()` with an item or a shared item, a `type`, and a `priceKind`, or `done()` once it is sold or found.
 
-**Results in pages** come with `toList()`, or one by one with `forEach`, which loads the next page when it needs it. `forEachWhile` stops when you give `false`, and `forEachPage` gives whole pages, which can also say which times were recorded. **To miss no capture,** save the `next` of `changesSince` and go on from there, also after a restart:
+**To miss no capture,** use `var following = api.territories().follow(place, page -> …, error -> …)`. Your first function gets whole pages, one after the other and on another thread, and the library asks for the next one and waits when there is nothing new. Begin with the `since` of the map now, or with `latest`. Save `page.next()` once you are done with a page, and go on from there after a restart. If your program ends before that, the same page comes again. An error ends the loop, and your second function gets it: begin a new one from your place, or from the map now if the `type()` is `/errors#unknown-number`, because captures may be missing then. `following.close()` ends it too. Run one loop on your server, and not one for each visitor of a web page.
 
+**Results in pages** come with `toList()`, or one by one with `forEach`, which loads the next page when it needs it. `forEachWhile` stops when you give `false`, and `forEachPage` gives whole pages, which can also say which times were recorded:
 ```java
 var week = new ChangeSearch().territory("Ragni").guild("77fe2851-1e3b-4b78-9a95-6295f1ead642").from(Instant.parse("2026-12-25T00:00:00Z")).to(Instant.parse("2027-01-01T00:00:00Z"));
 new Client().territories().changes(week).forEach(change -> System.out.println(change.at() + " " + change.territory())).join();
@@ -88,7 +89,6 @@ new Client().territories().changes(week).forEach(change -> System.out.println(ch
 ## Errors and settings
 
 A call fails with an `ApiException` when the answer says no. It has `type()`, `status()`, `detail()`, `requestId()`, and `seconds()` if you should wait. `LimitException` is the kind for a limit. A `NoAnswerException` means that nothing readable came back. `join()` puts them inside a `CompletionException`, and so does every step after the first that you add to a call.
-
 ```java
 var api = new Client(new Settings().program("my-bot/1.0").longestWait(Duration.ofSeconds(5)).timeout(Duration.ofSeconds(10)));
 api.guilds().onDay("2026-12-01").whenComplete((day, error) -> {

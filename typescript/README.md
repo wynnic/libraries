@@ -26,7 +26,7 @@ Open data needs no key. Make one client and use it everywhere. It keeps answers 
 | `territories.now()` | Who holds each territory | `/territories/v1` |
 | `territories.at(time)` | Who held each one at a moment | `/territories/v1?at=` |
 | `territories.changes({ from, to, territory, guild })` | Captures, newest first. In pages | `/territories/v1/changes` |
-| `territories.changesSince(place, { territory, guild })` | One page of what came after a place | `/territories/v1/changes?since=` |
+| `territories.follow(place, { territory, guild })`, `territories.changesSince(place, { territory, guild })` | Each new capture in a loop without an end, or one page of what came after a place | `/territories/v1/changes?since=` |
 | `guilds.find({ prefix, name })` | A list, because several guilds can fit | `/guilds/v1` |
 | `guilds.get(uuid)` | One guild with its earlier names | `/guilds/v1/{uuid}` |
 | `guilds.days(uuid)`, `guilds.onDay(day)` | Its totals for each day, in pages. The totals of all guilds on one day | `/guilds/v1/{uuid}/days`, `/guilds/v1/days/{day}` |
@@ -62,7 +62,7 @@ A file is fetched once for each version, and compared with the SHA-256 in the ma
 
 **An advert can be for several items.** Read its `priceFor` before you show its `price`: `one` means that it is for each of them, and `all` that it is for all of its `amount` together. Both are `null` when it is open to offers. `await api.itemPictures.advert(advert)` draws it. One of your own needs an `item` or a `sharedItem`, a `type`, and a `priceKind`, or `done: true` once it is sold or found.
 
-**To miss no capture,** pass the `since` of the map now, or `latest`, to `changesSince` and save the `next` that you get. Pass that the next time.
+**To miss no capture,** use `for await (const page of api.territories.follow(place))`. It gives whole pages, asks for the next one and waits when there is nothing new. Begin with the `since` of the map now, or with `latest`. Save `page.next` once you are done with a page, and go on from there after a restart. If your program ends before that, the same page comes again. An error ends the loop: begin a new one from your place, or from the map now if the `type` is `/errors#unknown-number`, because captures may be missing then. Run one loop on your server, and not one for each visitor of a web page.
 
 ## Players and guild members
 

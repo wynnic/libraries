@@ -44,6 +44,13 @@
       "fails": {
         "error": "no-key"
       }
+    },
+    {
+      "call": "adverts.nowWithPlayers",
+      "with": [],
+      "fails": {
+        "error": "no-key"
+      }
     }
   ]
 }

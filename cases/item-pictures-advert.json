@@ -1,0 +1,525 @@
+{
+  "about": "The picture of an advert as adverts.now gives it: ten of them, each with the address that the API's own tests expect. The first one again is kept, and so is the one from adverts.nowWithPlayers, because nothing about the player is sent.",
+  "requests": [
+    {
+      "path": "/item-pictures/v1/ingredients/Doom%20Stone",
+      "query": {
+        "design": "advert",
+        "type": "sell",
+        "priceKind": "fixed",
+        "amount": "64",
+        "split": "true",
+        "reserved": "20",
+        "price": "212"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/ingredients/Doom%20Stone",
+      "query": {
+        "design": "advert",
+        "type": "sell",
+        "priceKind": "fixed",
+        "amount": "64",
+        "split": "true",
+        "reserved": "64",
+        "price": "212"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/ingredients/Doom%20Stone",
+      "query": {
+        "design": "advert",
+        "type": "sell",
+        "priceKind": "fixed",
+        "amount": "1",
+        "split": "true",
+        "reserved": "0",
+        "price": "212"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/ingredients/Doom%20Stone",
+      "query": {
+        "design": "advert",
+        "type": "sell",
+        "priceKind": "open",
+        "amount": "64",
+        "split": "false",
+        "reserved": "0"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/ingredients/Doom%20Stone",
+      "query": {
+        "design": "advert",
+        "type": "sell",
+        "priceKind": "fixed",
+        "amount": "64",
+        "split": "false",
+        "reserved": "64",
+        "price": "13568"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/shared",
+      "query": {
+        "design": "advert",
+        "type": "sell",
+        "priceKind": "fixed",
+        "amount": "1",
+        "split": "false",
+        "reserved": "0",
+        "price": "8192",
+        "item": "\udb80\udc00\udb80\udd00\udb80\ude57\udb98\udd72\udb9c\udc00\udb80\udf09\udb80\udc45\udb92\udf11\udb93\udf22\udb96\udc18\udb9c\udc19\udb92\udd17\udb91\ude04\udb9d\udd51\udb9f\ude26\udb99\udd04\udb80\udf00\udb81\udd03\udbff\udffe"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "private, max-age=300"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/shared",
+      "query": {
+        "design": "advert",
+        "type": "sell",
+        "priceKind": "open",
+        "amount": "1",
+        "split": "false",
+        "reserved": "1",
+        "item": "\udb80\udc00\udb80\udd00\udb80\ude57\udb98\udd72\udb9c\udc00\udb80\udf09\udb80\udc45\udb92\udf11\udb93\udf22\udb96\udc18\udb9c\udc19\udb92\udd17\udb91\ude04\udb9d\udd51\udb9f\ude26\udb99\udd04\udb80\udf00\udb81\udd03\udbff\udffe"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "private, max-age=300"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/gear/Warp",
+      "query": {
+        "design": "advert",
+        "type": "sell",
+        "priceKind": "negotiable",
+        "amount": "9999",
+        "split": "true",
+        "reserved": "0",
+        "price": "8192"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/gear/Warp",
+      "query": {
+        "design": "advert",
+        "type": "buy",
+        "priceKind": "negotiable",
+        "amount": "3",
+        "split": "false",
+        "reserved": "0",
+        "price": "8192"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/ingredients/Doom%20Stone",
+      "query": {
+        "design": "advert",
+        "type": "buy",
+        "priceKind": "fixed",
+        "amount": "64",
+        "split": "false",
+        "reserved": "64",
+        "price": "212"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "id": "00000000000000000000000000000000",
+          "type": "sell",
+          "item": {
+            "kind": "ingredients",
+            "id": "Doom Stone",
+            "name": "Doom Stone"
+          },
+          "identified": null,
+          "rolls": null,
+          "changed": null,
+          "sharedItem": null,
+          "priceKind": "fixed",
+          "price": 212,
+          "priceFor": "one",
+          "amount": 64,
+          "split": true,
+          "reserved": 20,
+          "postedAt": "2026-12-27T18:03:00.000Z"
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "id": "00000000000000000000000000000001",
+          "type": "sell",
+          "item": {
+            "kind": "ingredients",
+            "id": "Doom Stone",
+            "name": "Doom Stone"
+          },
+          "identified": null,
+          "rolls": null,
+          "changed": null,
+          "sharedItem": null,
+          "priceKind": "fixed",
+          "price": 212,
+          "priceFor": "one",
+          "amount": 64,
+          "split": true,
+          "reserved": 64,
+          "postedAt": "2026-12-27T18:03:00.000Z"
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "id": "00000000000000000000000000000002",
+          "type": "sell",
+          "item": {
+            "kind": "ingredients",
+            "id": "Doom Stone",
+            "name": "Doom Stone"
+          },
+          "identified": null,
+          "rolls": null,
+          "changed": null,
+          "sharedItem": null,
+          "priceKind": "fixed",
+          "price": 212,
+          "priceFor": "one",
+          "amount": 1,
+          "split": true,
+          "reserved": 0,
+          "postedAt": "2026-12-27T18:03:00.000Z"
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "id": "00000000000000000000000000000003",
+          "type": "sell",
+          "item": {
+            "kind": "ingredients",
+            "id": "Doom Stone",
+            "name": "Doom Stone"
+          },
+          "identified": null,
+          "rolls": null,
+          "changed": null,
+          "sharedItem": null,
+          "priceKind": "open",
+          "price": null,
+          "priceFor": null,
+          "amount": 64,
+          "split": false,
+          "reserved": 0,
+          "postedAt": "2026-12-27T18:03:00.000Z"
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "id": "00000000000000000000000000000004",
+          "type": "sell",
+          "item": {
+            "kind": "ingredients",
+            "id": "Doom Stone",
+            "name": "Doom Stone"
+          },
+          "identified": null,
+          "rolls": null,
+          "changed": null,
+          "sharedItem": null,
+          "priceKind": "fixed",
+          "price": 13568,
+          "priceFor": "all",
+          "amount": 64,
+          "split": false,
+          "reserved": 64,
+          "postedAt": "2026-12-27T18:03:00.000Z"
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "id": "00000000000000000000000000000005",
+          "type": "sell",
+          "item": {
+            "kind": "gear",
+            "id": "Warp",
+            "name": "Warp"
+          },
+          "identified": true,
+          "rolls": [
+            {
+              "bonus": "healthRegen",
+              "value": -180,
+              "percent": 66.7
+            }
+          ],
+          "changed": false,
+          "sharedItem": "\udb80\udc00\udb80\udd00\udb80\ude57\udb98\udd72\udb9c\udc00\udb80\udf09\udb80\udc45\udb92\udf11\udb93\udf22\udb96\udc18\udb9c\udc19\udb92\udd17\udb91\ude04\udb9d\udd51\udb9f\ude26\udb99\udd04\udb80\udf00\udb81\udd03\udbff\udffe",
+          "priceKind": "fixed",
+          "price": 8192,
+          "priceFor": "all",
+          "amount": 1,
+          "split": false,
+          "reserved": 0,
+          "postedAt": "2026-12-27T18:03:00.000Z"
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "id": "00000000000000000000000000000006",
+          "type": "sell",
+          "item": {
+            "kind": "gear",
+            "id": "Warp",
+            "name": "Warp"
+          },
+          "identified": true,
+          "rolls": [
+            {
+              "bonus": "healthRegen",
+              "value": -180,
+              "percent": 66.7
+            }
+          ],
+          "changed": false,
+          "sharedItem": "\udb80\udc00\udb80\udd00\udb80\ude57\udb98\udd72\udb9c\udc00\udb80\udf09\udb80\udc45\udb92\udf11\udb93\udf22\udb96\udc18\udb9c\udc19\udb92\udd17\udb91\ude04\udb9d\udd51\udb9f\ude26\udb99\udd04\udb80\udf00\udb81\udd03\udbff\udffe",
+          "priceKind": "open",
+          "price": null,
+          "priceFor": null,
+          "amount": 1,
+          "split": false,
+          "reserved": 1,
+          "postedAt": "2026-12-27T18:03:00.000Z"
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "id": "00000000000000000000000000000007",
+          "type": "sell",
+          "item": {
+            "kind": "gear",
+            "id": "Warp",
+            "name": "Warp"
+          },
+          "identified": false,
+          "rolls": [],
+          "changed": false,
+          "sharedItem": null,
+          "priceKind": "negotiable",
+          "price": 8192,
+          "priceFor": "one",
+          "amount": 9999,
+          "split": true,
+          "reserved": 0,
+          "postedAt": "2026-12-27T18:03:00.000Z"
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "id": "00000000000000000000000000000008",
+          "type": "buy",
+          "item": {
+            "kind": "gear",
+            "id": "Warp",
+            "name": "Warp"
+          },
+          "identified": null,
+          "rolls": null,
+          "changed": null,
+          "sharedItem": null,
+          "priceKind": "negotiable",
+          "price": 8192,
+          "priceFor": "all",
+          "amount": 3,
+          "split": false,
+          "reserved": 0,
+          "postedAt": "2026-12-27T18:03:00.000Z"
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "id": "00000000000000000000000000000009",
+          "type": "buy",
+          "item": {
+            "kind": "ingredients",
+            "id": "Doom Stone",
+            "name": "Doom Stone"
+          },
+          "identified": null,
+          "rolls": null,
+          "changed": null,
+          "sharedItem": null,
+          "priceKind": "fixed",
+          "price": 212,
+          "priceFor": "all",
+          "amount": 64,
+          "split": false,
+          "reserved": 64,
+          "postedAt": "2026-12-27T18:03:00.000Z"
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "id": "00000000000000000000000000000000",
+          "type": "sell",
+          "item": {
+            "kind": "ingredients",
+            "id": "Doom Stone",
+            "name": "Doom Stone"
+          },
+          "identified": null,
+          "rolls": null,
+          "changed": null,
+          "sharedItem": null,
+          "priceKind": "fixed",
+          "price": 212,
+          "priceFor": "one",
+          "amount": 64,
+          "split": true,
+          "reserved": 20,
+          "postedAt": "2026-12-27T18:03:00.000Z"
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "id": "00000000000000000000000000000000",
+          "type": "sell",
+          "item": {
+            "kind": "ingredients",
+            "id": "Doom Stone",
+            "name": "Doom Stone"
+          },
+          "identified": null,
+          "rolls": null,
+          "changed": null,
+          "sharedItem": null,
+          "priceKind": "fixed",
+          "price": 212,
+          "priceFor": "one",
+          "amount": 64,
+          "split": true,
+          "reserved": 20,
+          "postedAt": "2026-12-27T18:03:00.000Z",
+          "player": {
+            "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+            "name": "ExamplePlayer"
+          }
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    }
+  ]
+}

@@ -1,0 +1,353 @@
+{
+  "about": "The same adverts with the players who posted them, over two pages. Then from a saved page, with a limit.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases"
+  },
+  "requests": [
+    {
+      "path": "/adverts/v2/with-players",
+      "query": {
+        "limit": "1000"
+      },
+      "headers": {
+        "Authorization": "Bearer platform_secret_only-for-these-cases"
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "private, max-age=10",
+          "ETag": "\"one\""
+        },
+        "body": {
+          "data": [
+            {
+              "id": "9f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+              "type": "sell",
+              "item": {
+                "kind": "ingredients",
+                "id": "Doom Stone",
+                "name": "Doom Stone"
+              },
+              "identified": null,
+              "rolls": null,
+              "changed": null,
+              "sharedItem": null,
+              "priceKind": "fixed",
+              "price": 212,
+              "priceFor": "one",
+              "amount": 64,
+              "split": true,
+              "reserved": 20,
+              "postedAt": "2026-12-27T18:03:00.000Z",
+              "player": {
+                "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+                "name": "ExamplePlayer"
+              }
+            },
+            {
+              "id": "8f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+              "type": "sell",
+              "item": {
+                "kind": "ingredients",
+                "id": "Doom Stone",
+                "name": "Doom Stone"
+              },
+              "identified": null,
+              "rolls": null,
+              "changed": null,
+              "sharedItem": null,
+              "priceKind": "negotiable",
+              "price": 13568,
+              "priceFor": "all",
+              "amount": 64,
+              "split": false,
+              "reserved": 0,
+              "postedAt": "2026-12-27T18:03:00.000Z",
+              "player": {
+                "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+                "name": "ExamplePlayer"
+              }
+            }
+          ],
+          "next": "2026-12-27T18:03:00.000Z_8f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3"
+        }
+      }
+    },
+    {
+      "path": "/adverts/v2/with-players",
+      "query": {
+        "limit": "1000",
+        "after": "2026-12-27T18:03:00.000Z_8f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3"
+      },
+      "headers": {
+        "Authorization": "Bearer platform_secret_only-for-these-cases"
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "private, max-age=10",
+          "ETag": "\"one\""
+        },
+        "body": {
+          "data": [
+            {
+              "id": "7f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+              "type": "sell",
+              "item": {
+                "kind": "gear",
+                "id": "Warp",
+                "name": "Warp"
+              },
+              "identified": true,
+              "rolls": [
+                {
+                  "bonus": "walkSpeed",
+                  "value": 227,
+                  "percent": 96.1
+                }
+              ],
+              "changed": false,
+              "sharedItem": "\udb80\udc00\udb80\udd00\udb80\ude57\udb98\udd72\udb9c\udc00\udb80\udf09\udb80\udc45\udb92\udf11\udb93\udf22\udb96\udc18\udb9c\udc19\udb92\udd17\udb91\ude04\udb9d\udd51\udb9f\ude26\udb99\udd04\udb80\udf00\udb81\udd03\udbff\udffe",
+              "priceKind": "fixed",
+              "price": 8192,
+              "priceFor": "all",
+              "amount": 1,
+              "split": false,
+              "reserved": 0,
+              "postedAt": "2026-12-27T18:03:00.000Z",
+              "player": {
+                "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+                "name": "ExamplePlayer"
+              }
+            },
+            {
+              "id": "6f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+              "type": "buy",
+              "item": {
+                "kind": "gear",
+                "id": "Warp",
+                "name": "Warp"
+              },
+              "identified": null,
+              "rolls": null,
+              "changed": null,
+              "sharedItem": null,
+              "priceKind": "open",
+              "price": null,
+              "priceFor": null,
+              "amount": 1,
+              "split": false,
+              "reserved": 0,
+              "postedAt": "2026-12-27T18:03:00.000Z",
+              "player": {
+                "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+                "name": "ExamplePlayer"
+              }
+            }
+          ],
+          "next": null
+        }
+      }
+    },
+    {
+      "path": "/adverts/v2/with-players",
+      "query": {
+        "limit": "1",
+        "after": "2026-12-27T18:03:00.000Z_8f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3"
+      },
+      "headers": {
+        "Authorization": "Bearer platform_secret_only-for-these-cases"
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "private, max-age=10",
+          "ETag": "\"one\""
+        },
+        "body": {
+          "data": [
+            {
+              "id": "7f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+              "type": "sell",
+              "item": {
+                "kind": "gear",
+                "id": "Warp",
+                "name": "Warp"
+              },
+              "identified": true,
+              "rolls": [
+                {
+                  "bonus": "walkSpeed",
+                  "value": 227,
+                  "percent": 96.1
+                }
+              ],
+              "changed": false,
+              "sharedItem": "\udb80\udc00\udb80\udd00\udb80\ude57\udb98\udd72\udb9c\udc00\udb80\udf09\udb80\udc45\udb92\udf11\udb93\udf22\udb96\udc18\udb9c\udc19\udb92\udd17\udb91\ude04\udb9d\udd51\udb9f\ude26\udb99\udd04\udb80\udf00\udb81\udd03\udbff\udffe",
+              "priceKind": "fixed",
+              "price": 8192,
+              "priceFor": "all",
+              "amount": 1,
+              "split": false,
+              "reserved": 0,
+              "postedAt": "2026-12-27T18:03:00.000Z",
+              "player": {
+                "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+                "name": "ExamplePlayer"
+              }
+            }
+          ],
+          "next": "2026-12-27T18:03:00.000Z_7f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "adverts.nowWithPlayers",
+      "with": [],
+      "gives": [
+        {
+          "id": "9f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+          "type": "sell",
+          "item": {
+            "kind": "ingredients",
+            "id": "Doom Stone",
+            "name": "Doom Stone"
+          },
+          "identified": null,
+          "rolls": null,
+          "changed": null,
+          "sharedItem": null,
+          "priceKind": "fixed",
+          "price": 212,
+          "priceFor": "one",
+          "amount": 64,
+          "split": true,
+          "reserved": 20,
+          "postedAt": "2026-12-27T18:03:00.000Z",
+          "player": {
+            "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+            "name": "ExamplePlayer"
+          }
+        },
+        {
+          "id": "8f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+          "type": "sell",
+          "item": {
+            "kind": "ingredients",
+            "id": "Doom Stone",
+            "name": "Doom Stone"
+          },
+          "identified": null,
+          "rolls": null,
+          "changed": null,
+          "sharedItem": null,
+          "priceKind": "negotiable",
+          "price": 13568,
+          "priceFor": "all",
+          "amount": 64,
+          "split": false,
+          "reserved": 0,
+          "postedAt": "2026-12-27T18:03:00.000Z",
+          "player": {
+            "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+            "name": "ExamplePlayer"
+          }
+        },
+        {
+          "id": "7f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+          "type": "sell",
+          "item": {
+            "kind": "gear",
+            "id": "Warp",
+            "name": "Warp"
+          },
+          "identified": true,
+          "rolls": [
+            {
+              "bonus": "walkSpeed",
+              "value": 227,
+              "percent": 96.1
+            }
+          ],
+          "changed": false,
+          "sharedItem": "\udb80\udc00\udb80\udd00\udb80\ude57\udb98\udd72\udb9c\udc00\udb80\udf09\udb80\udc45\udb92\udf11\udb93\udf22\udb96\udc18\udb9c\udc19\udb92\udd17\udb91\ude04\udb9d\udd51\udb9f\ude26\udb99\udd04\udb80\udf00\udb81\udd03\udbff\udffe",
+          "priceKind": "fixed",
+          "price": 8192,
+          "priceFor": "all",
+          "amount": 1,
+          "split": false,
+          "reserved": 0,
+          "postedAt": "2026-12-27T18:03:00.000Z",
+          "player": {
+            "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+            "name": "ExamplePlayer"
+          }
+        },
+        {
+          "id": "6f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+          "type": "buy",
+          "item": {
+            "kind": "gear",
+            "id": "Warp",
+            "name": "Warp"
+          },
+          "identified": null,
+          "rolls": null,
+          "changed": null,
+          "sharedItem": null,
+          "priceKind": "open",
+          "price": null,
+          "priceFor": null,
+          "amount": 1,
+          "split": false,
+          "reserved": 0,
+          "postedAt": "2026-12-27T18:03:00.000Z",
+          "player": {
+            "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+            "name": "ExamplePlayer"
+          }
+        }
+      ]
+    },
+    {
+      "call": "adverts.nowWithPlayers",
+      "with": [
+        {
+          "limit": 1,
+          "after": "2026-12-27T18:03:00.000Z_8f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3"
+        }
+      ],
+      "gives": [
+        {
+          "id": "7f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+          "type": "sell",
+          "item": {
+            "kind": "gear",
+            "id": "Warp",
+            "name": "Warp"
+          },
+          "identified": true,
+          "rolls": [
+            {
+              "bonus": "walkSpeed",
+              "value": 227,
+              "percent": 96.1
+            }
+          ],
+          "changed": false,
+          "sharedItem": "\udb80\udc00\udb80\udd00\udb80\ude57\udb98\udd72\udb9c\udc00\udb80\udf09\udb80\udc45\udb92\udf11\udb93\udf22\udb96\udc18\udb9c\udc19\udb92\udd17\udb91\ude04\udb9d\udd51\udb9f\ude26\udb99\udd04\udb80\udf00\udb81\udd03\udbff\udffe",
+          "priceKind": "fixed",
+          "price": 8192,
+          "priceFor": "all",
+          "amount": 1,
+          "split": false,
+          "reserved": 0,
+          "postedAt": "2026-12-27T18:03:00.000Z",
+          "player": {
+            "uuid": "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+            "name": "ExamplePlayer"
+          }
+        }
+      ]
+    }
+  ]
+}

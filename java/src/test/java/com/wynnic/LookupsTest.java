@@ -65,7 +65,7 @@ class LookupsTest {
         var api = new Client(new Settings().apiAddress(server.api).key(KEY).folder(folder));
         api.guilds().members(GUILD).join();
         api.players().find("ExamplePlayer").join();
-        api.adverts().withPlayers().toList().join();
+        api.adverts().nowWithPlayers().toList().join();
         try (var files = Files.list(folder)) {
             assertEquals(0, files.count());
         }

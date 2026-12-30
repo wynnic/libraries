@@ -13,7 +13,7 @@ from os import PathLike
 from . import _client, _files, data, live
 from ._about import API_ADDRESS, DATA_ADDRESS
 from ._background import AsyncChangesSince, AsyncPages, Closes, Subject
-from ._client import MapNow
+from ._client import AdvertToDraw, MapNow
 from ._files import Dataset
 '''
 

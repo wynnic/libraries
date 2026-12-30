@@ -1,0 +1,193 @@
+{
+  "about": "The picture of an advert of your own, with only what it needs, also once it is sold or found.",
+  "requests": [
+    {
+      "path": "/item-pictures/v1/gear/Warp",
+      "query": {
+        "design": "advert",
+        "type": "sell",
+        "priceKind": "fixed",
+        "price": "8192"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/shared",
+      "query": {
+        "design": "advert",
+        "type": "sell",
+        "priceKind": "negotiable",
+        "price": "8192",
+        "item": "\udb80\udc00\udb80\udd00\udb80\ude57\udb98\udd72\udb9c\udc00\udb80\udf09\udb80\udc45\udb92\udf11\udb93\udf22\udb96\udc18\udb9c\udc19\udb92\udd17\udb91\ude04\udb9d\udd51\udb9f\ude26\udb99\udd04\udb80\udf00\udb81\udd03\udbff\udffe"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "private, max-age=300"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/tomes/Example%20Tome%20%2F%20II%3F",
+      "query": {
+        "design": "advert",
+        "type": "buy",
+        "priceKind": "open"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/charms/Example%20Charm",
+      "query": {
+        "design": "advert",
+        "type": "sell",
+        "done": "true",
+        "price": "4096"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/ingredients/Doom%20Stone",
+      "query": {
+        "design": "advert",
+        "type": "sell",
+        "done": "true",
+        "amount": "64",
+        "split": "true"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=3600"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/item-pictures/v1/shared",
+      "query": {
+        "design": "advert",
+        "type": "sell",
+        "done": "true",
+        "item": "\udb80\udc00\udb80\udd00\udb80\ude57\udb98\udd72\udb9c\udc00\udb80\udf09\udb80\udc45\udb92\udf11\udb93\udf22\udb96\udc18\udb9c\udc19\udb92\udd17\udb91\ude04\udb9d\udd51\udb9f\ude26\udb99\udd04\udb80\udf00\udb81\udd03\udbff\udffe"
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "private, max-age=300"
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "item": {
+            "kind": "gear",
+            "id": "Warp",
+            "name": "Warp"
+          },
+          "type": "sell",
+          "priceKind": "fixed",
+          "price": 8192
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "sharedItem": "\udb80\udc00\udb80\udd00\udb80\ude57\udb98\udd72\udb9c\udc00\udb80\udf09\udb80\udc45\udb92\udf11\udb93\udf22\udb96\udc18\udb9c\udc19\udb92\udd17\udb91\ude04\udb9d\udd51\udb9f\ude26\udb99\udd04\udb80\udf00\udb81\udd03\udbff\udffe",
+          "type": "sell",
+          "priceKind": "negotiable",
+          "price": 8192
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "item": {
+            "kind": "tomes",
+            "id": "Example Tome / II?"
+          },
+          "type": "buy",
+          "priceKind": "open"
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "item": {
+            "kind": "charms",
+            "id": "Example Charm"
+          },
+          "type": "sell",
+          "done": true,
+          "price": 4096
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "item": {
+            "kind": "ingredients",
+            "id": "Doom Stone"
+          },
+          "type": "sell",
+          "done": true,
+          "amount": 64,
+          "split": true
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "itemPictures.advert",
+      "with": [
+        {
+          "item": {
+            "kind": "gear",
+            "id": "Warp",
+            "name": "Warp"
+          },
+          "sharedItem": "\udb80\udc00\udb80\udd00\udb80\ude57\udb98\udd72\udb9c\udc00\udb80\udf09\udb80\udc45\udb92\udf11\udb93\udf22\udb96\udc18\udb9c\udc19\udb92\udd17\udb91\ude04\udb9d\udd51\udb9f\ude26\udb99\udd04\udb80\udf00\udb81\udd03\udbff\udffe",
+          "type": "sell",
+          "done": true
+        }
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    }
+  ]
+}

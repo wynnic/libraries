@@ -15,7 +15,7 @@ export type Settings = Sending & {
   folder?: string
 }
 
-export type Query = Record<string, string | number | Date | undefined>
+export type Query = Record<string, string | number | boolean | Date | undefined>
 /** Reads JSON unless `read` says otherwise. If `read` throws, the answer is not kept. */
 export type Get = <Answer>(path: string, query?: Query, read?: (body: ArrayBuffer) => Answer | Promise<Answer>, waited?: Waited) => Promise<Answer>
 

@@ -6,7 +6,7 @@ from os import PathLike
 from . import _client, _files, data, live
 from ._about import API_ADDRESS, DATA_ADDRESS
 from ._background import AsyncChangesSince, AsyncPages, Closes, Subject
-from ._client import MapNow
+from ._client import AdvertToDraw, MapNow
 from ._files import Dataset
 
 
@@ -158,16 +158,43 @@ class ItemPictures(Subject[_client.ItemPictures]):
         """An item of the game without rolls. `kind` is `gear`, `tomes` or `charms`, and `id` is the item's ID in the item files."""
         return await self._background.run(lambda: self._plain.plain(kind, id, design))
 
+    async def advert(self, advert: AdvertToDraw) -> bytes:
+        """
+        A low picture of an advert: its item, what somebody wants for it, and how many there are. For gear, tomes, charms and ingredients.
+        An advert from `adverts.now` can go in as it is. One for an item that has gone from the game is an `ApiError` with the type `/errors#unknown-item`.
+        """
+        return await self._background.run(lambda: self._plain.advert(advert))
+
 
 class Adverts(Subject[_client.Adverts]):
+    def now(self, *, limit: int | None = None, after: str | None = None) -> AsyncPages[live.AdvertV2, live.AdvertV2Page]:
+        """
+        Items that players want to sell or buy now, newest first. Stop showing what isn't in it any more.
+        **Read `priceFor` before you show a `price`:** it can be for one of them, or for all of `amount` together. It is None when the advert is open to offers.
+        `item_pictures.advert` draws one.
+        """
+        return AsyncPages(self._background, self._plain.now(limit=limit, after=after))
+
+    def now_with_players(self, *, limit: int | None = None, after: str | None = None) -> AsyncPages[live.AdvertV2WithPlayer, live.AdvertV2WithPlayerPage]:
+        """
+        The same with the players who posted them. Needs a secret key. This is data about players: see the API's `/rules#players`.
+        Delete a name as soon as its advert is gone from here.
+        """
+        return AsyncPages(self._background, self._plain.now_with_players(limit=limit, after=after))
+
     def all(self, *, limit: int | None = None, after: str | None = None) -> AsyncPages[live.Advert, live.AdvertPage]:
-        """Items that players want to sell or buy now, newest first. Stop showing what isn't in it any more."""
+        """
+        Only the adverts for one item that have a price and that nobody has reserved. Here, `price` is always for one.
+
+        Deprecated: use `now`, and read its `priceFor`: a price can be for several there, or None. This stops working on 2027-03-31.
+        """
         return AsyncPages(self._background, self._plain.all(limit=limit, after=after))
 
     def with_players(self, *, limit: int | None = None, after: str | None = None) -> AsyncPages[live.AdvertWithPlayer, live.AdvertWithPlayerPage]:
         """
-        The same with the players who posted them. Needs a secret key. This is data about players: see the API's `/rules#players`.
-        Delete a name as soon as its advert is gone from here.
+        The adverts of `all` with the players who posted them. Needs a secret key. The rules of `now_with_players` count here too.
+
+        Deprecated: use `now_with_players`, and read its `priceFor`: a price can be for several there, or None. This stops working on 2027-03-31.
         """
         return AsyncPages(self._background, self._plain.with_players(limit=limit, after=after))
 

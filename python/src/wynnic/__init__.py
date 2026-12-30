@@ -3,8 +3,8 @@
 from . import data, live
 from ._async_client import AsyncClient
 from ._background import AsyncPages
-from ._client import Client
+from ._client import AdvertToDraw, Client
 from ._errors import ApiError, LimitError, NoAnswerError
 from ._pages import Pages
 
-__all__ = ["ApiError", "AsyncClient", "AsyncPages", "Client", "LimitError", "NoAnswerError", "Pages", "data", "live"]
+__all__ = ["AdvertToDraw", "ApiError", "AsyncClient", "AsyncPages", "Client", "LimitError", "NoAnswerError", "Pages", "data", "live"]

@@ -1,5 +1,13 @@
 # Changes
 
+## 0.1.3 - 2026-12-30
+
+- `adverts.now` and `adverts.now_with_players` read the new version of the adverts. It also has what the old one leaves out: several items in one advert, ingredients for sale, adverts that are open to offers, and what is reserved.
+- **If you change from `adverts.all` to `adverts.now`, read `priceFor` before you show a `price`.** The price can now be for all of `amount` together, or None.
+- `item_pictures.advert` gives a picture of an advert, as the bytes of a PNG. Give it an advert from `adverts.now`, or one of your own, also once it is sold or found. It can show gear, tomes, charms and ingredients.
+- `adverts.all` and `adverts.with_players` are deprecated and stop working on 2027-03-31. Until then they work as before.
+- New field from the API: `previousDefences` of a capture.
+
 ## 0.1.2 - 2026-12-29
 
 - New fields from the API: `headquarters` of a territory, `wasHeadquarters` of a capture, `powderSpecial` of a shared item, `rerolls` of a shiny counter, and `changed` of an advert's item.

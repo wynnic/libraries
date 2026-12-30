@@ -85,8 +85,10 @@ export type TerritoryChange = {
   previousGuild: Guild | null
   /** False when someone else may have held it in between, because that time was not recorded. */
   previousGuildKnown: boolean
-  /** Whether it was the headquarters of `previousGuild`, by the last list before the capture. Null when we don't know: we had no list in the minute before, or weren't recording headquarters yet. */
+  /** Whether it was the headquarters of `previousGuild`, by the last list that still gave it to them. Null when we don't know: we had no list in the minute before, or weren't recording headquarters yet. */
   wasHeadquarters: boolean | null
+  /** How strong its defences were while `previousGuild` held it: Wynncraft's own rating, by the last list that still gave it to them. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know: we had no list in the minute before, or weren't recording defences yet. */
+  previousDefences: string | null
 }
 
 export type Guild = {
@@ -561,7 +563,7 @@ export type MemberTotals = {
   hoursPlayed: number | null
   /** The levels of all their characters and professions together. */
   totalLevel: number | null
-  /** Wars that they fought in. */
+  /** Wars that they fought in, with every guild that they were ever in. The newest ones can be missing until they leave the server. */
   wars: number | null
   /** Quests completed. */
   quests: number | null
@@ -571,11 +573,11 @@ export type MemberTotals = {
   raids: RaidCounts | null
   /** Guild raids completed, with every guild that they were ever in. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists. */
   raidsWithAnyGuild: RaidCounts | null
-  /** World events completed. */
+  /** Different world events completed, added up over all characters. Doing the same one again with a character doesn't count. */
   worldEvents: number | null
-  /** Lootruns completed. */
+  /** Lootrun camps finished at least once, added up over all characters. It isn't how many lootruns they did: doing the same camp again with a character doesn't count. */
   lootruns: number | null
-  /** Caves completed. */
+  /** Different caves completed, added up over all characters. Doing the same one again with a character doesn't count. */
   caves: number | null
   /** Wynncraft's own count of the content that they completed. */
   contentCompletion: number | null
@@ -650,7 +652,7 @@ export type PlayerTotals = {
   hoursPlayed: number | null
   /** The levels of all their characters and professions together. */
   totalLevel: number | null
-  /** Wars that they fought in. */
+  /** Wars that they fought in, with every guild that they were ever in. The newest ones can be missing until they leave the server. */
   wars: number | null
   /** Quests completed. */
   quests: number | null
@@ -660,11 +662,11 @@ export type PlayerTotals = {
   raids: RaidCounts | null
   /** Guild raids completed, with every guild that they were ever in. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists. */
   raidsWithAnyGuild: RaidCounts | null
-  /** World events completed. */
+  /** Different world events completed, added up over all characters. Doing the same one again with a character doesn't count. */
   worldEvents: number | null
-  /** Lootruns completed. */
+  /** Lootrun camps finished at least once, added up over all characters. It isn't how many lootruns they did: doing the same camp again with a character doesn't count. */
   lootruns: number | null
-  /** Caves completed. */
+  /** Different caves completed, added up over all characters. Doing the same one again with a character doesn't count. */
   caves: number | null
   /** Wynncraft's own count of the content that they completed. */
   contentCompletion: number | null
@@ -714,6 +716,93 @@ export type DungeonCounts = {
   byName: Record<string, number>
 }
 
+export type AdvertV2Page = {
+  data: Array<AdvertV2>
+  /** Send this as `after` to get the next page. Null on the last one. */
+  next: string | null
+}
+
+export type AdvertV2 = {
+  /** Made up for this advert, and the same until it closes. It says nothing about who posted it, or which other adverts are theirs. */
+  id: string
+  /** Whether the player wants to sell this item or buy one. New values can appear. */
+  type: string
+  item: AdvertItem
+  /** Whether the item for sale is identified. Null when someone wants to buy, for an ingredient, and when the item has gone from the game since. */
+  identified: boolean | null
+  /** The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases. */
+  rolls: Array<ItemRoll> | null
+  /** True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases. */
+  changed: boolean | null
+  /** The item for sale as Wynntils wrote it, in characters that look like empty boxes. [Shared items](/docs#tag/shared-items) reads its powders, rerolls and shiny counter from them. Null when the player picked the item by its name, and when someone wants to buy. */
+  sharedItem: string | null
+  /** Whether the price is `fixed`, `negotiable`, or `open` to offers. New values can appear. */
+  priceKind: string
+  /** In emeralds. 64 are an emerald block, and 4096 a liquid emerald. `priceFor` says how many it is for. Null when `priceKind` is `open`. */
+  price: number | null
+  /** `one` when the price is for one of them, and `all` when it is for all of `amount` together. Null without a price. New values can appear. */
+  priceFor: string | null
+  /** How many there are now, with the reserved ones. What is sold already isn't in it. */
+  amount: number
+  /** Whether somebody can take a part of them. Only what is for sale can be split. */
+  split: boolean
+  /** How many of them are promised to somebody. That lasts for 24 hours at most. */
+  reserved: number
+  /** When it was posted, to the minute. */
+  postedAt: string
+}
+
+export type AdvertItem = {
+  /** Which of game-data's files it is in, such as `gear`. New ones can appear. */
+  kind: string
+  /** Its ID in that file. */
+  id: string
+  name: string
+}
+
+export type AdvertV2WithPlayerPage = {
+  data: Array<AdvertV2WithPlayer>
+  /** Send this as `after` to get the next page. Null on the last one. */
+  next: string | null
+}
+
+export type AdvertV2WithPlayer = {
+  /** Made up for this advert, and the same until it closes. It says nothing about who posted it, or which other adverts are theirs. */
+  id: string
+  /** Whether the player wants to sell this item or buy one. New values can appear. */
+  type: string
+  item: AdvertItem
+  /** Whether the item for sale is identified. Null when someone wants to buy, for an ingredient, and when the item has gone from the game since. */
+  identified: boolean | null
+  /** The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases. */
+  rolls: Array<ItemRoll> | null
+  /** True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases. */
+  changed: boolean | null
+  /** The item for sale as Wynntils wrote it, in characters that look like empty boxes. [Shared items](/docs#tag/shared-items) reads its powders, rerolls and shiny counter from them. Null when the player picked the item by its name, and when someone wants to buy. */
+  sharedItem: string | null
+  /** Whether the price is `fixed`, `negotiable`, or `open` to offers. New values can appear. */
+  priceKind: string
+  /** In emeralds. 64 are an emerald block, and 4096 a liquid emerald. `priceFor` says how many it is for. Null when `priceKind` is `open`. */
+  price: number | null
+  /** `one` when the price is for one of them, and `all` when it is for all of `amount` together. Null without a price. New values can appear. */
+  priceFor: string | null
+  /** How many there are now, with the reserved ones. What is sold already isn't in it. */
+  amount: number
+  /** Whether somebody can take a part of them. Only what is for sale can be split. */
+  split: boolean
+  /** How many of them are promised to somebody. That lasts for 24 hours at most. */
+  reserved: number
+  /** When it was posted, to the minute. */
+  postedAt: string
+  player: AdvertPlayer
+}
+
+/** Who posted it. The name is from when they did. */
+export type AdvertPlayer = {
+  uuid: string
+  name: string
+}
+
 export type AdvertPage = {
   data: Array<Advert>
   /** Send this as `after` to get the next page. Null on the last one. */
@@ -736,14 +825,6 @@ export type Advert = {
   price: number
   /** When it was posted, to the minute. */
   postedAt: string
-}
-
-export type AdvertItem = {
-  /** Which of game-data's files it is in, such as `gear`. New ones can appear. */
-  kind: string
-  /** Its ID in that file. */
-  id: string
-  name: string
 }
 
 export type AdvertWithPlayerPage = {
@@ -769,10 +850,4 @@ export type AdvertWithPlayer = {
   /** When it was posted, to the minute. */
   postedAt: string
   player: AdvertPlayer
-}
-
-/** Who posted it. The name is from when they did. */
-export type AdvertPlayer = {
-  uuid: string
-  name: string
 }

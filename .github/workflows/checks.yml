@@ -22,7 +22,7 @@ jobs:
         id: changes
         env:
           # Always main, even if a pull request goes into another branch: it could be pointed at main later.
-          BASE: ${{ github.event_name == 'push' && github.event.before || 'origin/main' }}
+          BASE: ${{ github.event_name == 'push' && github.event.before || 'origin/demo/base' }}
         run: |
           git diff --stat "$BASE"...HEAD
           changed() {

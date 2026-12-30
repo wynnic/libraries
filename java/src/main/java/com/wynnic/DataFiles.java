@@ -222,6 +222,7 @@ public final class DataFiles {
             var before = newest.put(name, version);
             if (version.equals(before)) return CompletableFuture.completedFuture(content);
             if (before != null && !fixed.contains(pathOf(dataset, before, file))) held.remove(pathOf(dataset, before, file));
+            lately.remove(name);
         }
         return CompletableFuture.supplyAsync(() -> {
             folder.write(name, version.getBytes(StandardCharsets.UTF_8));

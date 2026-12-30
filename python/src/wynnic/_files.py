@@ -212,6 +212,7 @@ class Files:
         if before is not None and _path(folder, before, file) not in self._fixed:
             self._held.pop(_path(folder, before, file), None)
         self._newest[name] = version
+        self._lately.pop(name, None)
         self._folder.write(f"{name}.newest", version.encode())
 
     def _copy(self, path: str, wanted: str | None | Callable[[], str | None], waited: Waited) -> Any:

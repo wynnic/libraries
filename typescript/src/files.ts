@@ -161,6 +161,7 @@ export class Store {
     if (before === version) return
     if (before !== undefined && !this.#fixed.has(path(before))) this.#held.delete(path(before))
     this.#newest.set(name, version)
+    this.#lately.delete(name)
     await this.#folder?.write(`${name}.newest`, new TextEncoder().encode(version))
   }
 

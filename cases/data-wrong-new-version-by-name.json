@@ -1,5 +1,5 @@
 {
-  "about": "A version that a program asks for by its name can't be compared before the manifest lists it. After that it is, and a file that is still wrong is an error. Without a version, the program gets the one before.",
+  "about": "A version that a program asks for by its name can't be compared before the manifest lists it. After that it is, and a file that is still wrong is an error. Without a version, the program gets the one before, until it has read the new one.",
   "requests": [
     {
       "path": "/items/v1/manifest.json",
@@ -159,6 +159,15 @@
           "version": "1.1-bbbbbbbb"
         }
       ],
+      "gives": [
+        {
+          "id": "Warp"
+        }
+      ]
+    },
+    {
+      "call": "files.gear",
+      "with": [],
       "gives": [
         {
           "id": "Warp"

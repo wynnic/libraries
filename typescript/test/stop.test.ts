@@ -156,6 +156,27 @@ test('a client with a signal has the same settings, and shares what is kept', as
   await assert.rejects(api.with({ signal }).players.get('one'), LimitError)
 })
 
+test('a signal still counts for a client that got another one', async (t) => {
+  const { api, came } = await start(t, [AT_A_LIMIT])
+  const other = new AbortController()
+  await stops((api) => api.with({ signal: other.signal }).guilds.get('one'), api, came(1))
+})
+
+test('a browser that has no AbortSignal.any can ask and stop too', async (t) => {
+  const { any } = AbortSignal
+  t.after(() => { AbortSignal.any = any })
+  Reflect.deleteProperty(AbortSignal, 'any')
+  const { api, came } = await start(t, [GUILD, AT_A_LIMIT])
+  await api.guilds.get('one')
+  await stops((api) => api.guilds.get('two'), api, came(2))
+})
+
+test('a loop that follows captures needs a place', async (t) => {
+  const { server, api } = await start(t, [])
+  await assert.rejects(api.territories.follow(undefined!).next(), TypeError)
+  assert.equal(server.came.length, 0)
+})
+
 test('with a signal that is already aborted nothing is asked, and nothing kept is given', async (t) => {
   const { server, api } = await start(t, [{ ...GUILD, headers: { 'Cache-Control': 'max-age=300' } }, MANIFEST, { text: '[]' }, { text: '[]' }])
   await api.guilds.get('one')

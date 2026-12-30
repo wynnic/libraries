@@ -86,6 +86,7 @@ function sharedOf(settings: Settings): Shared {
 /** Everything the library can ask, grouped by subject. Make one and use it everywhere. */
 export class Client {
   readonly #shared: Shared
+  readonly #signal: AbortSignal | undefined
   readonly territories: Territories
   readonly guilds: Guilds
   readonly players: Players
@@ -103,6 +104,7 @@ export class Client {
   constructor(settings?: Settings)
   constructor(settings: Settings = {}, shared = sharedOf(settings), signal?: AbortSignal) {
     this.#shared = shared
+    this.#signal = signal
     const stoppable = (get: Get): Get => (path, query, read, call = { seconds: 0 }) => get(path, query, read, Object.assign(call, { signal }))
     const [get, withKey] = [stoppable(shared.get), stoppable(shared.withKey)]
     this.territories = new Territories(get)
@@ -123,10 +125,10 @@ export class Client {
   /**
    * A client whose calls and loops all end once this signal is aborted. They fail with its reason, as with `fetch`.
    * It has the settings of this one and shares its memory and its requests, so you can make one for each task.
-   * When several callers wait for the same answer, the others still get it.
+   * When several callers wait for the same answer, the others still get it. If this client can be stopped too, both signals count.
    */
   with({ signal }: { signal: AbortSignal }): Client {
-    return Reflect.construct(Client, [undefined, this.#shared, signal])
+    return Reflect.construct(Client, [undefined, this.#shared, this.#signal ? AbortSignal.any([this.#signal, signal]) : signal])
   }
 }
 

@@ -129,17 +129,21 @@ export function asker(headers: Record<string, string>, { longestWait = 60, timeo
       const wait = seconds ?? Math.min(PAUSES[tries - 1] ?? 0, left)
       if (final || tries > moreTries || wait > left) throw error
       if (wait) await pause(wait, call.signal)
+      call.signal!.throwIfAborted()
       call.seconds += wait
     }
   }
 
   async function askOnce(url: string, read: Read<unknown>, stopping: AbortSignal, before?: Kept): Promise<{ answer: unknown } | { error: Error; final: boolean; seconds?: number | null }> {
     const from = Date.now()
+    // Browsers have AbortSignal.any only since 2024, and before 22.18 Node.js could lose a timeout in it.
+    const ending = new AbortController()
+    for (const signal of [stopping, AbortSignal.timeout(timeout * 1000)]) signal.addEventListener('abort', () => ending.abort(signal.reason))
     let response: Response
     let body: ArrayBuffer
     try {
       // When an address redirects to another one, fetch leaves out the key by itself.
-      response = await fetch(url, { ...askingFor(before), signal: AbortSignal.any([stopping, AbortSignal.timeout(timeout * 1000)]) })
+      response = await fetch(url, { ...askingFor(before), signal: ending.signal })
       body = await response.arrayBuffer()
     } catch (cause) {
       stopping.throwIfAborted()

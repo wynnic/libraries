@@ -6,6 +6,7 @@
 - `territories.follow` is a loop that gives every new capture. It asks again at once after a page with captures, and waits 11 to 12 seconds after an empty one, or longer if the API says so.
 - The explanation of `guilds.days` was wrong about `xp`. It is only the progress within the current level, so subtract two days only if `level` stayed the same.
 - `files.manifest` gives the newest version of a dataset with its files, or an error if it can't be read now. With its `current` as `version` you get several files of one version, and a new version that can't be read is an error too. A program that reads each new version that way doesn't keep the ones before in memory.
+- `package.json` names the oldest Node.js that is tested: 22. [What a new version can change](https://github.com/wynnic/libraries/blob/main/COMPATIBILITY.md) is written down now, and when an old Node.js is dropped.
 
 ## 0.1.4 - 2026-12-30
 

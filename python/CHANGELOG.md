@@ -5,6 +5,7 @@
 - The explanation of `guilds.days` was wrong about `xp`. It is only the progress within the current level, so subtract two days only if `level` stayed the same.
 - After an empty page, a loop over `changes_since` waits 11 to 12 seconds, or longer if the API says so. Before, it was 10 seconds, and the loop could get the same empty page from memory.
 - `files.manifest` gives the newest version of a dataset with its files, or an error if it can't be read now. With its `current` as `version` you get several files of one version, and a new version that can't be read is an error too. A program that reads each new version that way doesn't keep the ones before in memory.
+- [What a new version can change](https://github.com/wynnic/libraries/blob/main/COMPATIBILITY.md) is written down now, and when an old Python is dropped.
 
 ## 0.1.3 - 2026-12-30
 

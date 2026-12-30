@@ -5,7 +5,7 @@ Each library has its own version and its own list of changes. A tag such as `pyt
 ## A normal release
 
 1. In the library's `CHANGELOG.md`, write what changed under `## Unreleased`. Add that heading at the top if it isn't there.
-2. Set the version. Before 1.0, a change that breaks callers raises the middle number and anything else the last one.
+2. Set the version. Before 1.0, a change that breaks callers raises the middle number and anything else the last one. [COMPATIBILITY.md](COMPATIBILITY.md) says what breaks them.
 
    ```sh
    scripts/version.sh python 0.2.0

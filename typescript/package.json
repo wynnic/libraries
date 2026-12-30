@@ -10,6 +10,9 @@
     "url": "git+https://github.com/wynnic/libraries.git",
     "directory": "typescript"
   },
+  "engines": {
+    "node": ">=22"
+  },
   "type": "module",
   "types": "./dist/index.d.ts",
   "exports": "./dist/index.js",

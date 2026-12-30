@@ -2,7 +2,7 @@
 
 # wynnic
 
-Wynncraft's territories, guilds, worlds, items and more, now and in the past, for TypeScript and JavaScript. It asks [our API](https://api.wynnic.com/docs), reads our data files and brings no other packages. Wynnic is an unofficial community project. It isn't made or run by Wynncraft. Install it with `npm install wynnic`.
+Wynncraft's territories, guilds, worlds, items and more, now and in the past, for TypeScript and JavaScript. It asks [our API](https://api.wynnic.com/docs), reads our data files and brings no other packages. Wynnic is an unofficial community project. It isn't made or run by Wynncraft. It runs in Node.js 22 and newer, and in web pages. Install it with `npm install wynnic`.
 
 ```ts
 import { Client, type data } from 'wynnic'
@@ -17,7 +17,7 @@ for (const { name, guild } of map.data) console.log(`${name}: ${guild?.name ?? '
 Ragni: Aequitas
 ```
 
-Open data needs no key. Make one client and use it everywhere. It keeps answers in memory for as long as the API says, so you can call it as often as you like, and everybody who asks gets the same object: copy it before you change one. At a limit it waits as long as the API says, up to 60 seconds in all for one call. It tries again up to two times after a lost connection, and new fields and values in the API cause no error. Data from Wynnpool and Wynntils comes with a `source`: whom to credit, and the licence.
+Open data needs no key. Make one client and use it everywhere. It keeps answers in memory for as long as the API says, so you can call it as often as you like, and everybody who asks gets the same object: copy it before you change one. At a limit it waits as long as the API says, up to 60 seconds in all for one call. It tries again up to two times after a lost connection, and new fields and values in the API cause no error. [What a new version can change](https://github.com/wynnic/libraries/blob/main/COMPATIBILITY.md) is written down. Data from Wynnpool and Wynntils comes with a `source`: whom to credit, and the licence.
 
 ## Methods
 

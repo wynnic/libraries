@@ -1,6 +1,6 @@
 import { DATA_ADDRESS } from './about.ts'
 import { pngOf, sha256, textOf } from './bytes.ts'
-import { Files } from './files.ts'
+import { Files, Store } from './files.ts'
 import type {
   Advert, AdvertPage, AdvertV2, AdvertV2Page, AdvertV2WithPlayer, AdvertV2WithPlayerPage, AdvertWithPlayer, AdvertWithPlayerPage, AllGuildsDay,
   AnnihilationAnswer, CharacterList, GuildAnswer, GuildColorList, GuildDay, GuildDayPage, GuildDetails, GuildList, GuildMemberList, GuildWithNames, Month, MonthList, Player, PlayerAnswer, PlayerList, SharedItem,
@@ -64,8 +64,24 @@ export type AdvertToDraw = (
   }
 )
 
+/** What a client has in common with those from its `with`: what is kept, and what is underway. */
+type Shared = { get: Get; withKey: Get; data: Get; files: Store }
+
+function sharedOf(settings: Settings): Shared {
+  const get = requests(settings)
+  return {
+    get,
+    // A lookup without a key fails here, so that nothing is sent.
+    withKey: settings.key ? get : () => Promise.reject(new TypeError(NO_KEY)),
+    // The files of a month never change, and their address has no limit. The key is only for the API.
+    data: requests({ ...settings, key: undefined, apiAddress: settings.dataAddress ?? DATA_ADDRESS }),
+    files: new Store(settings),
+  }
+}
+
 /** Everything the library can ask, grouped by subject. Make one and use it everywhere. */
 export class Client {
+  readonly #shared: Shared
   readonly territories: Territories
   readonly guilds: Guilds
   readonly players: Players
@@ -80,10 +96,11 @@ export class Client {
   readonly months: Months
   readonly files: Files
 
-  constructor(settings: Settings = {}) {
-    const get = requests(settings)
-    // A lookup without a key fails here, so that nothing is sent.
-    const withKey: Get = settings.key ? get : () => Promise.reject(new TypeError(NO_KEY))
+  constructor(settings?: Settings)
+  constructor(settings: Settings = {}, shared = sharedOf(settings), signal?: AbortSignal) {
+    this.#shared = shared
+    const stoppable = (get: Get): Get => (path, query, read, call = { seconds: 0 }) => get(path, query, read, Object.assign(call, { signal }))
+    const [get, withKey] = [stoppable(shared.get), stoppable(shared.withKey)]
     this.territories = new Territories(get)
     this.guilds = new Guilds(get, withKey)
     this.players = new Players(withKey)
@@ -95,9 +112,17 @@ export class Client {
     this.sharedItems = new SharedItems(get)
     this.itemPictures = new ItemPictures(get)
     this.adverts = new Adverts(get, withKey)
-    // The files of a month never change, and their address has no limit. The key is only for the API.
-    this.months = new Months(get, requests({ ...settings, key: undefined, apiAddress: settings.dataAddress ?? DATA_ADDRESS }))
-    this.files = new Files(settings)
+    this.months = new Months(get, stoppable(shared.data))
+    this.files = new Files(shared.files, signal)
+  }
+
+  /**
+   * A client whose calls and loops all end once this signal is aborted. They fail with its reason, as with `fetch`.
+   * It has the settings of this one and shares its memory and its requests, so you can make one for each task.
+   * When several callers wait for the same answer, the others still get it.
+   */
+  with({ signal }: { signal: AbortSignal }): Client {
+    return Reflect.construct(Client, [undefined, this.#shared, signal])
   }
 }
 
@@ -360,19 +385,19 @@ class Months {
    * It is compared with the SHA-256 in the manifest of the month.
    */
   async file(month: string, revision: number, name: string): Promise<string> {
-    const waited = { seconds: 0 }
+    const call = { seconds: 0 }
     const folder = `/months/v1/${encodeURIComponent(month)}/${revision}`
     const manifest = await this.#data(`${folder}/manifest.json`, {}, async (body) => {
       JSON.parse(await textOf('manifest.json', body))
       return body
-    }, waited)
+    }, call)
     if (name === 'manifest.json') return textOf(name, manifest)
     const { files }: Month = JSON.parse(await textOf('manifest.json', manifest))
     const listed = files.find(({ path }) => path.endsWith(`/${name}`))
     const bytes = await this.#data(`${folder}/${encodeURIComponent(name)}`, {}, async (body) => {
       if ((await sha256(body)) !== listed?.sha256) throw new Error(`${name} doesn't match its SHA-256`)
       return body
-    }, waited)
+    }, call)
     return textOf(name, bytes)
   }
 }

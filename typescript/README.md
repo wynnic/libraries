@@ -33,11 +33,9 @@ Open data needs no key. Make one client and use it everywhere. It keeps answers 
 | `guilds.members(uuid)` (key) | A guild now, with its members | `/guilds/v1/{uuid}/members` |
 | `players.find(name)`, `players.get(uuid)`, `players.characters(uuid)` (key) | Everyone with a name, one player, their characters | `/players/v1`, `/players/v1/{uuid}`, `/players/v1/{uuid}/characters` |
 | `worlds.now()` | Worlds with their age and players | `/worlds/v1` |
-| `worlds.hours({ from, to, world })` | Players in each hour. In pages | `/worlds/v1/hours` |
-| `worlds.runs({ world })` | When each world was seen. In pages | `/worlds/v1/runs` |
+| `worlds.hours({ from, to, world })`, `worlds.runs({ world })` | Players in each hour, and when each world was seen. In pages | `/worlds/v1/hours`, `/worlds/v1/runs` |
 | `worldEvents.all()`, `annihilation.next()` | World events and their next starts, and when Prelude to Annihilation starts | `/world-events/v1`, `/annihilation/v1` |
-| `weights.all()` | How much each bonus of an item counts | `/weights/v1` |
-| `guildColors.all()` | Colours on the map of Wynntils | `/guild-colors/v1` |
+| `weights.all()`, `guildColors.all()` | How much each bonus of an item counts, and the colours on the map of Wynntils | `/weights/v1`, `/guild-colors/v1` |
 | `sharedItems.read(characters)` | An item that a player shared from Wynntils. Send only its characters, never the whole message | `/shared-items/v1` |
 | `itemPictures.shared(characters, design)`, `itemPictures.plain(kind, id, design)`, `itemPictures.advert(advert)` | A PNG as bytes: a shared item, one of the game by its kind and ID, or an advert. `design`, if you give one: `card`, `bars` or `strip` | `/item-pictures/v1/shared`, `/item-pictures/v1/{kind}/{id}` |
 | `adverts.now()`, `adverts.nowWithPlayers()` (secret key) | What players sell and look for now, and the same with who posted each one. In pages | `/adverts/v2`, `/adverts/v2/with-players` |
@@ -95,5 +93,7 @@ await api.guilds.onDay('2026-12-01').catch((error) => {
   else throw error
 })
 ```
+
+**To stop a call,** use `api.with({ signal })`. It gives a client whose calls and loops all end when the signal does, also while they wait at a limit, and they fail with its reason, as with `fetch`. `api.with({ signal: AbortSignal.timeout(5000) }).worlds.now()` waits five seconds in all. The new client shares the memory and requests of the first, so make one whenever you need it. Others who wait for the same answer still get it.
 
 `longestWait` and `timeout` are in seconds. With `longestWait: 0` it never waits, and with `moreTries: 0` it never asks again. `fetch` takes a function of your own that sends every request, and `dataAddress` and `apiAddress` change where it goes. Each request names the library, its version and your `program`, except from web pages. The API counts requests by library and version for each day, without your IP address, key or program name. A `key` goes only to our API and is never in an error. In a web page, a secret key is refused.

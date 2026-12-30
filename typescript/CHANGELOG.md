@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `api.with({ signal })` gives a client whose calls, loops and data files stop when the signal is aborted, also while they wait at a limit. They fail with the signal's reason, as with `fetch`. It shares its memory and requests with the first client.
 - The explanation of `guilds.days` was wrong about `xp`. It is only the progress within the current level, so subtract two days only if `level` stayed the same.
 
 ## 0.1.4 - 2026-12-30

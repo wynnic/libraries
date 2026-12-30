@@ -1,5 +1,5 @@
 import { DATA_ADDRESS } from './about.ts'
-import { asker, join, type Ask, type Underway, type Waited } from './ask.ts'
+import { asker, Underway, type Ask, type Call } from './ask.ts'
 import { sha256 } from './bytes.ts'
 import type * as data from './data-types.ts'
 import { NoAnswerError } from './errors.ts'
@@ -11,6 +11,8 @@ export type Version = {
   version?: string
 }
 type Copy = { content: unknown; sum: string }
+/** The SHA-256 of a file, or how to find it. */
+type Wanted = string | ((call: Call) => Promise<string | undefined>)
 type Dataset = 'items' | 'abilities' | 'map' | 'loot' | 'wynntils' | 'noncommercial'
 
 const BETWEEN_ASKING = 300_000
@@ -20,19 +22,12 @@ const BETWEEN_ASKING = 300_000
  * Everybody who asks gets the same object.
  */
 export class Files {
-  readonly #ask: Ask
-  readonly #base: string
-  readonly #folder?: Folder
-  readonly #held = new Map<string, Underway<Copy>>()
-  readonly #newest = new Map<string, string>()
-  readonly #fixed = new Set<string>()
-  readonly #lately = new Map<string, { answer: unknown; until: number }>()
+  readonly #store: Store
+  readonly #signal: AbortSignal | undefined
 
-  constructor(settings: Settings) {
-    const { program, dataAddress = DATA_ADDRESS, folder } = settings
-    this.#ask = asker(headersFor(undefined, program), settings)
-    this.#base = dataAddress.replace(/\/$/, '')
-    this.#folder = folder === undefined ? undefined : folderAt(folder)
+  constructor(store: Store, signal?: AbortSignal) {
+    this.#store = store
+    this.#signal = signal
   }
 
   /** Weapons, armour and accessories. */
@@ -91,8 +86,34 @@ export class Files {
   /** Every mistake of Wynncraft's that is right in the files. */
   corrections() { return this.#latest<data.Correction[]>('corrections.json') }
 
-  async #file<Content>(dataset: Dataset, file: string, { version }: Version = {}): Promise<Content> {
-    const waited = { seconds: 0 }
+  #file<Content>(dataset: Dataset, file: string, { version }: Version = {}) {
+    return this.#store.file<Content>(dataset, file, version, { seconds: 0, signal: this.#signal })
+  }
+
+  #latest<Content>(path: string) {
+    return this.#store.latest<Content>(path, { seconds: 0, signal: this.#signal })
+  }
+}
+
+/** Reads the files and keeps them, for a client and all that come from its `with`. */
+export class Store {
+  readonly #ask: Ask
+  readonly #base: string
+  readonly #folder?: Folder
+  readonly #held = new Map<string, Underway<Copy>>()
+  readonly #newest = new Map<string, string>()
+  readonly #fixed = new Set<string>()
+  readonly #lately = new Map<string, { answer: unknown; until: number }>()
+
+  constructor(settings: Settings) {
+    const { program, dataAddress = DATA_ADDRESS, folder } = settings
+    this.#ask = asker(headersFor(undefined, program), settings)
+    this.#base = dataAddress.replace(/\/$/, '')
+    this.#folder = folder === undefined ? undefined : folderAt(folder)
+  }
+
+  async file<Content>(dataset: Dataset, file: string, version: string | undefined, call: Call): Promise<Content> {
+    call.signal?.throwIfAborted()
     const folder = `${dataset}/v1`
     const path = (version: string) => {
       if (!/^\w[\w.+-]*$/.test(version)) throw new TypeError(`"${version}" is no version of a data file`)
@@ -100,16 +121,16 @@ export class Files {
     }
     if (version !== undefined) {
       this.#fixed.add(path(version))
-      return this.#copy(path(version), async () => checksumIn(await this.#manifest(folder, waited), version, file), waited)
+      return this.#copy(path(version), async (call) => checksumIn(await this.#manifest(folder, call), version, file), call)
     }
 
     const name = `${folder}/${file}`
     const resting = this.#lately.get(name)
     if (resting && Date.now() < resting.until) return resting.answer as Content
     try {
-      const manifest = await this.#manifest(folder, waited)
+      const manifest = await this.#manifest(folder, call)
       const newest = path(manifest.current)
-      const content = await this.#copy<Content>(newest, checksumIn(manifest, manifest.current, file)!, waited)
+      const content = await this.#copy<Content>(newest, checksumIn(manifest, manifest.current, file)!, call)
       const before = this.#newest.get(name)
       if (before !== manifest.current) {
         if (before !== undefined && !this.#fixed.has(path(before))) this.#held.delete(path(before))
@@ -121,7 +142,7 @@ export class Files {
       const stored = await this.#folder?.read(`${name}.newest`)
       const before = this.#newest.get(name) ?? (stored && new TextDecoder().decode(stored))
       if (before === undefined) throw error
-      const content = await this.#copy<Content>(path(before), () => Promise.reject(error), waited)
+      const content = await this.#copy<Content>(path(before), () => Promise.reject(error), call)
       // A broken new version must not be downloaded again for every call.
       this.#lately.set(name, { answer: content, until: Date.now() + BETWEEN_ASKING })
       return content
@@ -129,24 +150,26 @@ export class Files {
   }
 
   /**
-   * A version never changes, so what is held or in the folder needs no asking. `wanted` is its SHA-256.
+   * A version never changes, so what is held or in the folder needs no asking.
    * What came before the manifest listed it can be wrong. Then it is fetched again.
    */
-  async #copy<Content>(path: string, wanted: string | (() => Promise<string | undefined>), waited: Waited): Promise<Content> {
+  async #copy<Content>(path: string, wanted: Wanted, call: Call): Promise<Content> {
     const held = this.#held.get(path)
-    if (held) {
-      const { content, sum } = await join(held, waited)
+    if (held && !held.isStopped) {
+      const { content, sum } = await held.join(call)
       if (typeof wanted !== 'string' || wanted === sum) return content as Content
       if (this.#held.get(path) === held) this.#held.delete(path)
-      return this.#copy(path, wanted, waited)
+      return this.#copy(path, wanted, call)
     }
-    const answer = this.#load(path, wanted, waited)
-    this.#held.set(path, { answer, waited })
-    answer.catch(() => this.#held.delete(path))
-    return (await answer).content as Content
+    const mine: Underway<Copy> = new Underway((call) => this.#load(path, wanted, call).catch((error) => {
+      if (this.#held.get(path) === mine) this.#held.delete(path)
+      throw error
+    }), call)
+    this.#held.set(path, mine)
+    return (await mine.join(call)).content as Content
   }
 
-  async #load(path: string, wanted: string | (() => Promise<string | undefined>), waited: Waited): Promise<Copy> {
+  async #load(path: string, wanted: Wanted, call: Call): Promise<Copy> {
     const stored = await this.#folder?.read(path)
     if (stored) {
       const sum = await this.#folder!.read(`${path}.sha256`)
@@ -155,8 +178,8 @@ export class Files {
         return { content: parse(stored, path), sum: actual }
     }
     // Only the newest version has a SHA-256 in the manifest, so an older fixed one can't be compared.
-    const expected = typeof wanted === 'string' ? wanted : await wanted()
-    const bytes = await this.#ask(`${this.#base}/${path}`, (body) => body, waited, false)
+    const expected = typeof wanted === 'string' ? wanted : await wanted(call)
+    const bytes = await this.#ask(`${this.#base}/${path}`, (body) => body, call, false)
     const actual = await sha256(bytes)
     if (expected !== undefined && actual !== expected)
       throw new NoAnswerError(`The file ${this.#base}/${path} doesn't match its SHA-256`)
@@ -166,23 +189,25 @@ export class Files {
     return { content, sum: actual }
   }
 
-  #manifest(folder: string, waited: Waited) {
-    return this.#latest<data.Manifest>(`${folder}/manifest.json`, waited)
+  #manifest(folder: string, call: Call) {
+    return this.latest<data.Manifest>(`${folder}/manifest.json`, call)
   }
 
   /**
    * For addresses whose content changes. Asked at most every five minutes. When asking fails, what was read before is given.
    * Apart from the manifests these are files without a version or a SHA-256.
    */
-  async #latest<Content>(path: string, waited?: Waited): Promise<Content> {
+  async latest<Content>(path: string, call: Call): Promise<Content> {
+    call.signal?.throwIfAborted()
     const last = this.#lately.get(path)
     if (last && Date.now() < last.until) return last.answer as Content
     let content: Content
     try {
-      const read = await this.#ask(`${this.#base}/${path}`, (bytes) => ({ bytes, content: parse<Content>(bytes, path) }), waited)
+      const read = await this.#ask(`${this.#base}/${path}`, (bytes) => ({ bytes, content: parse<Content>(bytes, path) }), call)
       await this.#folder?.write(path, new Uint8Array(read.bytes))
       content = read.content
     } catch (error) {
+      call.signal?.throwIfAborted()
       const stored = last ? undefined : await this.#folder?.read(path)
       if (!last && !stored) throw error
       content = last ? (last.answer as Content) : parse<Content>(stored!, path)

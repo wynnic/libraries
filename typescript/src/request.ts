@@ -1,5 +1,5 @@
 import { API_ADDRESS, LIBRARY } from './about.ts'
-import { asker, inBrowser, type Sending, type Waited } from './ask.ts'
+import { asker, inBrowser, type Call, type Sending } from './ask.ts'
 import { NoAnswerError } from './errors.ts'
 
 export type Settings = Sending & {
@@ -17,13 +17,13 @@ export type Settings = Sending & {
 
 export type Query = Record<string, string | number | boolean | Date | undefined>
 /** Reads JSON unless `read` says otherwise. If `read` throws, the answer is not kept. */
-export type Get = <Answer>(path: string, query?: Query, read?: (body: ArrayBuffer) => Answer | Promise<Answer>, waited?: Waited) => Promise<Answer>
+export type Get = <Answer>(path: string, query?: Query, read?: (body: ArrayBuffer) => Answer | Promise<Answer>, call?: Call) => Promise<Answer>
 
 export function requests({ key, program, apiAddress = API_ADDRESS, ...sending }: Settings): Get {
   const ask = asker(headersFor(key, program), sending)
   const base = apiAddress.replace(/\/$/, '')
 
-  return async <Answer>(path: string, query: Query = {}, read: (body: ArrayBuffer) => Answer | Promise<Answer> = json, waited?: Waited) => {
+  return async <Answer>(path: string, query: Query = {}, read: (body: ArrayBuffer) => Answer | Promise<Answer> = json, call?: Call) => {
     const url = new URL(base + path)
     for (const [name, value] of Object.entries(query)) {
       if (value !== undefined) url.searchParams.set(name, value instanceof Date ? value.toISOString() : `${value}`)
@@ -34,7 +34,7 @@ export function requests({ key, program, apiAddress = API_ADDRESS, ...sending }:
       } catch (cause) {
         throw new NoAnswerError(`We can't read the answer from ${url.host}`, { cause })
       }
-    }, waited)
+    }, call)
   }
 }
 

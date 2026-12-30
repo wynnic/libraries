@@ -53,7 +53,7 @@ Only once, and in this order. A person does all of it.
 
 **2. GitHub.** Make the repository public. The free plan has none of these protections for a private one.
 
-- Two rulesets. One for `main`: changes only by pull request, with green checks. One for tags `*-v*`: only admins may create, move or delete them.
+- Two rulesets. One for `main`: changes only by pull request, with a green `checks`. Require only that one, because the others are skipped if their library didn't change. One for tags `*-v*`: only admins may create, move or delete them.
 - Three environments: `npm` for tags `typescript-v*`, `maven` for `java-v*` and `pypi` for `python-v*`. Each has yourself as required reviewer, allows only its tags, and is without "Allow administrators to bypass". **Make them before steps 4 to 6.** If a workflow names an environment that isn't there, GitHub makes one that asks nobody.
 - What the README lists under "Keep up with the API".
 - A passkey or security key as second factor, here and at the registries.

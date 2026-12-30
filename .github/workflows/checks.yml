@@ -1,0 +1,116 @@
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      typescript: ${{ steps.changes.outputs.typescript }}
+      java: ${{ steps.changes.outputs.java }}
+      python: ${{ steps.changes.outputs.python }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Which libraries does this change?
+        id: changes
+        env:
+          # Always main, even if a pull request goes into another branch: it could be pointed at main later.
+          BASE: ${{ github.event_name == 'push' && github.event.before || 'origin/main' }}
+        run: |
+          git diff --stat "$BASE"...HEAD
+          changed() {
+            files=$(git diff --name-only "$BASE"...HEAD -- "${@:2}")
+            echo "$1=${files:+true}" >> "$GITHUB_OUTPUT"
+          }
+          shared=(cases descriptions .github/workflows/checks.yml)
+          changed typescript typescript "${shared[@]}"
+          changed java java LICENSE "${shared[@]}"
+          changed python python scripts "${shared[@]}"
+
+  typescript:
+    needs: changes
+    if: needs.changes.outputs.typescript
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: typescript
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: typescript/package-lock.json
+      - run: npm ci
+      - run: npm run check
+
+  java:
+    needs: changes
+    if: needs.changes.outputs.java
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [17, 27]
+    defaults:
+      run:
+        working-directory: java
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: gradle
+      - run: ./gradlew check
+
+  python:
+    needs: changes
+    if: needs.changes.outputs.python
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.15']
+    defaults:
+      run:
+        working-directory: python
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.14.0
+          working-directory: python
+      - run: uv sync --locked
+      - run: uv run mypy
+      - run: uv run python -m unittest discover tests
+      - run: uv build
+      - run: uv run python -m unittest discover ../scripts
+
+  # The one check that the rules for main require. It also runs when a library is skipped.
+  checks:
+    needs: [changes, typescript, java, python]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

@@ -168,6 +168,8 @@ class Territories {
     /** The most captures in one page, up to 1000. */
     limit?: number
   } = {}): AsyncGenerator<TerritoryChangePage & { next: string }, void, undefined> {
+    // Without one, the API would begin with the newest captures.
+    if (!place) throw new TypeError('This needs a place: the `next` that you saved, the `since` of the map now, or `latest`')
     for (;;) {
       const call: Call = { seconds: 0 }
       const page = await this.#get<TerritoryChangePage & { next: string }>('/territories/v1/changes', { ...only, since: place }, undefined, call)

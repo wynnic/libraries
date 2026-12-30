@@ -47,8 +47,9 @@ public final class Following implements AutoCloseable {
             try {
                 if (error != null) throw error;
                 each.accept(page);
+                var kept = asker.keptFor(path, query);
                 query[1] = page.next();
-                if (page.data().isEmpty()) pause();
+                if (page.data().isEmpty()) pause(kept);
                 else ask();
             } catch (Throwable thrown) {
                 close();
@@ -57,9 +58,9 @@ public final class Following implements AutoCloseable {
         });
     }
 
-    private void pause() {
-        // Any earlier, and it could get the same empty page from memory.
-        var pause = pauses.apply(Math.max(BETWEEN_ASKING, asker.keptFor(path, query)) + ThreadLocalRandom.current().nextLong(1000, 2001));
+    /** `kept` is for how long the empty page is given from memory. */
+    private void pause(long kept) {
+        var pause = pauses.apply(Math.max(BETWEEN_ASKING, kept) + ThreadLocalRandom.current().nextLong(1000, 2001));
         stopWith(() -> pause.complete(null));
         pause.thenRunAsync(this::ask);
     }

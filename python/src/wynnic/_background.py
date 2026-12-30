@@ -130,6 +130,9 @@ class AsyncChangesSince(Awaitable[ChangesSince]):
 
     async def __aiter__(self) -> AsyncIterator[ChangesSince]:
         place = self._place
+        if not place:
+            # Without one, the API would begin with the newest captures.
+            raise ValueError("This needs a place: the `next` that you saved, the `since` of the map now, or `latest`")
         while True:
             page, until = await self._background.run(partial(self._ask_for_loop, place))
             yield page

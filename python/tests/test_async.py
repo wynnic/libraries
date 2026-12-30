@@ -135,6 +135,11 @@ class AsyncClientTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(after, 2)
         self.assertTrue(11 <= seconds <= 12, seconds)
 
+    async def test_a_loop_over_changes_since_needs_a_place(self) -> None:
+        with self.assertRaisesRegex(ValueError, "needs a place"):
+            await anext(aiter(self.client().territories.changes_since("")))
+        self.assertEqual(self.server.came, [])
+
     def test_a_client_can_be_made_before_there_is_an_event_loop(self) -> None:
         api = self.client(A_GUILD, A_GUILD)
 

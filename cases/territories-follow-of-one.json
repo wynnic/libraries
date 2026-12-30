@@ -1,5 +1,5 @@
 {
-  "about": "A loop can follow one territory or one guild. The place moves on past the captures of others.",
+  "about": "A loop can follow one territory or one guild. The place moves on past the captures of others, also after an empty page, and how long that page can be kept still counts.",
   "requests": [
     {
       "path": "/territories/v1/changes",
@@ -11,7 +11,7 @@
       },
       "answer": {
         "headers": {
-          "Cache-Control": "public, max-age=0",
+          "Cache-Control": "public, max-age=30",
           "ETag": "\"a\""
         },
         "body": {
@@ -36,8 +36,8 @@
         "limit": "1"
       },
       "pause": [
-        11,
-        12
+        30,
+        32
       ],
       "answer": {
         "headers": {

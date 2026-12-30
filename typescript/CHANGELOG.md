@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.1.3 - 2026-12-30
 
 - `package.json` names the types, so npm shows that the package has them, and TypeScript finds them with the old setting `"moduleResolution": "node10"` too.
 

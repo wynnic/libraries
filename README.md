@@ -33,7 +33,7 @@ guilds = api.guilds.find(prefix="Aeq")
 
 | Folder | What it has |
 |---|---|
-| `typescript` | The library for TypeScript and JavaScript, for web pages and for Node.js 22 and newer |
+| `typescript` | The library for TypeScript and JavaScript, for web pages and for Node.js 22.18 and newer |
 | `java` | The library for Java 17 and newer. It needs Gson 2.10 or newer, and no call holds up the thread that makes it |
 | `python` | The library for Python 3.11 and newer, with nothing but the standard library. It has a plain client and one for `async` |
 | `scripts` | What a [release](RELEASING.md) needs, and what fetches the descriptions |

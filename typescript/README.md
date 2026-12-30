@@ -2,7 +2,7 @@
 
 # wynnic
 
-Wynncraft's territories, guilds, worlds, items and more, now and in the past, for TypeScript and JavaScript. It asks [our API](https://api.wynnic.com/docs), reads our data files and brings no other packages. Wynnic is an unofficial community project. It isn't made or run by Wynncraft. It runs in Node.js 22 and newer, and in web pages. Install it with `npm install wynnic`.
+Wynncraft's territories, guilds, worlds, items and more, now and in the past, for TypeScript and JavaScript. It asks [our API](https://api.wynnic.com/docs), reads our data files and brings no other packages. Wynnic is an unofficial community project. It isn't made or run by Wynncraft. It runs in Node.js 22.18 and newer, and in web pages. Install it with `npm install wynnic`.
 
 ```ts
 import { Client, type data } from 'wynnic'

@@ -9,7 +9,7 @@ This counts for all three libraries. In a version such as 1.4.2, 1 is the major 
 | A type was wrong and is corrected, so that it says what the API really gives | Minor |
 | A mistake is mended, and nothing else is different | Patch |
 
-**Before 1.0,** the middle number stands for the major one, and the last number for the other two. So going from 0.1 to 0.2 can break your program, and going from 0.1.3 to 0.1.4 can't, apart from a corrected type.
+**Before 1.0,** the middle number stands for the major one, and the last number for the other two. So going from 0.1 to 0.2 can break your program, and going from 0.1.3 to 0.1.4 can't, apart from a corrected type or an old Node.js or Python that is dropped.
 
 **A corrected type can stop your build.** The answers were like that before, so your program could already fail there.
 
@@ -29,7 +29,7 @@ In JavaScript, a program can end up with two copies of the library, when two pac
 
 | | Oldest that works | When we drop it |
 |---|---|---|
-| Node.js | 22 | In a minor version, once it [gets no more security fixes](https://nodejs.org/en/about/previous-releases) |
+| Node.js | 22.18 | In a minor version, once it [gets no more security fixes](https://nodejs.org/en/about/previous-releases) |
 | Python | 3.11 | In a minor version, once it [gets no more security fixes](https://devguide.python.org/versions/) |
 | Java | 17 | Only in a major version, because a mod can't choose the Java of the game |
 | Gson | 2.10 | Only in a major version, because a mod gets it from the game |

@@ -125,7 +125,7 @@ class Guilds(_SomeWithKey):
         return self._api.get(f"/guilds/v1/{_part(uuid)}")["data"]
 
     def days(self, uuid: str, *, limit: int | None = None, after: str | None = None) -> Pages[live.GuildDay, live.GuildDayPage]:
-        """A guild's totals for each day, newest first. Subtract two days to know what it gained."""
+        """A guild's totals for each day, newest first. Subtract two days to know what it gained. The wars of a single day are only a rough number, because Wynncraft updates its ranking late."""
         return Pages(self._api, f"/guilds/v1/{_part(uuid)}/days", {}, limit, after)
 
     def on_day(self, day: str) -> live.AllGuildsDay:

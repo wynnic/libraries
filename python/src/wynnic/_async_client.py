@@ -57,7 +57,7 @@ class Guilds(Subject[_client.Guilds]):
         return await self._background.run(lambda: self._plain.get(uuid))
 
     def days(self, uuid: str, *, limit: int | None = None, after: str | None = None) -> AsyncPages[live.GuildDay, live.GuildDayPage]:
-        """A guild's totals for each day, newest first. Subtract two days to know what it gained."""
+        """A guild's totals for each day, newest first. Subtract two days to know what it gained. The wars of a single day are only a rough number, because Wynncraft updates its ranking late."""
         return AsyncPages(self._background, self._plain.days(uuid, limit=limit, after=after))
 
     async def on_day(self, day: str) -> live.AllGuildsDay:

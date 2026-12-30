@@ -68,7 +68,9 @@ uv run python -m unittest discover tests # tests
 uv run scripts/write_types.py            # writes live.py, data.py and the async client again after a change in descriptions, _client.py or _files.py
 ```
 
-The oldest Python that has to work is the oldest one that [still gets security fixes](https://devguide.python.org/versions/) on the day of a release. It is in `pyproject.toml` twice, `scripts/write_types.py`, `python/README.md`, the table above and both Python workflows.
+The oldest Python that has to work is the oldest one that [still gets security fixes](https://devguide.python.org/versions/) on the day of a release. It is in `pyproject.toml` twice, `scripts/write_types.py`, `python/README.md`, the table above, `checks.yml` and `release-pypi.yml`.
+
+A pull request only tests the libraries that it changes. `checks.yml` says which files outside a library's folder count for it too. If a library starts to use another one, add it there.
 
 ## Keep up with the API
 
@@ -81,7 +83,7 @@ Two jobs run every day, and by hand under "Actions". Neither merges or releases 
 
 - **The checks fail** if the types aren't what the descriptions give, or if a dataset or a data file has no method yet. They name it. Add the method in the branch of that pull request: the job adds to the branch and keeps your commits.
 - **If something is gone,** the pull request begins with a warning. Usually an older API is running then. Leave it open until the new one runs. If you close it, it comes again the next day.
-- **A new language** adds its own step to `descriptions.yml` and its own job to `real-api.yml`.
+- **A new language** adds its own step to `descriptions.yml` and its own job to `real-api.yml` and `checks.yml`.
 
 The same by hand:
 

@@ -22,6 +22,12 @@ class _Copy(NamedTuple):
     sum: str
 
 
+class _Lately(NamedTuple):
+    answer: Any
+    until: float
+    is_old: bool = False
+
+
 class Files:
     """
     The data files. A file is fetched once for each version, checked against the manifest and kept.
@@ -37,7 +43,7 @@ class Files:
         self._held: dict[str, _Copy] = {}
         self._newest: dict[str, str] = {}
         self._fixed: set[str] = set()
-        self._lately: dict[str, tuple[Any, float]] = {}
+        self._lately: dict[str, _Lately] = {}
         """What was read, and until when nobody asks for it again."""
 
     def gear(self, *, version: str | None = None) -> list[data.Gear]:
@@ -152,20 +158,34 @@ class Files:
         """Every mistake of Wynncraft's that is right in the files."""
         return self._latest("corrections.json")
 
+    def manifest(self, dataset: Dataset) -> data.Manifest:
+        """
+        What a dataset such as `items` has now: its newest version in `current`, its `gameVersion` and its files. Read at most every five minutes.
+        Give `current` to other methods as `version`, and you get files that belong together.
+        If it can't be read, this is an error, and so is a file of a `version` that can't be read. Without a `version`, a method then gives what it read before.
+        """
+        return self._manifest(f"{dataset}/v1", Waited(), only_now=True)
+
     def _file(self, dataset: Dataset, file: str, version: str | None) -> Any:
         waited = Waited()
         folder = f"{dataset}/v1"
         if version is None:
             return self._shared.once(f"{folder}/{file}", lambda: self._newest_file(folder, file, waited), waited)
         path = _path(folder, version, file)
-        self._fixed.add(path)
-        return self._copy(path, lambda: _checksum_in(self._manifest(folder, waited), version, file), waited)
+        seen = self._lately.get(f"{folder}/manifest.json")
+        listed = _checksum_in(seen.answer, version, file) if seen else None
+        if listed is None:
+            self._fixed.add(path)
+        content = self._copy(path, listed or (lambda: _checksum_in(self._manifest(folder, waited), version, file)), waited)
+        if listed:
+            self._remember(folder, file, version)
+        return content
 
     def _newest_file(self, folder: str, file: str, waited: Waited) -> Any:
         name = f"{folder}/{file}"
         resting = self._lately.get(name)
-        if resting and time.time() < resting[1]:
-            return resting[0]
+        if resting and time.time() < resting.until:
+            return resting.answer
         before = self._newest.get(name)
         try:
             manifest = self._manifest(folder, waited)
@@ -178,14 +198,21 @@ class Files:
                 raise
             content = self._copy(_path(folder, before, file), lambda: _fail(error), waited)
             # A broken new version must not be downloaded again for every call.
-            self._lately[name] = content, time.time() + BETWEEN_ASKING
+            self._lately[name] = _Lately(content, time.time() + BETWEEN_ASKING)
             return content
-        if before != current:
-            if before is not None and _path(folder, before, file) not in self._fixed:
-                self._held.pop(_path(folder, before, file), None)
-            self._newest[name] = current
-            self._folder.write(f"{name}.newest", current.encode())
+        self._remember(folder, file, current)
         return content
+
+    def _remember(self, folder: str, file: str, version: str) -> None:
+        """The version before is let go, unless somebody asked for it by its name once it was old."""
+        name = f"{folder}/{file}"
+        before = self._newest.get(name)
+        if before == version:
+            return
+        if before is not None and _path(folder, before, file) not in self._fixed:
+            self._held.pop(_path(folder, before, file), None)
+        self._newest[name] = version
+        self._folder.write(f"{name}.newest", version.encode())
 
     def _copy(self, path: str, wanted: str | None | Callable[[], str | None], waited: Waited) -> Any:
         """
@@ -226,35 +253,40 @@ class Files:
         self._folder.write(f"{path}.sha256", actual.encode())
         return _Copy(content, actual)
 
-    def _manifest(self, folder: str, waited: Waited) -> data.Manifest:
-        return self._latest(f"{folder}/manifest.json", waited)
+    def _manifest(self, folder: str, waited: Waited, *, only_now: bool = False) -> data.Manifest:
+        return self._latest(f"{folder}/manifest.json", waited, only_now=only_now)
 
-    def _latest(self, path: str, waited: Waited | None = None) -> Any:
+    def _latest(self, path: str, waited: Waited | None = None, *, only_now: bool = False) -> Any:
         """
-        For addresses whose content changes. Asked at most every five minutes. When asking fails, what was read before is given.
+        For addresses whose content changes. Asked at most every five minutes. When asking fails, what was read before is given, unless `only_now`.
         Apart from the manifests these are files without a version or a SHA-256.
         """
         waited = waited or Waited()
 
         def work() -> Any:
             last = self._lately.get(path)
-            if last and time.time() < last[1]:
-                return last[0]
+            if last and time.time() < last.until and not (only_now and last.is_old):
+                return last.answer
+            is_old = False
             try:
                 body, content = self._asker.ask(f"{self._base}/{path}", lambda body: (body, _parse(body, path)), waited)
                 self._folder.write(path, body)
             except Exception:
+                if only_now:
+                    raise
+                is_old = True
                 stored = None if last else self._folder.read(path)
                 if last:
-                    content = last[0]
+                    content = last.answer
                 elif stored is not None:
                     content = _parse(stored, path)
                 else:
                     raise
-            self._lately[path] = content, time.time() + BETWEEN_ASKING
+            self._lately[path] = _Lately(content, time.time() + BETWEEN_ASKING, is_old)
             return content
 
-        return self._shared.once(path, work, waited)
+        # Two that end differently can't share one answer. The request itself is still sent once.
+        return self._shared.once(f"{path} only now" if only_now else path, work, waited)
 
 
 def _path(folder: str, version: str, file: str) -> str:

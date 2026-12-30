@@ -23,7 +23,7 @@ import java.util.function.Supplier;
  * Files are read and checked on another thread, never on yours.
  */
 public final class DataFiles {
-    private record Lately(Object answer, long until) {}
+    private record Lately(Object answer, long until, boolean isOld) {}
 
     private record Copy(Object content, String sum) {}
 
@@ -152,10 +152,10 @@ public final class DataFiles {
     public CompletableFuture<List<Data.LootrunTask>> lootrunTasks(String version) { return fixed("noncommercial", "lootrun-tasks", version, listOf(Data.LootrunTask.class)); }
 
     /** How gear, tomes, charms and ingredients changed since August 2024. */
-    public CompletableFuture<Data.History> history() { return Asker.own(latest("items/v1/history.json", Data.History.class, new AtomicLong())); }
+    public CompletableFuture<Data.History> history() { return Asker.own(latest("items/v1/history.json", Data.History.class, new AtomicLong(), false)); }
 
     /** How they changed before that. */
-    public CompletableFuture<Data.History> historyBeforeWynn2() { return Asker.own(latest("items/v1/history-before-wynn-2.json", Data.History.class, new AtomicLong())); }
+    public CompletableFuture<Data.History> historyBeforeWynn2() { return Asker.own(latest("items/v1/history-before-wynn-2.json", Data.History.class, new AtomicLong(), false)); }
 
     /** What was added, removed and changed in a dataset since the version before. A dataset is {@code items}, {@code abilities}, {@code map}, {@code loot}, {@code wynntils} or {@code noncommercial}. */
     public CompletableFuture<Data.Changelog> changelog(String dataset) { return newest(dataset, "changelog", Data.Changelog.class); }
@@ -163,7 +163,14 @@ public final class DataFiles {
     public CompletableFuture<Data.Changelog> changelog(String dataset, String version) { return fixed(dataset, "changelog", version, Data.Changelog.class); }
 
     /** Every mistake of Wynncraft's that is right in the files. */
-    public CompletableFuture<List<Data.Correction>> corrections() { return Asker.own(latest("corrections.json", listOf(Data.Correction.class), new AtomicLong())); }
+    public CompletableFuture<List<Data.Correction>> corrections() { return Asker.own(latest("corrections.json", listOf(Data.Correction.class), new AtomicLong(), false)); }
+
+    /**
+     * What a dataset such as {@code items} has now: its newest version in {@code current}, its {@code gameVersion} and its files. Read at most every five minutes.
+     * Give {@code current} to other methods, and you get files that belong together.
+     * If it can't be read, this is an error, and so is a file of a version that can't be read. Without a version, a method then gives what it read before.
+     */
+    public CompletableFuture<Data.Manifest> manifest(String dataset) { return Asker.own(manifestOf(dataset, new AtomicLong(), true)); }
 
     private static Type listOf(Class<?> row) {
         return TypeToken.getParameterized(List.class, row).getType();
@@ -181,11 +188,14 @@ public final class DataFiles {
 
     private <Content> CompletableFuture<Content> fixed(String dataset, String file, String version, Type type) {
         var path = pathOf(dataset, version, file);
+        var waited = new AtomicLong();
+        var seen = latelyAt(folderOf(dataset) + "manifest.json");
+        Data.Manifest last = seen == null ? null : Asker.as(seen.answer);
+        if (last != null && version.equals(last.current())) return Asker.own(CompletableFuture.completedFuture(last).thenCompose((manifest) -> currentIn(manifest, dataset, file, type, waited)));
         synchronized (this) {
             fixed.add(path);
         }
-        var waited = new AtomicLong();
-        return Asker.own(copy(path, type, null, () -> manifestOf(dataset, waited).thenApply((manifest) -> checksumIn(manifest, version, file)), waited));
+        return Asker.own(copy(path, type, null, () -> manifestOf(dataset, waited, false).thenApply((manifest) -> checksumIn(manifest, version, file)), waited));
     }
 
     private <Content> CompletableFuture<Content> newest(String dataset, String file, Type type) {
@@ -193,18 +203,21 @@ public final class DataFiles {
         var resting = latelyAt(name);
         if (resting != null && clock.millis() < resting.until) return CompletableFuture.completedFuture(Asker.as(resting.answer));
         var waited = new AtomicLong();
-        return Asker.own(manifestOf(dataset, waited)
-                .thenCompose((manifest) -> {
-                    var expected = checksumIn(manifest, manifest.current(), file);
-                    return copy(pathOf(dataset, manifest.current(), file), type, expected, () -> CompletableFuture.completedFuture(expected), waited)
-                            .thenCompose((content) -> remember(name, dataset, file, manifest.current(), content));
-                })
+        return Asker.own(manifestOf(dataset, waited, false)
+                .thenCompose((manifest) -> currentIn(manifest, dataset, file, type, waited))
                 .handle((content, error) -> error == null ? CompletableFuture.completedFuture(content) : before(name, dataset, file, type, error, waited))
                 .thenCompose(Function.identity()));
     }
 
-    /** The version before is let go, unless somebody asked for it by its name. */
-    private CompletableFuture<Object> remember(String name, String dataset, String file, String version, Object content) {
+    private CompletableFuture<Object> currentIn(Data.Manifest manifest, String dataset, String file, Type type, AtomicLong waited) {
+        var expected = checksumIn(manifest, manifest.current(), file);
+        return copy(pathOf(dataset, manifest.current(), file), type, expected, () -> CompletableFuture.completedFuture(expected), waited)
+                .thenCompose((content) -> remember(dataset, file, manifest.current(), content));
+    }
+
+    /** The version before is let go, unless somebody asked for it by its name once it was old. */
+    private CompletableFuture<Object> remember(String dataset, String file, String version, Object content) {
+        var name = folderOf(dataset) + file + ".newest";
         synchronized (this) {
             var before = newest.put(name, version);
             if (version.equals(before)) return CompletableFuture.completedFuture(content);
@@ -229,7 +242,7 @@ public final class DataFiles {
             return copy(pathOf(dataset, version, file), type, null, () -> CompletableFuture.failedFuture(error), waited);
         }).thenApply((content) -> {
             // A broken new version must not be downloaded again for every call.
-            keepLately(name, content);
+            keepLately(name, content, true);
             return content;
         });
     }
@@ -295,27 +308,28 @@ public final class DataFiles {
         }
     }
 
-    private CompletableFuture<Data.Manifest> manifestOf(String dataset, AtomicLong waited) {
-        return latest(folderOf(dataset) + "manifest.json", Data.Manifest.class, waited);
+    private CompletableFuture<Data.Manifest> manifestOf(String dataset, AtomicLong waited, boolean onlyNow) {
+        return latest(folderOf(dataset) + "manifest.json", Data.Manifest.class, waited, onlyNow);
     }
 
     /**
-     * For addresses whose content changes. Asked at most every five minutes. When asking fails, what was read before is given.
+     * For addresses whose content changes. Asked at most every five minutes. When asking fails, what was read before is given, unless `onlyNow`.
      * Apart from the manifests these are files without a version or a SHA-256.
      */
-    private <Content> CompletableFuture<Content> latest(String path, Type type, AtomicLong waited) {
+    private <Content> CompletableFuture<Content> latest(String path, Type type, AtomicLong waited, boolean onlyNow) {
         var last = latelyAt(path);
-        if (last != null && clock.millis() < last.until) return CompletableFuture.completedFuture(Asker.as(last.answer));
+        if (last != null && clock.millis() < last.until && !(onlyNow && last.isOld)) return CompletableFuture.completedFuture(Asker.as(last.answer));
         return asker.<Content>bytes("/" + path, (body) -> {
             Content content = Asker.json(body, type);
             folder.write(path, body);
             return content;
         }, waited, true).handleAsync((content, error) -> {
             if (error != null) {
+                if (onlyNow) return CompletableFuture.<Content>failedFuture(error);
                 content = Asker.as(last != null ? last.answer : readOrNull(folder.read(path), type));
                 if (content == null) return CompletableFuture.<Content>failedFuture(error);
             }
-            keepLately(path, content);
+            keepLately(path, content, error != null);
             return CompletableFuture.completedFuture(content);
         }).thenCompose(Function.identity());
     }
@@ -324,8 +338,8 @@ public final class DataFiles {
         return lately.get(name);
     }
 
-    private synchronized void keepLately(String name, Object answer) {
-        lately.put(name, new Lately(answer, clock.millis() + BETWEEN_ASKING));
+    private synchronized void keepLately(String name, Object answer, boolean isOld) {
+        lately.put(name, new Lately(answer, clock.millis() + BETWEEN_ASKING, isOld));
     }
 
     /** Null when the manifest is about another version. */

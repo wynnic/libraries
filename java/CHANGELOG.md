@@ -5,6 +5,7 @@
 - The explanation of `guilds().days` was wrong about `xp`. It is only the progress within the current level, so subtract two days only if `level` stayed the same.
 - `territories().follow` gives every new capture to a function of yours, page by page, until you close it. It asks again at once after a page with captures, and waits 11 to 12 seconds after an empty one, or longer if the API says so. An error ends it and reaches your second function.
 - When you cancel a call and nobody else waits for the same answer, its request can now stop too.
+- `files().manifest` gives the newest version of a dataset with its files, or an error if it can't be read now. With its `current()` you get several files of one version, and a new version that can't be read is an error too. A program that reads each new version that way doesn't keep the ones before in memory.
 
 ## 0.1.3 - 2026-12-30
 

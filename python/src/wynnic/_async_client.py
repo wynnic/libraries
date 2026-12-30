@@ -332,6 +332,14 @@ class Files(Subject[_files.Files]):
         """Every mistake of Wynncraft's that is right in the files."""
         return await self._background.run(lambda: self._plain.corrections())
 
+    async def manifest(self, dataset: Dataset) -> data.Manifest:
+        """
+        What a dataset such as `items` has now: its newest version in `current`, its `gameVersion` and its files. Read at most every five minutes.
+        Give `current` to other methods as `version`, and you get files that belong together.
+        If it can't be read, this is an error, and so is a file of a `version` that can't be read. Without a `version`, a method then gives what it read before.
+        """
+        return await self._background.run(lambda: self._plain.manifest(dataset))
+
 
 class AsyncClient(Closes):
     """

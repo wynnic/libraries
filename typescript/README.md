@@ -54,9 +54,9 @@ Each gives a whole file with full types, such as `data.Gear[]`, as in the first 
 | `files.markers()`, `files.gatheringNodes()`, `files.worldEvents()`, `files.timeTrials()`, `files.camps()`, `files.raids()`, `files.territories()` | `/map/v1/{version}/` |
 | `files.mountFood()`, `files.mountColours()`, `files.shinyStats()`, `files.seaskipperDestinations()` | `/wynntils/v1/{version}/` |
 | `files.itemSources()`, `files.lootrunTasks()` (not for commercial use, CC BY-NC-SA 4.0) | `/noncommercial/v1/{version}/` |
-| `files.lootPools()`, `files.changelog('items')`, `files.corrections()` | `/loot/v1/{version}/pools.json`, `/{dataset}/v1/{version}/changelog.json`, `/corrections.json` |
+| `files.lootPools()`, `files.changelog('items')`, `files.manifest('items')`, `files.corrections()` | `/loot/v1/{version}/pools.json`, `/{dataset}/v1/{version}/changelog.json`, `/{dataset}/v1/manifest.json`, `/corrections.json` |
 
-A file is fetched once for each version, and compared with the SHA-256 in the manifest. `new Client({ folder: 'wynncraft-data' })` keeps files there too, for when the address is down or after a restart (not in web pages). `files.gear({ version: '2.2.7_5-13e00303' })` gives one fixed version. An older one has no SHA-256 to compare with. Neither have `history`, `historyBeforeWynn2` and `corrections`.
+A file is fetched once for each version, and compared with the SHA-256 in the manifest. `new Client({ folder: 'wynncraft-data' })` keeps files there too, for when the address is down or after a restart (not in web pages). `files.gear({ version: '2.2.7_5-13e00303' })` gives one fixed version. An older one has no SHA-256 to compare with. Neither have `history`, `historyBeforeWynn2` and `corrections`. **For several files of one version,** take `current` from `await api.files.manifest('items')`, and give it to each method as `version`. Then a new version that can't be read is an error. Without a `version` you get what was read before, and no error.
 
 **Results in pages** can be read in one loop, such as `for await (const change of api.territories.changes({ limit: 3 }))`. It loads the next page when it needs it, and with `limit` you get at most that many in all. `changes().pages()` gives whole pages, which also say which times were recorded.
 

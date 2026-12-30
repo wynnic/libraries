@@ -91,7 +91,8 @@ class CasesTest {
             Map.entry("months.all", (api, with) -> api.months().all()),
             Map.entry("months.file", (api, with) -> api.months().file(with.get(0).getAsString(), with.get(1).getAsInt(), with.get(2).getAsString())),
             Map.entry("files.gear", (api, with) -> with.isEmpty() ? api.files().gear() : api.files().gear(versionIn(optionsAt(0, with)))),
-            Map.entry("files.tools", (api, with) -> api.files().tools()));
+            Map.entry("files.tools", (api, with) -> with.isEmpty() ? api.files().tools() : api.files().tools(versionIn(optionsAt(0, with)))),
+            Map.entry("files.manifest", (api, with) -> api.files().manifest(with.get(0).getAsString())));
 
     private static final Map<String, Class<? extends Exception>> ERRORS =
             Map.of("api", ApiException.class, "limit", LimitException.class, "no-answer", NoAnswerException.class, "busy", BusyException.class, "no-key", IllegalStateException.class);

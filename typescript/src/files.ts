@@ -86,6 +86,13 @@ export class Files {
   /** Every mistake of Wynncraft's that is right in the files. */
   corrections() { return this.#latest<data.Correction[]>('corrections.json') }
 
+  /**
+   * What a dataset such as `items` has now: its newest version in `current`, its `gameVersion` and its files. Read at most every five minutes.
+   * Give `current` to other methods as `version`, and you get files that belong together.
+   * If it can't be read, this is an error, and so is a file of a `version` that can't be read. Without a `version`, a method then gives what it read before.
+   */
+  manifest(dataset: Dataset) { return this.#store.manifest(`${dataset}/v1`, { seconds: 0, signal: this.#signal }, true) }
+
   #file<Content>(dataset: Dataset, file: string, { version }: Version = {}) {
     return this.#store.file<Content>(dataset, file, version, { seconds: 0, signal: this.#signal })
   }
@@ -103,7 +110,7 @@ export class Store {
   readonly #held = new Map<string, Underway<Copy>>()
   readonly #newest = new Map<string, string>()
   readonly #fixed = new Set<string>()
-  readonly #lately = new Map<string, { answer: unknown; until: number }>()
+  readonly #lately = new Map<string, { answer: unknown; until: number; isOld?: boolean }>()
 
   constructor(settings: Settings) {
     const { program, dataAddress = DATA_ADDRESS, folder } = settings
@@ -119,24 +126,23 @@ export class Store {
       if (!/^\w[\w.+-]*$/.test(version)) throw new TypeError(`"${version}" is no version of a data file`)
       return `${folder}/${version}/${file}.json`
     }
+    const name = `${folder}/${file}`
     if (version !== undefined) {
-      this.#fixed.add(path(version))
-      return this.#copy(path(version), async (call) => checksumIn(await this.#manifest(folder, call), version, file), call)
+      const seen = this.#lately.get(`${folder}/manifest.json`)?.answer as data.Manifest | undefined
+      const sum = seen && checksumIn(seen, version, file)
+      if (!sum) this.#fixed.add(path(version))
+      const content = await this.#copy<Content>(path(version), sum ?? (async (call) => checksumIn(await this.manifest(folder, call), version, file)), call)
+      if (sum) await this.#remember(name, version, path)
+      return content
     }
 
-    const name = `${folder}/${file}`
     const resting = this.#lately.get(name)
     if (resting && Date.now() < resting.until) return resting.answer as Content
     try {
-      const manifest = await this.#manifest(folder, call)
+      const manifest = await this.manifest(folder, call)
       const newest = path(manifest.current)
       const content = await this.#copy<Content>(newest, checksumIn(manifest, manifest.current, file)!, call)
-      const before = this.#newest.get(name)
-      if (before !== manifest.current) {
-        if (before !== undefined && !this.#fixed.has(path(before))) this.#held.delete(path(before))
-        this.#newest.set(name, manifest.current)
-        await this.#folder?.write(`${name}.newest`, new TextEncoder().encode(manifest.current))
-      }
+      await this.#remember(name, manifest.current, path)
       return content
     } catch (error) {
       const stored = await this.#folder?.read(`${name}.newest`)
@@ -147,6 +153,15 @@ export class Store {
       this.#lately.set(name, { answer: content, until: Date.now() + BETWEEN_ASKING })
       return content
     }
+  }
+
+  /** The version before is let go, unless somebody asked for it by its name once it was old. */
+  async #remember(name: string, version: string, path: (version: string) => string) {
+    const before = this.#newest.get(name)
+    if (before === version) return
+    if (before !== undefined && !this.#fixed.has(path(before))) this.#held.delete(path(before))
+    this.#newest.set(name, version)
+    await this.#folder?.write(`${name}.newest`, new TextEncoder().encode(version))
   }
 
   /**
@@ -189,30 +204,33 @@ export class Store {
     return { content, sum: actual }
   }
 
-  #manifest(folder: string, call: Call) {
-    return this.latest<data.Manifest>(`${folder}/manifest.json`, call)
+  manifest(folder: string, call: Call, onlyNow = false) {
+    return this.latest<data.Manifest>(`${folder}/manifest.json`, call, onlyNow)
   }
 
   /**
-   * For addresses whose content changes. Asked at most every five minutes. When asking fails, what was read before is given.
+   * For addresses whose content changes. Asked at most every five minutes. When asking fails, what was read before is given, unless `onlyNow`.
    * Apart from the manifests these are files without a version or a SHA-256.
    */
-  async latest<Content>(path: string, call: Call): Promise<Content> {
+  async latest<Content>(path: string, call: Call, onlyNow = false): Promise<Content> {
     call.signal?.throwIfAborted()
     const last = this.#lately.get(path)
-    if (last && Date.now() < last.until) return last.answer as Content
+    if (last && Date.now() < last.until && !(onlyNow && last.isOld)) return last.answer as Content
     let content: Content
+    let isOld = false
     try {
       const read = await this.#ask(`${this.#base}/${path}`, (bytes) => ({ bytes, content: parse<Content>(bytes, path) }), call)
       await this.#folder?.write(path, new Uint8Array(read.bytes))
       content = read.content
     } catch (error) {
       call.signal?.throwIfAborted()
+      if (onlyNow) throw error
+      isOld = true
       const stored = last ? undefined : await this.#folder?.read(path)
       if (!last && !stored) throw error
       content = last ? (last.answer as Content) : parse<Content>(stored!, path)
     }
-    this.#lately.set(path, { answer: content, until: Date.now() + BETWEEN_ASKING })
+    this.#lately.set(path, { answer: content, until: Date.now() + BETWEEN_ASKING, isOld })
     return content
   }
 }

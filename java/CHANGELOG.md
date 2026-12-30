@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- The explanation of `guilds().days` was wrong about `xp`. It is only the progress within the current level, so subtract two days only if `level` stayed the same.
+
 ## 0.1.3 - 2026-12-30
 
 - `adverts().now` and `adverts().nowWithPlayers` read the new version of the adverts. It also has what the old one leaves out: several items in one advert, ingredients for sale, adverts that are open to offers, and what is reserved.

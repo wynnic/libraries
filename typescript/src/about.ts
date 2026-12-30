@@ -1,4 +1,4 @@
 /** Named in each request. The checks compare it with package.json. */
-export const LIBRARY = 'wynnic-typescript/0.1.2'
+export const LIBRARY = 'wynnic-typescript/0.1.3'
 export const API_ADDRESS = 'https://api.wynnic.com'
 export const DATA_ADDRESS = 'https://data.wynnic.com'

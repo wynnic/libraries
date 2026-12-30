@@ -108,3 +108,4 @@ In a public repository, GitHub stops scheduled jobs after 60 days without activi
 ## Licence
 
 MIT, in [LICENSE](LICENSE). That doesn't cover the logo, `logo.png`: its letters are from Wynncraft's own fonts.
+

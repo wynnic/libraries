@@ -25,7 +25,7 @@ Every dataset of the API has a case with an ordinary answer and with all that it
 2. Make the `calls` one after the other, and compare each result.
 3. The stand-in answers the first request with the first answer in `requests`, the second with the second, and so on.
 4. At the end, compare what came with `requests`. **It is the whole list, in order.** One request more or less is a failure, so a kept answer or a new try shows in how many there are.
-5. Print the client once it is made, and each error, as fully as the language can. The key, the word `Authorization` and the library's name for `User-Agent` must not be in it. Nor may the message of an error have the characters that `sharedItems.read` or `itemPictures.shared` was given.
+5. Print the client once it is made, and each error, as fully as the language can. The key, the word `Authorization` and the library's name for `User-Agent` must not be in it. Nor may the message of an error have the characters of a shared item that `sharedItems.read`, `itemPictures.shared` or `itemPictures.advert` was given.
 6. **Stop at a field or value that you don't know,** unless `notIn` skips the case. Otherwise a case could pass without being checked.
 
 ## Fields
@@ -56,7 +56,7 @@ Every dataset of the API has a case with an ordinary answer and with all that it
 | Field | Meaning |
 |---|---|
 | `call` | Subject and method as in TypeScript. Other languages change the spelling, so `changesSince` is `changes_since` in Python |
-| `with` | The arguments in order. A time is text here. An object is a set of named arguments |
+| `with` | The arguments in order. A time is text here. An object is a set of named arguments. Only `itemPictures.advert` takes an object as it is: an advert as the API gives it if it has an `id`, and otherwise one that a program made |
 | `gives` | The result. Compare only the fields that are named, at every depth. Lists must have the same length. `null` means null. Bytes, such as a picture, are written in base64 |
 | `fails` | `error` is `api` (an answer that says no), `limit` (a kind of `api`: 429, or 503 with `/errors#lookups-used-up`), `no-answer`, `busy` (only for lookups in Java, in place of `limit`, `no-answer` and any status from 500 on), or `no-key` (refused before anything is sent: the language's usual error for a wrong argument or state, whose message says `needs a key`). Compare the fields that are named: `type`, `status`, `detail`, `requestId`, and `seconds`, which is how long to wait and null if the answer didn't say. `busy` only has `seconds` and `address`, which is where Wynncraft answers the same |
 | `take` | Only for a method whose results come in pages. Stop after this many. Without it, read all of them. `gives` is a list either way |

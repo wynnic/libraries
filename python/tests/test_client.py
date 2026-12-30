@@ -15,7 +15,7 @@ from typing import Any
 from unittest import mock
 
 import stand_in
-from wynnic import ApiError, Client, LimitError, NoAnswerError
+from wynnic import AdvertToDraw, ApiError, Client, LimitError, NoAnswerError
 from wynnic._share import Stopped, stopping
 from stand_in import StandIn
 
@@ -135,6 +135,22 @@ class ClientTest(unittest.TestCase):
         for one in settings:
             with self.subTest(one), self.assertRaises(ValueError):
                 Client(**one)
+
+    def test_an_advert_to_draw_needs_an_item(self) -> None:
+        with self.assertRaisesRegex(ValueError, "needs an item"):
+            self.client().item_pictures.advert({"type": "sell", "priceKind": "open"})
+        self.assertEqual(self.server.came, [])
+
+    def test_the_types_know_which_adverts_can_be_drawn(self) -> None:
+        # mypy checks this. It says so when it no longer refuses one of the last three.
+        adverts: list[AdvertToDraw] = [
+            {"item": {"kind": "gear", "id": "Warp"}, "type": "sell", "priceKind": "open"},
+            {"sharedItem": "\U000f0003", "type": "sell", "done": True, "price": 64},
+            {"item": {"kind": "gear", "id": "Warp"}, "type": "sell", "price": 64},  # type: ignore[list-item]
+            {"item": {"kind": "gear", "id": "Warp"}, "priceKind": "open"},  # type: ignore[list-item]
+            {"item": {"kind": "gear", "id": "Warp"}, "type": "sell", "done": True, "priceKind": "fixed", "price": 64},  # type: ignore[list-item]
+        ]
+        self.assertEqual(len(adverts), 5)
 
     def test_an_error_can_go_to_another_process(self) -> None:
         error = pickle.loads(pickle.dumps(LimitError("/errors#too-many-requests", 429, "Wait", "an-id", 5)))

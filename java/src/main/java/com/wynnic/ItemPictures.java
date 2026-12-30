@@ -30,6 +30,41 @@ public final class ItemPictures {
 
     /** The same in a design of your choice. */
     public CompletableFuture<byte[]> plain(String kind, String id, String design) {
-        return asker.picture("/item-pictures/v1/" + Asker.encoded(kind) + "/" + Asker.encoded(id), "design", design);
+        return asker.picture(plainPath(kind, id), "design", design);
+    }
+
+    /**
+     * A low picture of an advert from {@link Adverts#now}: its item, what somebody wants for it, and how many there are. For gear, tomes, charms and ingredients.
+     * One for an item that has gone from the game is an {@link ApiException} with the type {@code /errors#unknown-item}.
+     */
+    public CompletableFuture<byte[]> advert(Live.AdvertV2 advert) {
+        return advert(advert.item(), advert.sharedItem(), advert.type(), advert.priceKind(), advert.price(), advert.amount(), advert.split(), advert.reserved());
+    }
+
+    /** The same for an advert from {@link Adverts#nowWithPlayers}. Nothing about the player is sent, or in the picture. */
+    public CompletableFuture<byte[]> advert(Live.AdvertV2WithPlayer advert) {
+        return advert(advert.item(), advert.sharedItem(), advert.type(), advert.priceKind(), advert.price(), advert.amount(), advert.split(), advert.reserved());
+    }
+
+    /** The same for an advert of your own, also once it is sold or found. */
+    public CompletableFuture<byte[]> advert(AdvertToDraw advert) {
+        if (advert.sharedItem == null && advert.id == null) throw new IllegalArgumentException("An advert needs an item or a shared item");
+        return asker.picture(advert.sharedItem == null ? plainPath(advert.kind, advert.id) : "/item-pictures/v1/shared", "item", advert.sharedItem,
+                "design", "advert", "type", advert.type, "priceKind", advert.priceKind, "price", text(advert.price), "amount", text(advert.amount),
+                "split", text(advert.split), "reserved", text(advert.reserved), "done", text(advert.done));
+    }
+
+    private CompletableFuture<byte[]> advert(Live.AdvertItem item, String sharedItem, String type, String priceKind, Long price, long amount, boolean split, long reserved) {
+        var advert = new AdvertToDraw().item(item.kind(), item.id()).sharedItem(sharedItem).type(type).priceKind(priceKind).amount(amount).split(split).reserved(reserved);
+        advert.price = price;
+        return advert(advert);
+    }
+
+    private static String plainPath(String kind, String id) {
+        return "/item-pictures/v1/" + Asker.encoded(kind) + "/" + Asker.encoded(id);
+    }
+
+    private static String text(Object value) {
+        return value == null ? null : value.toString();
     }
 }

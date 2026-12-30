@@ -76,10 +76,16 @@ async function check(api: Client, { call, with: given, gives, fails, within = In
     assert.ok(error instanceof ERRORS[kind], `Expected the error "${kind}", got ${inspect(error)}`)
     assert.deepEqual(onlyNamedIn(fields, error), fields)
     if (kind === 'no-key') assert.match((error as Error).message, /needs a key/)
-    if (call === 'sharedItems.read' || call === 'itemPictures.shared') for (const item of [given[0] as string, encodeURIComponent(given[0] as string)]) assert.ok(!inspect(error, { depth: Infinity }).includes(item), 'The error shows the item')
+    const shared = sharedIn(call, given[0])
+    if (shared) for (const item of [shared, encodeURIComponent(shared)]) assert.ok(!inspect(error, { depth: Infinity }).includes(item), 'The error shows the item')
     return isSafe(error, key)
   })
   inTime()
+}
+
+/** The characters of a shared item that a call was given. They may not be in an error. */
+function sharedIn(call: string, given: any): string | null | undefined {
+  return ['sharedItems.read', 'itemPictures.shared'].includes(call) ? given : call === 'itemPictures.advert' ? given.sharedItem : undefined
 }
 
 async function listOf(results: AsyncIterable<unknown>, take = Infinity) {

@@ -46,6 +46,7 @@ class CasesTest {
     }
 
     /** Each gives a CompletableFuture, or Pages. */
+    @SuppressWarnings("deprecation")
     private static final Map<String, Method> METHODS = Map.ofEntries(
             Map.entry("territories.now", (api, with) -> api.territories().now()),
             Map.entry("territories.at", (api, with) -> api.territories().at(Instant.parse(with.get(0).getAsString()))),
@@ -73,6 +74,9 @@ class CasesTest {
             Map.entry("itemPictures.plain", (api, with) -> with.size() > 2
                     ? api.itemPictures().plain(with.get(0).getAsString(), with.get(1).getAsString(), with.get(2).getAsString())
                     : api.itemPictures().plain(with.get(0).getAsString(), with.get(1).getAsString())),
+            Map.entry("itemPictures.advert", (api, with) -> draw(api.itemPictures(), with.get(0).getAsJsonObject())),
+            Map.entry("adverts.now", (api, with) -> inPages(api.adverts().now(), optionsAt(0, with))),
+            Map.entry("adverts.nowWithPlayers", (api, with) -> inPages(api.adverts().nowWithPlayers(), optionsAt(0, with))),
             Map.entry("adverts.all", (api, with) -> inPages(api.adverts().all(), optionsAt(0, with))),
             Map.entry("adverts.withPlayers", (api, with) -> inPages(api.adverts().withPlayers(), optionsAt(0, with))),
             Map.entry("months.all", (api, with) -> api.months().all()),
@@ -205,10 +209,17 @@ class CasesTest {
             assertEquals(Set.of(), fails.keySet());
         }
         assertSafe(error, key);
-        if (Set.of("sharedItems.read", "itemPictures.shared").contains(call.get("call").getAsString())) {
-            var item = call.getAsJsonArray("with").get(0).getAsString();
+        var item = sharedItemIn(call.get("call").getAsString(), call.getAsJsonArray("with"));
+        if (item != null) {
             for (var shown : List.of(item, Asker.encoded(item))) assertFalse(printed(error).contains(shown), "The error shows the item");
         }
+    }
+
+    /** The characters of a shared item that a call was given. They may not be in an error. */
+    private static String sharedItemIn(String call, JsonArray with) {
+        if (Set.of("sharedItems.read", "itemPictures.shared").contains(call)) return with.get(0).getAsString();
+        var item = call.equals("itemPictures.advert") ? with.get(0).getAsJsonObject().get("sharedItem") : null;
+        return item == null || item.isJsonNull() ? null : item.getAsString();
     }
 
     /** Compares only the fields that the case names. Lists have the same length. */
@@ -263,6 +274,23 @@ class CasesTest {
 
     private static Duration secondsIn(JsonElement number) {
         return Duration.ofMillis((long) (number.getAsDouble() * 1000));
+    }
+
+    /** An advert from the API has an ID, and one of our own doesn't. */
+    private static CompletableFuture<byte[]> draw(ItemPictures pictures, JsonObject advert) {
+        if (advert.has("player")) return pictures.advert(GSON.fromJson(advert, Live.AdvertV2WithPlayer.class));
+        if (advert.has("id")) return pictures.advert(GSON.fromJson(advert, Live.AdvertV2.class));
+        allowOnly(advert, "item", "sharedItem", "type", "priceKind", "price", "amount", "split", "reserved", "done");
+        var own = new AdvertToDraw().type(advert.get("type").getAsString());
+        if (advert.has("item")) own.item(advert.getAsJsonObject("item").get("kind").getAsString(), advert.getAsJsonObject("item").get("id").getAsString());
+        if (advert.has("sharedItem")) own.sharedItem(advert.get("sharedItem").getAsString());
+        if (advert.has("priceKind")) own.priceKind(advert.get("priceKind").getAsString());
+        if (advert.has("price")) own.price(advert.get("price").getAsLong());
+        if (advert.has("amount")) own.amount(advert.get("amount").getAsLong());
+        if (advert.has("split")) own.split(advert.get("split").getAsBoolean());
+        if (advert.has("reserved")) own.reserved(advert.get("reserved").getAsLong());
+        if (advert.has("done")) own.done();
+        return pictures.advert(own);
     }
 
     private static GuildSearch searchIn(JsonObject by) {

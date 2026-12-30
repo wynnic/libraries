@@ -1,8 +1,10 @@
+from collections.abc import Mapping
 from datetime import datetime
 from gzip import decompress
 from hashlib import sha256
 from json import loads
 from os import PathLike
+from typing import Any, Literal, Required, TypedDict
 from urllib.parse import quote
 
 from . import live
@@ -21,6 +23,43 @@ class MapNow(live.TerritoryMap):
 class ChangesSince(live.TerritoryChangePage):
     next: str  # type: ignore[misc]
     """Your new place."""
+
+
+class ItemToDraw(TypedDict):
+    kind: str
+    """`gear`, `tomes`, `charms` or `ingredients`."""
+    id: str
+    """Its ID in that one of the item files."""
+
+
+class _OwnAdvert(TypedDict, total=False):
+    item: ItemToDraw
+    sharedItem: str | None
+    """The item as a player shared it from Wynntils. Then the picture shows its rolls. Give only the characters of the item."""
+    type: Required[str]
+    """`sell` or `buy`."""
+    price: int | None
+    """In emeralds. For one of them if `split` is true, and for all of `amount` together if not."""
+    amount: int
+    """How many there are. 1 if you leave it out."""
+    split: bool
+    """Whether somebody can take a part of them. Only what is for sale can be split."""
+
+
+class OpenAdvert(_OwnAdvert, total=False):
+    priceKind: Required[str]
+    """`fixed` or `negotiable` with a `price`, or `open` without one."""
+    reserved: int
+    """How many of them are promised to somebody. Without `split`, all or none."""
+
+
+class DoneAdvert(_OwnAdvert):
+    done: Literal[True]
+    """It is sold, or found by whoever looked for it. `price` is then what was paid, never what was asked. Leave it out if you don't know it, and for a lot that was sold in parts."""
+
+
+AdvertToDraw = live.AdvertV2 | OpenAdvert | DoneAdvert
+"""What `item_pictures.advert` draws: an advert from `adverts.now` as it is, or one of your own with an `item` or a `sharedItem`."""
 
 
 class Client:
@@ -224,18 +263,55 @@ class ItemPictures(_Subject):
 
     def plain(self, kind: str, id: str, design: str | None = None) -> bytes:
         """An item of the game without rolls. `kind` is `gear`, `tomes` or `charms`, and `id` is the item's ID in the item files."""
-        return self._api.get(f"/item-pictures/v1/{_part(kind)}/{_part(id)}", {"design": design}, _png)
+        return self._api.get(_plain(kind, id), {"design": design}, _png)
+
+    def advert(self, advert: AdvertToDraw) -> bytes:
+        """
+        A low picture of an advert: its item, what somebody wants for it, and how many there are. For gear, tomes, charms and ingredients.
+        An advert from `adverts.now` can go in as it is. One for an item that has gone from the game is an `ApiError` with the type `/errors#unknown-item`.
+        """
+        given: Mapping[str, Any] = advert
+        # Only these, because the API refuses a request with anything else in it, such as a field that comes later.
+        look = {name: given.get(name) for name in ("type", "priceKind", "price", "amount", "split", "reserved", "done")}
+        shared, item = given.get("sharedItem"), given.get("item")
+        if shared:
+            path = "/item-pictures/v1/shared"
+        elif item:
+            path = _plain(item["kind"], item["id"])
+        else:
+            raise ValueError("An advert needs an item or a sharedItem")
+        return self._api.get(path, {"item": shared, "design": "advert", **look}, _png)
 
 
 class Adverts(_SomeWithKey):
+    def now(self, *, limit: int | None = None, after: str | None = None) -> Pages[live.AdvertV2, live.AdvertV2Page]:
+        """
+        Items that players want to sell or buy now, newest first. Stop showing what isn't in it any more.
+        **Read `priceFor` before you show a `price`:** it can be for one of them, or for all of `amount` together. It is None when the advert is open to offers.
+        `item_pictures.advert` draws one.
+        """
+        return Pages(self._api, "/adverts/v2", {}, limit, after)
+
+    def now_with_players(self, *, limit: int | None = None, after: str | None = None) -> Pages[live.AdvertV2WithPlayer, live.AdvertV2WithPlayerPage]:
+        """
+        The same with the players who posted them. Needs a secret key. This is data about players: see the API's `/rules#players`.
+        Delete a name as soon as its advert is gone from here.
+        """
+        return Pages(self._with_key, "/adverts/v2/with-players", {}, limit, after)
+
     def all(self, *, limit: int | None = None, after: str | None = None) -> Pages[live.Advert, live.AdvertPage]:
-        """Items that players want to sell or buy now, newest first. Stop showing what isn't in it any more."""
+        """
+        Only the adverts for one item that have a price and that nobody has reserved. Here, `price` is always for one.
+
+        Deprecated: use `now`, and read its `priceFor`: a price can be for several there, or None. This stops working on 2027-03-31.
+        """
         return Pages(self._api, "/adverts/v1", {}, limit, after)
 
     def with_players(self, *, limit: int | None = None, after: str | None = None) -> Pages[live.AdvertWithPlayer, live.AdvertWithPlayerPage]:
         """
-        The same with the players who posted them. Needs a secret key. This is data about players: see the API's `/rules#players`.
-        Delete a name as soon as its advert is gone from here.
+        The adverts of `all` with the players who posted them. Needs a secret key. The rules of `now_with_players` count here too.
+
+        Deprecated: use `now_with_players`, and read its `priceFor`: a price can be for several there, or None. This stops working on 2027-03-31.
         """
         return Pages(self._with_key, "/adverts/v1/with-players", {}, limit, after)
 
@@ -279,6 +355,10 @@ def _png(body: bytes) -> bytes:
     if not body.startswith(b"\x89PNG\r\n\x1a\n"):
         raise ValueError("It isn't a PNG")
     return body
+
+
+def _plain(kind: str, id: str) -> str:
+    return f"/item-pictures/v1/{_part(kind)}/{_part(id)}"
 
 
 def _part(text: str) -> str:

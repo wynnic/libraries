@@ -2,8 +2,8 @@ import { DATA_ADDRESS } from './about.ts'
 import { pngOf, sha256, textOf } from './bytes.ts'
 import { Files } from './files.ts'
 import type {
-  Advert, AdvertPage, AdvertWithPlayer, AdvertWithPlayerPage, AllGuildsDay, AnnihilationAnswer, CharacterList, GuildAnswer, GuildColorList, GuildDay,
-  GuildDayPage, GuildDetails, GuildList, GuildMemberList, GuildWithNames, Month, MonthList, Player, PlayerAnswer, PlayerList, SharedItem,
+  Advert, AdvertPage, AdvertV2, AdvertV2Page, AdvertV2WithPlayer, AdvertV2WithPlayerPage, AdvertWithPlayer, AdvertWithPlayerPage, AllGuildsDay,
+  AnnihilationAnswer, CharacterList, GuildAnswer, GuildColorList, GuildDay, GuildDayPage, GuildDetails, GuildList, GuildMemberList, GuildWithNames, Month, MonthList, Player, PlayerAnswer, PlayerList, SharedItem,
   TerritoryChange, TerritoryChangePage, TerritoryMap, WeightList, WorldEventList, WorldHour, WorldHourPage, WorldList, WorldRun, WorldRunPage,
 } from './live-types.ts'
 import { Pages, type Some } from './pages.ts'
@@ -29,6 +29,40 @@ type OneWorld = {
   /** Only this world, by its exact name, such as `EU3`. */
   world?: string
 }
+
+/** What `itemPictures.advert` draws. An advert from `adverts.now` fits as it is, and one of your own needs only a few of its fields. */
+export type AdvertToDraw = (
+  | {
+    /** An item by its kind, `gear`, `tomes`, `charms` or `ingredients`, and its ID in the item files. */
+    item: { kind: string; id: string }
+    /** The same item as a player shared it from Wynntils. Then the picture shows its rolls. Give only the characters of the item. */
+    sharedItem?: string | null
+  }
+  | { sharedItem: string; item?: undefined }
+) & {
+  /** `sell` or `buy`. */
+  type: string
+  /** In emeralds. For one of them if `split` is true, and for all of `amount` together if not. */
+  price?: number | null
+  /** How many there are. 1 if you leave it out. */
+  amount?: number
+  /** Whether somebody can take a part of them. Only what is for sale can be split. */
+  split?: boolean
+} & (
+  | {
+    /** `fixed` or `negotiable` with a `price`, or `open` without one. */
+    priceKind: string
+    /** How many of them are promised to somebody. Without `split`, all or none. */
+    reserved?: number
+    done?: false
+  }
+  | {
+    /** It is sold, or found by whoever looked for it. `price` is then what was paid, never what was asked. Leave it out if you don't know it, and for a lot that was sold in parts. */
+    done: true
+    priceKind?: undefined
+    reserved?: undefined
+  }
+)
 
 /** Everything the library can ask, grouped by subject. Make one and use it everywhere. */
 export class Client {
@@ -243,7 +277,19 @@ class ItemPictures {
 
   /** An item of the game without rolls. `kind` is `gear`, `tomes` or `charms`, and `id` is the item's ID in the item files. */
   plain(kind: string, id: string, design?: string): Promise<Uint8Array<ArrayBuffer>> {
-    return this.#picture(`/item-pictures/v1/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`, { design })
+    return this.#picture(plainPath(kind, id), { design })
+  }
+
+  /**
+   * A low picture of an advert: its item, what somebody wants for it, and how many there are. For gear, tomes, charms and ingredients.
+   * An advert from `adverts.now` can go in as it is. One for an item that has gone from the game is an `ApiError` with the type `/errors#unknown-item`.
+   */
+  async advert({ item, sharedItem, type, priceKind, price, amount, split, reserved, done }: AdvertToDraw): Promise<Uint8Array<ArrayBuffer>> {
+    // Only these, because the API refuses a request with anything else in it, such as a field that comes later.
+    const look = { design: 'advert', type, priceKind, price: price ?? undefined, amount, split, reserved, done }
+    return sharedItem
+      ? this.#picture('/item-pictures/v1/shared', { item: sharedItem, ...look })
+      : this.#picture(plainPath(item!.kind, item!.id), look)
   }
 
   /** Each caller gets bytes of its own, so that a change doesn't reach the kept ones. */
@@ -251,6 +297,8 @@ class ItemPictures {
     return (await this.#get(path, query, pngOf)).slice()
   }
 }
+
+const plainPath = (kind: string, id: string) => `/item-pictures/v1/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`
 
 class Adverts {
   readonly #get: Get
@@ -260,14 +308,34 @@ class Adverts {
     this.#withKey = withKey
   }
 
-  /** Items that players want to sell or buy now, newest first. Stop showing what isn't in it any more. */
-  all(only: Some = {}): Pages<Advert, AdvertPage> {
-    return new Pages(this.#get, '/adverts/v1', only)
+  /**
+   * Items that players want to sell or buy now, newest first. Stop showing what isn't in it any more.
+   * **Read `priceFor` before you show a `price`:** it can be for one of them, or for all of `amount` together. It is null when the advert is open to offers.
+   * `itemPictures.advert` draws one.
+   */
+  now(only: Some = {}): Pages<AdvertV2, AdvertV2Page> {
+    return new Pages(this.#get, '/adverts/v2', only)
   }
 
   /**
    * The same with the players who posted them. Needs a secret key. This is data about players: see the API's `/rules#players`.
    * Delete a name as soon as its advert is gone from here.
+   */
+  nowWithPlayers(only: Some = {}): Pages<AdvertV2WithPlayer, AdvertV2WithPlayerPage> {
+    return new Pages(this.#withKey, '/adverts/v2/with-players', only)
+  }
+
+  /**
+   * Only the adverts for one item that have a price and that nobody has reserved. Here, `price` is always for one.
+   * @deprecated Use `now`, and read its `priceFor`: a price can be for several there, or null. This stops working on 2027-03-31.
+   */
+  all(only: Some = {}): Pages<Advert, AdvertPage> {
+    return new Pages(this.#get, '/adverts/v1', only)
+  }
+
+  /**
+   * The adverts of `all` with the players who posted them. Needs a secret key. The rules of `nowWithPlayers` count here too.
+   * @deprecated Use `nowWithPlayers`, and read its `priceFor`: a price can be for several there, or null. This stops working on 2027-03-31.
    */
   withPlayers(only: Some = {}): Pages<AdvertWithPlayer, AdvertWithPlayerPage> {
     return new Pages(this.#withKey, '/adverts/v1/with-players', only)

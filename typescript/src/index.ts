@@ -1,4 +1,5 @@
 export { Client } from './client.ts'
+export type { AdvertToDraw } from './client.ts'
 export type { Version } from './files.ts'
 export { ApiError, LimitError, NoAnswerError } from './errors.ts'
 export type { Pages } from './pages.ts'

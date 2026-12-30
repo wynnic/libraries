@@ -169,7 +169,7 @@ class WithoutKey(Api):
 def _text(value: str | int | datetime) -> str:
     if isinstance(value, datetime):
         return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
-    return str(value)
+    return str(value).lower() if isinstance(value, bool) else str(value)
 
 
 def _no_answer(message: str, cause: Exception) -> NoAnswerError:

@@ -29,21 +29,19 @@ Open data needs no key. Make one client and use it everywhere. It keeps answers 
 | `territories.changesSince(place, { territory, guild })` | One page of what came after a place | `/territories/v1/changes?since=` |
 | `guilds.find({ prefix, name })` | A list, because several guilds can fit | `/guilds/v1` |
 | `guilds.get(uuid)` | One guild with its earlier names | `/guilds/v1/{uuid}` |
-| `guilds.days(uuid)` | Its totals for each day. In pages | `/guilds/v1/{uuid}/days` |
-| `guilds.onDay(day)` | The totals of all guilds on one day | `/guilds/v1/days/{day}` |
+| `guilds.days(uuid)`, `guilds.onDay(day)` | Its totals for each day, in pages. The totals of all guilds on one day | `/guilds/v1/{uuid}/days`, `/guilds/v1/days/{day}` |
 | `guilds.members(uuid)` (key) | A guild now, with its members | `/guilds/v1/{uuid}/members` |
 | `players.find(name)`, `players.get(uuid)`, `players.characters(uuid)` (key) | Everyone with a name, one player, their characters | `/players/v1`, `/players/v1/{uuid}`, `/players/v1/{uuid}/characters` |
 | `worlds.now()` | Worlds with their age and players | `/worlds/v1` |
 | `worlds.hours({ from, to, world })` | Players in each hour. In pages | `/worlds/v1/hours` |
 | `worlds.runs({ world })` | When each world was seen. In pages | `/worlds/v1/runs` |
-| `worldEvents.all()` | World events and their next starts | `/world-events/v1` |
-| `annihilation.next()` | When Prelude to Annihilation starts | `/annihilation/v1` |
+| `worldEvents.all()`, `annihilation.next()` | World events and their next starts, and when Prelude to Annihilation starts | `/world-events/v1`, `/annihilation/v1` |
 | `weights.all()` | How much each bonus of an item counts | `/weights/v1` |
 | `guildColors.all()` | Colours on the map of Wynntils | `/guild-colors/v1` |
 | `sharedItems.read(characters)` | An item that a player shared from Wynntils. Send only its characters, never the whole message | `/shared-items/v1` |
-| `itemPictures.shared(characters, design)`, `itemPictures.plain(kind, id, design)` | A PNG as bytes: a shared item, or one of the game by its kind and ID. `design`, if you give one: `card`, `bars` or `strip` | `/item-pictures/v1/shared`, `/item-pictures/v1/{kind}/{id}` |
-| `adverts.all()` | What players sell and buy now. In pages | `/adverts/v1` |
-| `adverts.withPlayers()` (secret key) | The same, with who posted each one. In pages | `/adverts/v1/with-players` |
+| `itemPictures.shared(characters, design)`, `itemPictures.plain(kind, id, design)`, `itemPictures.advert(advert)` | A PNG as bytes: a shared item, one of the game by its kind and ID, or an advert. `design`, if you give one: `card`, `bars` or `strip` | `/item-pictures/v1/shared`, `/item-pictures/v1/{kind}/{id}` |
+| `adverts.now()`, `adverts.nowWithPlayers()` (secret key) | What players sell and look for now, and the same with who posted each one. In pages | `/adverts/v2`, `/adverts/v2/with-players` |
+| `adverts.all()`, `adverts.withPlayers()` (secret key) | The old version, with only the adverts for one item that have a price and aren't reserved. **It stops working on 2027-03-31** | `/adverts/v1`, `/adverts/v1/with-players` |
 | `months.all()` | Finished months and their files | `/months/v1` |
 | `months.file('2026-12', 1, 'changes.csv.gz')` | One file as text, unpacked and checked | data: `/months/v1/{month}/{revision}/{file}` |
 
@@ -64,11 +62,13 @@ A file is fetched once for each version, and compared with the SHA-256 in the ma
 
 **Results in pages** can be read in one loop, such as `for await (const change of api.territories.changes({ limit: 3 }))`. It loads the next page when it needs it, and with `limit` you get at most that many in all. `changes().pages()` gives whole pages, which also say which times were recorded.
 
+**An advert can be for several items.** Read its `priceFor` before you show its `price`: `one` means that it is for each of them, and `all` that it is for all of its `amount` together. Both are `null` when it is open to offers. `await api.itemPictures.advert(advert)` draws it. One of your own needs an `item` or a `sharedItem`, a `type`, and a `priceKind`, or `done: true` once it is sold or found.
+
 **To miss no capture,** pass the `since` of the map now, or `latest`, to `changesSince` and save the `next` that you get. Pass that the next time.
 
 ## Players and guild members
 
-These need a key of your project. A key comes from the developer panel, in your project's Data tab. A public key, for programs on other people's computers, can do all of them but `adverts.withPlayers()`. Never put a secret key in a web page or in a program that others download. This is data about players, with rules (the API's `/rules#players`): show it, don't collect it. What a player hides is `null` and named in `hides`: it is hidden, not zero.
+These need a key of your project. A key comes from the developer panel, in your project's Data tab. A public key, for programs on other people's computers, can do all of them but `adverts.nowWithPlayers()`. Never put a secret key in a web page or in a program that others download. This is data about players, with rules (the API's `/rules#players`): show it, don't collect it. What a player hides is `null` and named in `hides`: it is hidden, not zero.
 
 ```ts
 import { Client } from 'wynnic'

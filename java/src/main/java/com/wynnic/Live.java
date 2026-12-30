@@ -96,7 +96,8 @@ public final class Live {
      * @param guild Who took it. Null when it now belongs to nobody.
      * @param previousGuild Who lost it. Null when nobody held it, or when we don't know: see {@code previousGuildKnown}.
      * @param previousGuildKnown False when someone else may have held it in between, because that time was not recorded.
-     * @param wasHeadquarters Whether it was the headquarters of {@code previousGuild}, by the last list before the capture. Null when we don't know: we had no list in the minute before, or weren't recording headquarters yet.
+     * @param wasHeadquarters Whether it was the headquarters of {@code previousGuild}, by the last list that still gave it to them. Null when we don't know: we had no list in the minute before, or weren't recording headquarters yet.
+     * @param previousDefences How strong its defences were while {@code previousGuild} held it: Wynncraft's own rating, by the last list that still gave it to them. It is {@code VERY_LOW}, {@code LOW}, {@code MEDIUM}, {@code HIGH} or {@code VERY_HIGH}, and new ones can appear. Null when we don't know: we had no list in the minute before, or weren't recording defences yet.
      */
     public record TerritoryChange(
             String id,
@@ -106,7 +107,8 @@ public final class Live {
             Guild guild,
             Guild previousGuild,
             boolean previousGuildKnown,
-            Boolean wasHeadquarters) {}
+            Boolean wasHeadquarters,
+            String previousDefences) {}
 
     /**
      * @param uuid Stays the same when the guild is renamed.
@@ -616,14 +618,14 @@ public final class Live {
     /**
      * @param hoursPlayed Can be null.
      * @param totalLevel The levels of all their characters and professions together. Can be null.
-     * @param wars Wars that they fought in. Can be null.
+     * @param wars Wars that they fought in, with every guild that they were ever in. The newest ones can be missing until they leave the server. Can be null.
      * @param quests Quests completed. Can be null.
      * @param dungeons Dungeons completed. Can be null.
      * @param raids Raids completed, alone or in any group. {@code total} can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists.
      * @param raidsWithAnyGuild Guild raids completed, with every guild that they were ever in. {@code total} can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists.
-     * @param worldEvents World events completed. Can be null.
-     * @param lootruns Lootruns completed. Can be null.
-     * @param caves Caves completed. Can be null.
+     * @param worldEvents Different world events completed, added up over all characters. Doing the same one again with a character doesn't count. Can be null.
+     * @param lootruns Lootrun camps finished at least once, added up over all characters. It isn't how many lootruns they did: doing the same camp again with a character doesn't count. Can be null.
+     * @param caves Different caves completed, added up over all characters. Doing the same one again with a character doesn't count. Can be null.
      * @param contentCompletion Wynncraft's own count of the content that they completed. Can be null.
      * @param mobsKilled Mobs killed. Can be null.
      * @param chestsFound Chests found. Can be null.
@@ -712,14 +714,14 @@ public final class Live {
     /**
      * @param hoursPlayed Can be null.
      * @param totalLevel The levels of all their characters and professions together. Can be null.
-     * @param wars Wars that they fought in. Can be null.
+     * @param wars Wars that they fought in, with every guild that they were ever in. The newest ones can be missing until they leave the server. Can be null.
      * @param quests Quests completed. Can be null.
      * @param dungeons Dungeons completed. Can be null.
      * @param raids Raids completed, alone or in any group. {@code total} can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists.
      * @param raidsWithAnyGuild Guild raids completed, with every guild that they were ever in. {@code total} can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists.
-     * @param worldEvents World events completed. Can be null.
-     * @param lootruns Lootruns completed. Can be null.
-     * @param caves Caves completed. Can be null.
+     * @param worldEvents Different world events completed, added up over all characters. Doing the same one again with a character doesn't count. Can be null.
+     * @param lootruns Lootrun camps finished at least once, added up over all characters. It isn't how many lootruns they did: doing the same camp again with a character doesn't count. Can be null.
+     * @param caves Different caves completed, added up over all characters. Doing the same one again with a character doesn't count. Can be null.
      * @param contentCompletion Wynncraft's own count of the content that they completed. Can be null.
      * @param mobsKilled Mobs killed. Can be null.
      * @param chestsFound Chests found. Can be null.
@@ -782,6 +784,99 @@ public final class Live {
     /**
      * @param next Send this as {@code after} to get the next page. Null on the last one.
      */
+    public record AdvertV2Page(
+            List<AdvertV2> data,
+            String next) {}
+
+    /**
+     * @param id Made up for this advert, and the same until it closes. It says nothing about who posted it, or which other adverts are theirs.
+     * @param type Whether the player wants to sell this item or buy one. New values can appear.
+     * @param identified Whether the item for sale is identified. Null when someone wants to buy, for an ingredient, and when the item has gone from the game since.
+     * @param rolls The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases.
+     * @param changed True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases.
+     * @param sharedItem The item for sale as Wynntils wrote it, in characters that look like empty boxes. [Shared items](/docs#tag/shared-items) reads its powders, rerolls and shiny counter from them. Null when the player picked the item by its name, and when someone wants to buy.
+     * @param priceKind Whether the price is {@code fixed}, {@code negotiable}, or {@code open} to offers. New values can appear.
+     * @param price In emeralds. 64 are an emerald block, and 4096 a liquid emerald. {@code priceFor} says how many it is for. Null when {@code priceKind} is {@code open}.
+     * @param priceFor {@code one} when the price is for one of them, and {@code all} when it is for all of {@code amount} together. Null without a price. New values can appear.
+     * @param amount How many there are now, with the reserved ones. What is sold already isn't in it.
+     * @param split Whether somebody can take a part of them. Only what is for sale can be split.
+     * @param reserved How many of them are promised to somebody. That lasts for 24 hours at most.
+     * @param postedAt When it was posted, to the minute.
+     */
+    public record AdvertV2(
+            String id,
+            String type,
+            AdvertItem item,
+            Boolean identified,
+            List<ItemRoll> rolls,
+            Boolean changed,
+            String sharedItem,
+            String priceKind,
+            Long price,
+            String priceFor,
+            long amount,
+            boolean split,
+            long reserved,
+            String postedAt) {}
+
+    /**
+     * @param kind Which of game-data's files it is in, such as {@code gear}. New ones can appear.
+     * @param id Its ID in that file.
+     */
+    public record AdvertItem(
+            String kind,
+            String id,
+            String name) {}
+
+    /**
+     * @param next Send this as {@code after} to get the next page. Null on the last one.
+     */
+    public record AdvertV2WithPlayerPage(
+            List<AdvertV2WithPlayer> data,
+            String next) {}
+
+    /**
+     * @param id Made up for this advert, and the same until it closes. It says nothing about who posted it, or which other adverts are theirs.
+     * @param type Whether the player wants to sell this item or buy one. New values can appear.
+     * @param identified Whether the item for sale is identified. Null when someone wants to buy, for an ingredient, and when the item has gone from the game since.
+     * @param rolls The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases.
+     * @param changed True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases.
+     * @param sharedItem The item for sale as Wynntils wrote it, in characters that look like empty boxes. [Shared items](/docs#tag/shared-items) reads its powders, rerolls and shiny counter from them. Null when the player picked the item by its name, and when someone wants to buy.
+     * @param priceKind Whether the price is {@code fixed}, {@code negotiable}, or {@code open} to offers. New values can appear.
+     * @param price In emeralds. 64 are an emerald block, and 4096 a liquid emerald. {@code priceFor} says how many it is for. Null when {@code priceKind} is {@code open}.
+     * @param priceFor {@code one} when the price is for one of them, and {@code all} when it is for all of {@code amount} together. Null without a price. New values can appear.
+     * @param amount How many there are now, with the reserved ones. What is sold already isn't in it.
+     * @param split Whether somebody can take a part of them. Only what is for sale can be split.
+     * @param reserved How many of them are promised to somebody. That lasts for 24 hours at most.
+     * @param postedAt When it was posted, to the minute.
+     */
+    public record AdvertV2WithPlayer(
+            String id,
+            String type,
+            AdvertItem item,
+            Boolean identified,
+            List<ItemRoll> rolls,
+            Boolean changed,
+            String sharedItem,
+            String priceKind,
+            Long price,
+            String priceFor,
+            long amount,
+            boolean split,
+            long reserved,
+            String postedAt,
+            AdvertPlayer player) {}
+
+    /**
+     * Who posted it. The name is from when they did.
+     */
+    public record AdvertPlayer(
+            String uuid,
+            String name) {}
+
+    /**
+     * @param next Send this as {@code after} to get the next page. Null on the last one.
+     */
     public record AdvertPage(
             List<Advert> data,
             String next) {}
@@ -804,15 +899,6 @@ public final class Live {
             Boolean changed,
             long price,
             String postedAt) {}
-
-    /**
-     * @param kind Which of game-data's files it is in, such as {@code gear}. New ones can appear.
-     * @param id Its ID in that file.
-     */
-    public record AdvertItem(
-            String kind,
-            String id,
-            String name) {}
 
     /**
      * @param next Send this as {@code after} to get the next page. Null on the last one.
@@ -840,11 +926,4 @@ public final class Live {
             long price,
             String postedAt,
             AdvertPlayer player) {}
-
-    /**
-     * Who posted it. The name is from when they did.
-     */
-    public record AdvertPlayer(
-            String uuid,
-            String name) {}
 }

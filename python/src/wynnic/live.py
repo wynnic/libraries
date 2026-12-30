@@ -286,7 +286,7 @@ class PlayerTotals(TypedDict):
     totalLevel: int | None
     """The levels of all their characters and professions together."""
     wars: int | None
-    """Wars that they fought in."""
+    """Wars that they fought in, with every guild that they were ever in. The newest ones can be missing until they leave the server."""
     quests: int | None
     """Quests completed."""
     dungeons: int | None
@@ -296,11 +296,11 @@ class PlayerTotals(TypedDict):
     raidsWithAnyGuild: RaidCounts | None
     """Guild raids completed, with every guild that they were ever in. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."""
     worldEvents: int | None
-    """World events completed."""
+    """Different world events completed, added up over all characters. Doing the same one again with a character doesn't count."""
     lootruns: int | None
-    """Lootruns completed."""
+    """Lootrun camps finished at least once, added up over all characters. It isn't how many lootruns they did: doing the same camp again with a character doesn't count."""
     caves: int | None
-    """Caves completed."""
+    """Different caves completed, added up over all characters. Doing the same one again with a character doesn't count."""
     contentCompletion: int | None
     """Wynncraft's own count of the content that they completed."""
     mobsKilled: int | None
@@ -334,6 +334,43 @@ class AdvertPlayer(TypedDict):
     name: str
 
 
+class Advert(TypedDict):
+    id: str
+    """Made up for this advert, and the same until it closes. It says nothing about who posted it, or which other adverts are theirs."""
+    type: str
+    """Whether the player wants to sell this item or buy one. New values can appear."""
+    item: AdvertItem
+    identified: bool | None
+    """Whether the item for sale is identified. Null when someone wants to buy, or when the item has gone from the game since."""
+    rolls: list[ItemRoll] | None
+    """The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases."""
+    changed: bool | None
+    """True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases."""
+    price: int
+    """For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald."""
+    postedAt: str
+    """When it was posted, to the minute."""
+
+
+class AdvertWithPlayer(TypedDict):
+    id: str
+    """Made up for this advert, and the same until it closes. It says nothing about who posted it, or which other adverts are theirs."""
+    type: str
+    """Whether the player wants to sell this item or buy one. New values can appear."""
+    item: AdvertItem
+    identified: bool | None
+    """Whether the item for sale is identified. Null when someone wants to buy, or when the item has gone from the game since."""
+    rolls: list[ItemRoll] | None
+    """The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases."""
+    changed: bool | None
+    """True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases."""
+    price: int
+    """For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald."""
+    postedAt: str
+    """When it was posted, to the minute."""
+    player: AdvertPlayer
+
+
 class TerritoryLocation(TypedDict):
     """Two opposite corners, in block coordinates. Either one can be the larger."""
 
@@ -355,7 +392,9 @@ class TerritoryChange(TypedDict):
     previousGuildKnown: bool
     """False when someone else may have held it in between, because that time was not recorded."""
     wasHeadquarters: bool | None
-    """Whether it was the headquarters of `previousGuild`, by the last list before the capture. Null when we don't know: we had no list in the minute before, or weren't recording headquarters yet."""
+    """Whether it was the headquarters of `previousGuild`, by the last list that still gave it to them. Null when we don't know: we had no list in the minute before, or weren't recording headquarters yet."""
+    previousDefences: str | None
+    """How strong its defences were while `previousGuild` held it: Wynncraft's own rating, by the last list that still gave it to them. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know: we had no list in the minute before, or weren't recording defences yet."""
 
 
 class GuildList(TypedDict):
@@ -513,7 +552,7 @@ class MemberTotals(TypedDict):
     totalLevel: int | None
     """The levels of all their characters and professions together."""
     wars: int | None
-    """Wars that they fought in."""
+    """Wars that they fought in, with every guild that they were ever in. The newest ones can be missing until they leave the server."""
     quests: int | None
     """Quests completed."""
     dungeons: int | None
@@ -523,11 +562,11 @@ class MemberTotals(TypedDict):
     raidsWithAnyGuild: RaidCounts | None
     """Guild raids completed, with every guild that they were ever in. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."""
     worldEvents: int | None
-    """World events completed."""
+    """Different world events completed, added up over all characters. Doing the same one again with a character doesn't count."""
     lootruns: int | None
-    """Lootruns completed."""
+    """Lootrun camps finished at least once, added up over all characters. It isn't how many lootruns they did: doing the same camp again with a character doesn't count."""
     caves: int | None
-    """Caves completed."""
+    """Different caves completed, added up over all characters. Doing the same one again with a character doesn't count."""
     contentCompletion: int | None
     """Wynncraft's own count of the content that they completed."""
     mobsKilled: int | None
@@ -579,41 +618,77 @@ Character = TypedDict(
 )
 
 
-class Advert(TypedDict):
+class AdvertV2(TypedDict):
     id: str
     """Made up for this advert, and the same until it closes. It says nothing about who posted it, or which other adverts are theirs."""
     type: str
     """Whether the player wants to sell this item or buy one. New values can appear."""
     item: AdvertItem
     identified: bool | None
-    """Whether the item for sale is identified. Null when someone wants to buy, or when the item has gone from the game since."""
+    """Whether the item for sale is identified. Null when someone wants to buy, for an ingredient, and when the item has gone from the game since."""
     rolls: list[ItemRoll] | None
     """The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases."""
     changed: bool | None
     """True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases."""
-    price: int
-    """For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald."""
+    sharedItem: str | None
+    """The item for sale as Wynntils wrote it, in characters that look like empty boxes. [Shared items](/docs#tag/shared-items) reads its powders, rerolls and shiny counter from them. Null when the player picked the item by its name, and when someone wants to buy."""
+    priceKind: str
+    """Whether the price is `fixed`, `negotiable`, or `open` to offers. New values can appear."""
+    price: int | None
+    """In emeralds. 64 are an emerald block, and 4096 a liquid emerald. `priceFor` says how many it is for. Null when `priceKind` is `open`."""
+    priceFor: str | None
+    """`one` when the price is for one of them, and `all` when it is for all of `amount` together. Null without a price. New values can appear."""
+    amount: int
+    """How many there are now, with the reserved ones. What is sold already isn't in it."""
+    split: bool
+    """Whether somebody can take a part of them. Only what is for sale can be split."""
+    reserved: int
+    """How many of them are promised to somebody. That lasts for 24 hours at most."""
     postedAt: str
     """When it was posted, to the minute."""
 
 
-class AdvertWithPlayer(TypedDict):
+class AdvertV2WithPlayer(TypedDict):
     id: str
     """Made up for this advert, and the same until it closes. It says nothing about who posted it, or which other adverts are theirs."""
     type: str
     """Whether the player wants to sell this item or buy one. New values can appear."""
     item: AdvertItem
     identified: bool | None
-    """Whether the item for sale is identified. Null when someone wants to buy, or when the item has gone from the game since."""
+    """Whether the item for sale is identified. Null when someone wants to buy, for an ingredient, and when the item has gone from the game since."""
     rolls: list[ItemRoll] | None
     """The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases."""
     changed: bool | None
     """True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases."""
-    price: int
-    """For one, in emeralds. 64 are an emerald block, and 4096 a liquid emerald."""
+    sharedItem: str | None
+    """The item for sale as Wynntils wrote it, in characters that look like empty boxes. [Shared items](/docs#tag/shared-items) reads its powders, rerolls and shiny counter from them. Null when the player picked the item by its name, and when someone wants to buy."""
+    priceKind: str
+    """Whether the price is `fixed`, `negotiable`, or `open` to offers. New values can appear."""
+    price: int | None
+    """In emeralds. 64 are an emerald block, and 4096 a liquid emerald. `priceFor` says how many it is for. Null when `priceKind` is `open`."""
+    priceFor: str | None
+    """`one` when the price is for one of them, and `all` when it is for all of `amount` together. Null without a price. New values can appear."""
+    amount: int
+    """How many there are now, with the reserved ones. What is sold already isn't in it."""
+    split: bool
+    """Whether somebody can take a part of them. Only what is for sale can be split."""
+    reserved: int
+    """How many of them are promised to somebody. That lasts for 24 hours at most."""
     postedAt: str
     """When it was posted, to the minute."""
     player: AdvertPlayer
+
+
+class AdvertPage(TypedDict):
+    data: list[Advert]
+    next: str | None
+    """Send this as `after` to get the next page. Null on the last one."""
+
+
+class AdvertWithPlayerPage(TypedDict):
+    data: list[AdvertWithPlayer]
+    next: str | None
+    """Send this as `after` to get the next page. Null on the last one."""
 
 
 class Territory(TypedDict):
@@ -745,14 +820,14 @@ class CharacterList(TypedDict):
     """Null when the player hides their characters, or Wynncraft doesn't say."""
 
 
-class AdvertPage(TypedDict):
-    data: list[Advert]
+class AdvertV2Page(TypedDict):
+    data: list[AdvertV2]
     next: str | None
     """Send this as `after` to get the next page. Null on the last one."""
 
 
-class AdvertWithPlayerPage(TypedDict):
-    data: list[AdvertWithPlayer]
+class AdvertV2WithPlayerPage(TypedDict):
+    data: list[AdvertV2WithPlayer]
     next: str | None
     """Send this as `after` to get the next page. Null on the last one."""
 

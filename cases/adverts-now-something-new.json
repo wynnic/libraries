@@ -1,0 +1,67 @@
+{
+  "about": "An advert with values that the library doesn't know, and with a new field, is read like any other.",
+  "requests": [
+    {
+      "path": "/adverts/v2",
+      "query": {
+        "limit": "1000"
+      },
+      "answer": {
+        "body": {
+          "data": [
+            {
+              "id": "5f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+              "type": "swap",
+              "item": {
+                "kind": "mounts",
+                "id": "Example Mount",
+                "name": "Example Mount"
+              },
+              "identified": null,
+              "rolls": null,
+              "changed": null,
+              "sharedItem": null,
+              "priceKind": "auction",
+              "price": 64,
+              "priceFor": "stack",
+              "amount": 128,
+              "split": false,
+              "reserved": 0,
+              "postedAt": "2026-12-27T18:03:00.000Z",
+              "endsAt": "2026-12-27T18:03:00.000Z"
+            }
+          ],
+          "next": null
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "adverts.now",
+      "with": [],
+      "gives": [
+        {
+          "id": "5f2c4e0b7a1d48f3b6c5e8d7a0f1b2c3",
+          "type": "swap",
+          "item": {
+            "kind": "mounts",
+            "id": "Example Mount",
+            "name": "Example Mount"
+          },
+          "identified": null,
+          "rolls": null,
+          "changed": null,
+          "sharedItem": null,
+          "priceKind": "auction",
+          "price": 64,
+          "priceFor": "stack",
+          "amount": 128,
+          "split": false,
+          "reserved": 0,
+          "postedAt": "2026-12-27T18:03:00.000Z"
+        }
+      ]
+    }
+  ]
+}

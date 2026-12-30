@@ -100,9 +100,9 @@ class SharedCases(unittest.TestCase):
                 self.answer(call)
             self.assertEqual({name: getattr(failed.exception, name) for name in fields}, fields)
             self.check_safe(everything_in(failed.exception))
-            if call["call"] in ("sharedItems.read", "itemPictures.shared"):
+            if shared := shared_item_in(call):
                 printed = f"{failed.exception!r}" + "".join(traceback.format_exception(failed.exception))
-                for item in (call["with"][0], quote(call["with"][0])):
+                for item in (shared, quote(shared)):
                     self.assertNotIn(item, printed, "The error shows the item")
             if kind is ValueError:
                 self.assertIn("needs a key", str(failed.exception))
@@ -110,8 +110,10 @@ class SharedCases(unittest.TestCase):
 
     def answer(self, call: dict[str, Any]) -> Any:
         subject, method = call["call"].split(".")
-        values = [one for one in call["with"] if not isinstance(one, dict)]
-        named = {name: value for one in call["with"] if isinstance(one, dict) for name, value in in_python(one).items()}
+        # An advert to draw is one dictionary, as in an answer.
+        is_named = [isinstance(one, dict) and method != "advert" for one in call["with"]]
+        values = [one for one, named in zip(call["with"], is_named) if not named]
+        named = {name: value for one, named in zip(call["with"], is_named) if named for name, value in in_python(one).items()}
         result = getattr(getattr(self.api, python_name(subject)), python_name(method))(*values, **named)
         if not isinstance(result, Pages):
             return self.awaited(result, call)
@@ -151,6 +153,13 @@ class SharedCasesAsync(SharedCases):
             return read
 
         return asyncio.run_coroutine_threadsafe(read(), self.loop).result()
+
+
+def shared_item_in(call: dict[str, Any]) -> str | None:
+    """The characters of a shared item that a call was given. They may not be in an error."""
+    if call["call"] in ("sharedItems.read", "itemPictures.shared"):
+        return call["with"][0]
+    return call["with"][0].get("sharedItem") if call["call"] == "itemPictures.advert" else None
 
 
 def everything_in(error: BaseException | None) -> str:

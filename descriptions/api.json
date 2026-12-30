@@ -5,7 +5,7 @@
       "get": {
         "operationId": "getTerritories",
         "summary": "The map, now or at a past moment",
-        "description": "Every territory with the guild that holds it. For the map now, we read Wynncraft's list every 10 seconds, and that list can be 10 seconds old. With caching, a capture shows up here within about 40 seconds.\n\n`headquarters` is only known for the map now, because we don't record when a guild moves it.\n\nWe leave out treasury, resources and defences. They are in [Wynncraft's own list](https://api.wynncraft.com/v3/guild/list/territory).\n\n`guild.color` is from the map of [Wynntils](https://wynntils.com). You may use it if you credit Wynntils. It is not under the MIT licence.\n\nAnswers may be cached for 10 seconds.",
+        "description": "Every territory with the guild that holds it. For the map now, we read Wynncraft's list every 10 seconds, and that list can be 10 seconds old. With caching, a capture shows up here within about 40 seconds.\n\n`headquarters` is only known for the map now, because we don't record when a guild moves it.\n\nWe leave out treasury, resources and defences. They are in [Wynncraft's own list](https://api.wynncraft.com/v3/guild/list/territory). How strong the defences were when a territory was taken is in `/territories/v1/changes`, as `previousDefences`.\n\n`guild.color` is from the map of [Wynntils](https://wynntils.com). You may use it if you credit Wynntils. It is not under the MIT licence.\n\nAnswers may be cached for 10 seconds.",
         "parameters": [
           {
             "in": "query",
@@ -80,7 +80,7 @@
             }
           },
           "400": {
-            "description": "What you asked for isn't possible. `detail` says why.",
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -252,7 +252,7 @@
       "get": {
         "operationId": "listTerritoryChanges",
         "summary": "Captures and losses",
-        "description": "Every change of hands in a period, newest first. Ask for one territory to get its history, or for one guild to get what it took and lost. Check `recorded` before you conclude that nothing happened.\n\n**To keep up with new ones,** use `since`. It gives the changes after the number you send, oldest first, and `next` is the number for next time. If you keep that number, you get every change that we store once, however long you were away.\n\n- Start with the `since` in the map, `/territories/v1`. If you don't need the map, `since=latest` gives you a number to go on from.\n- After an answer with changes, ask again at once. After an empty one, wait 10 seconds.\n- No number is too old: `since=0` starts at the first change. If we don't know a number, because we had to go back to an older copy of our data, the answer is 400 with the type `/errors#unknown-number`. Read the map again then, and go on from there.\n- The order is the one in which we stored them. Now and then a capture is stored a little after a later one, so go by `at` to know what happened first.\n\nAnswers may be cached for 10 seconds.",
+        "description": "Every change of hands in a period, newest first. Ask for one territory to get its history, or for one guild to get what it took and lost. Check `recorded` before you conclude that nothing happened.\n\n**To keep up with new ones,** use `since`. It gives the changes after the number you send, oldest first, and `next` is the number for next time. If you keep that number, you get every change that we store once, however long you were away.\n\n- Start with the `since` in the map, `/territories/v1`. If you don't need the map, `since=latest` gives you a number to go on from.\n- After an answer with changes, ask again at once. After an empty one, wait 10 seconds.\n- No number is too old: `since=0` starts at the first change. If we don't know a number, because we had to go back to an older copy of our data, the answer is 400 with the type `/errors#unknown-number`. Read the map again then, and go on from there.\n- The order is the one in which we stored them. Now and then a capture is stored a little after a later one, so go by `at` to know what happened first.\n\n`previousDefences` is there for captures since 30 December 2026. Wynncraft only gives the rating of this moment, and it falls when a territory is taken, so nobody can look it up for older ones.\n\nAnswers may be cached for 10 seconds.",
         "parameters": [
           {
             "in": "query",
@@ -641,7 +641,7 @@
             }
           },
           "400": {
-            "description": "What you asked for isn't possible. `detail` says why.",
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -849,7 +849,7 @@
             }
           },
           "400": {
-            "description": "What you asked for isn't possible. `detail` says why.",
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -1021,7 +1021,7 @@
       "get": {
         "operationId": "listGuildDays",
         "summary": "A guild's totals for each day, newest first",
-        "description": "Read once a day from Wynncraft's leaderboards, which hold about 2,000 guilds. On a day when the guild was on none of them, its totals are null. Each raid has its own ranking, of up to 1,000 guilds. We read those right after the other totals. If one fails, we try again all day, so its numbers can be some hours newer than `readAt`. Count territories from `/territories/v1` instead: the leaderboards' own count is out of date.\n\n**To know what the guild did on a day,** subtract its totals from those of the next day. We read the totals just after midnight, so the wars of 26 December are those of the 27th minus those of the 26th. If a number is null on one of the two, we don't know what it gained.\n\n**Before you subtract two days of a raid,** compare its time in `raidsReadAt` with `readAt` on both. If its ranking was read hours later on one of them, the difference isn't that of a whole day. The rankings of 26 December 2026 are from about 18:43 UTC, although `raidsReadAt` is null there. So what a guild gained in each raid between the 26th and the 27th is too low. The time is null on the 27th too, but those rankings fit the totals.\n\nAnswers may be cached for 600 seconds.",
+        "description": "Read once a day from Wynncraft's leaderboards, which hold about 2,000 guilds. On a day when the guild was on none of them, its totals are null. Each raid has its own ranking, of up to 1,000 guilds. We read those right after the other totals. If one fails, we try again all day, so its numbers can be some hours newer than `readAt`. Count territories from `/territories/v1` instead: the leaderboards' own count is out of date.\n\n**To know what the guild did on a day,** subtract its totals from those of the next day. We read the totals just after midnight, so the wars of 26 December are those of the 27th minus those of the 26th. For a single day, that is only a rough number. Wynncraft updates its ranking late, and not at the same time for each guild, so wars from the evening can count for the next day. None are lost, so over a week it is much closer. If a number is null on one of the two, we don't know what it gained.\n\n**Before you subtract two days of a raid,** compare its time in `raidsReadAt` with `readAt` on both. If its ranking was read hours later on one of them, the difference isn't that of a whole day. The rankings of 26 December 2026 are from about 18:43 UTC, although `raidsReadAt` is null there. So what a guild gained in each raid between the 26th and the 27th is too low. The time is null on the 27th too, but those rankings fit the totals.\n\nAnswers may be cached for 600 seconds.",
         "parameters": [
           {
             "in": "path",
@@ -1117,7 +1117,7 @@
             }
           },
           "400": {
-            "description": "What you asked for isn't possible. `detail` says why.",
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -1289,7 +1289,7 @@
       "get": {
         "operationId": "getGuildDay",
         "summary": "Every guild's totals for one day",
-        "description": "The same numbers as in `/guilds/v1/{uuid}/days`, for all guilds that were on one of Wynncraft's leaderboards that day. That is about 2,000 guilds in one answer without pages, in no special order. Each has the name it had on that day.\n\n**To rank guilds by what they gained,** ask for two days and subtract. We read the totals just after midnight, so the wars of 26 December are those of the 27th minus those of the 26th. If a number is null on one of the two days, or the guild isn't there, we don't know what it gained.\n\n**Before you subtract two days of a raid,** compare its time in `raidsReadAt` with `readAt` on both. If its ranking was read hours later on one of them, the difference isn't that of a whole day. The rankings of 26 December 2026 are from about 18:43 UTC, although `raidsReadAt` is null there. So what a guild gained in each raid between the 26th and the 27th is too low. The time is null on the 27th too, but those rankings fit the totals.\n\nA day that we didn't record gives 404 with the type `/errors#day-not-recorded`, and never an empty list. The monthly files have whole months to download.\n\nAnswers may be cached for 600 seconds, or for a day once they don't change any more.",
+        "description": "The same numbers as in `/guilds/v1/{uuid}/days`, for all guilds that were on one of Wynncraft's leaderboards that day. That is about 2,000 guilds in one answer without pages, in no special order. Each has the name it had on that day.\n\n**To rank guilds by what they gained,** ask for two days and subtract. We read the totals just after midnight, so the wars of 26 December are those of the 27th minus those of the 26th. For a single day, that is only a rough number. Wynncraft updates its ranking late, and not at the same time for each guild, so wars from the evening can count for the next day. None are lost, so over a week it is much closer. If a number is null on one of the two days, or the guild isn't there, we don't know what it gained.\n\n**Before you subtract two days of a raid,** compare its time in `raidsReadAt` with `readAt` on both. If its ranking was read hours later on one of them, the difference isn't that of a whole day. The rankings of 26 December 2026 are from about 18:43 UTC, although `raidsReadAt` is null there. So what a guild gained in each raid between the 26th and the 27th is too low. The time is null on the 27th too, but those rankings fit the totals.\n\nA day that we didn't record gives 404 with the type `/errors#day-not-recorded`, and never an empty list. The monthly files have whole months to download.\n\nAnswers may be cached for 600 seconds, or for a day once they don't change any more.",
         "parameters": [
           {
             "in": "path",
@@ -1365,7 +1365,7 @@
             }
           },
           "400": {
-            "description": "What you asked for isn't possible. `detail` says why.",
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -1596,6 +1596,44 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WorldList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -1851,7 +1889,7 @@
             }
           },
           "400": {
-            "description": "What you asked for isn't possible. `detail` says why.",
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -2119,7 +2157,7 @@
             }
           },
           "400": {
-            "description": "What you asked for isn't possible. `detail` says why.",
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -2354,6 +2392,44 @@
               }
             }
           },
+          "400": {
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests from your IP address.",
             "headers": {
@@ -2548,6 +2624,44 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AnnihilationAnswer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -2750,6 +2864,44 @@
               }
             }
           },
+          "400": {
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too many requests from your IP address.",
             "headers": {
@@ -2944,6 +3096,44 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GuildColorList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -3398,7 +3588,7 @@
       "get": {
         "operationId": "drawSharedItem",
         "summary": "A picture of an item that someone shared from Wynntils",
-        "description": "Send the same characters as to [Shared items](/docs#tag/shared-items), and get a PNG with the item, its rolls, powders and rerolls. It is 1100 px wide, and as high as the item needs, except a Strip, which is always 176 px high. It reads gear, tomes and charms, and refuses everything else with the same errors as Shared items.\n\nThere are three designs, and `design` picks one. Here they are with Signal Flare and made-up rolls:\n\n**`card`**, for one item. You get it without `design`.\n\n![A Card of Signal Flare: the item on the colour of its rarity, and beside it the average roll and a ring for each roll](/assets/pictures/card.png)\n\n**`bars`**, with a bar for each roll and the skill points that the item needs.\n\n![Bars of Signal Flare: the average roll, each roll on its own bar, and the skill points that it needs](/assets/pictures/bars.png)\n\n**`strip`**, one low line for a chat with many items. It doesn't name the bonuses.\n\n![A Strip of Signal Flare: its name, a small bar for each roll and the average roll](/assets/pictures/strip.png)\n\nYou can use this address as the source of an image on a web page. Encode the characters for the URL first, and never send the rest of the message.\n\n**Give the picture a description** for people who can't see it, such as in `alt`. `/shared-items/v1` has what is in it: the name of the item, its rolls and how good each one is.\n\n**It shows scores by [Wynnpool's weights](https://www.wynnpool.com/item/weight)**, which say how good the rolls are for a way to play. Card and Bars have up to four, the best first, and Strip has the best one. About 90 items have any. The weights are the ones of [Item weights](/docs#tag/weights), made by Wynnpool's team, under the [MIT licence](/LICENSE-WYNNPOOL.txt). Name Wynnpool with a link where you show the picture. Without a recent copy of the weights, the picture comes without scores.\n\n**The art in it belongs to Wynncraft**, such as the icons of the items and the letters of their names. Our licence doesn't cover it.\n\nA picture draws what the item says. `changed` in [Shared items](/docs#tag/shared-items) tells whether its numbers still fit today's item.\n\nAn item whose icon we don't have yet gets a plain one of its type. Our API doesn't store or log the item, or who asked for it.\n\nAnswers may be cached for 300 seconds.",
+        "description": "Send the same characters as to [Shared items](/docs#tag/shared-items), and get a PNG with the item, its rolls, powders and rerolls. It is 1100 px wide, and as high as the item needs, except a Strip and an advert, which are always 176 px high. It reads gear, tomes and charms, and refuses everything else with the same errors as Shared items.\n\nThere are four designs, and `design` picks one. Here they are with Signal Flare and made-up rolls:\n\n**`card`**, for one item. You get it without `design`.\n\n![A Card of Signal Flare: the item on the colour of its rarity, and beside it the average roll and a ring for each roll](/assets/pictures/card.png)\n\n**`bars`**, with a bar for each roll and the skill points that the item needs.\n\n![Bars of Signal Flare: the average roll, each roll on its own bar, and the skill points that it needs](/assets/pictures/bars.png)\n\n**`strip`**, one low line for a chat with many items. It doesn't name the bonuses.\n\n![A Strip of Signal Flare: its name, a small bar for each roll and the average roll](/assets/pictures/strip.png)\n\n**`advert`**, a low line with the price, for an item that somebody sells or looks for.\n\n![An advert for Signal Flare: its name, its rolls, and at the end \"Selling for 12le 32eb or best offer\"](/assets/pictures/advert.png)\n\n**An advert needs more than the item.** `type` says whether somebody sells it or looks for one, and `priceKind` whether the price is fixed, negotiable or open. `price` is in emeralds, and the picture shows all of it, in the units of the game.\n\nFor more than one, send `amount`. `price` is then for all of them together, and the picture also says what one costs. If a buyer can take a part, send `split=true`, and `price` is for one. `reserved` says how many are promised to somebody. Without `split=true`, that is all of them or none.\n\nOnce the item is sold or found, send `done=true` and no `priceKind`. `price` is then what was paid. Leave it out if you don't know that, and don't send the price that was asked. A lot that was sold in parts has no price either.\n\nA request that contradicts itself is refused, and `detail` says what to change.\n\nAn item with rolls or a shiny counter is always one, so its `amount` can't be more.\n\nYou can use this address as the source of an image on a web page. Encode the characters for the URL first, and never send the rest of the message.\n\n**Give the picture a description** for people who can't see it, such as in `alt`. `/shared-items/v1` has what is in it: the name of the item, its rolls and how good each one is.\n\n**It shows scores by [Wynnpool's weights](https://www.wynnpool.com/item/weight)**, which say how good the rolls are for a way to play. Card and Bars have up to four, the best first. Strip and an advert have the best one. About 90 items have any. The weights are the ones of [Item weights](/docs#tag/weights), made by Wynnpool's team, under the [MIT licence](/LICENSE-WYNNPOOL.txt). Name Wynnpool with a link where you show the picture. Without a recent copy of the weights, the picture comes without scores.\n\n**The art in it belongs to Wynncraft**, such as the icons of the items and the letters of their names. Our licence doesn't cover it.\n\nA picture draws what the item says. `changed` in [Shared items](/docs#tag/shared-items) tells whether its numbers still fit today's item.\n\nAn item whose icon we don't have yet gets a plain one of its type. Our API doesn't store or log the item, or who asked for it.\n\nAnswers may be cached for 300 seconds.",
         "parameters": [
           {
             "in": "query",
@@ -3420,10 +3610,89 @@
               "enum": [
                 "card",
                 "bars",
-                "strip"
+                "strip",
+                "advert"
               ]
             },
             "description": "How the picture looks."
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "description": "Whether someone sells the item or looks for one. `design=advert` needs it, and it goes with no other design.",
+              "type": "string",
+              "enum": [
+                "sell",
+                "buy"
+              ]
+            },
+            "description": "Whether someone sells the item or looks for one. `design=advert` needs it, and it goes with no other design."
+          },
+          {
+            "in": "query",
+            "name": "priceKind",
+            "schema": {
+              "description": "`fixed`, `negotiable` or `open`. An open one has no `price`. `design=advert` needs it unless `done` is true, and it goes with no other design.",
+              "type": "string",
+              "enum": [
+                "fixed",
+                "negotiable",
+                "open"
+              ]
+            },
+            "description": "`fixed`, `negotiable` or `open`. An open one has no `price`. `design=advert` needs it unless `done` is true, and it goes with no other design."
+          },
+          {
+            "in": "query",
+            "name": "price",
+            "schema": {
+              "description": "In emeralds. 64 are an emerald block, 4096 a liquid emerald and 262144 a stack of those. It is for one if `split` is true, and for all of them if not. With `done`, it is the price that both agreed on. Only with `design=advert`.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "description": "In emeralds. 64 are an emerald block, 4096 a liquid emerald and 262144 a stack of those. It is for one if `split` is true, and for all of them if not. With `done`, it is the price that both agreed on. Only with `design=advert`."
+          },
+          {
+            "in": "query",
+            "name": "amount",
+            "schema": {
+              "description": "How many there are. 1 if you leave it out. Only with `design=advert`.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9999
+            },
+            "description": "How many there are. 1 if you leave it out. Only with `design=advert`."
+          },
+          {
+            "in": "query",
+            "name": "split",
+            "schema": {
+              "description": "Whether somebody can take a part of what is for sale. False if you leave it out. Only with `design=advert`.",
+              "type": "boolean"
+            },
+            "description": "Whether somebody can take a part of what is for sale. False if you leave it out. Only with `design=advert`."
+          },
+          {
+            "in": "query",
+            "name": "reserved",
+            "schema": {
+              "description": "How many of them are reserved. 0 if you leave it out. Only with `design=advert`.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9999
+            },
+            "description": "How many of them are reserved. 0 if you leave it out. Only with `design=advert`."
+          },
+          {
+            "in": "query",
+            "name": "done",
+            "schema": {
+              "description": "Whether it is sold, or found if someone looked for it. False if you leave it out. Only with `design=advert`.",
+              "type": "boolean"
+            },
+            "description": "Whether it is sold, or found if someone looked for it. False if you leave it out. Only with `design=advert`."
           }
         ],
         "responses": {
@@ -3729,7 +3998,7 @@
       "get": {
         "operationId": "drawPlainItem",
         "summary": "A picture of an item as the game has it",
-        "description": "Name a piece of gear, a tome or a charm, and get a PNG with it and with what it can roll. `kind` is `gear`, `tomes` or `charms`. `id` is the item's `id` in `gear.json`, `tomes.json` or `charms.json` of our item files, encoded for a URL, such as `Ascended%20Example` for an ID with a space. An ID isn't always the name that the game shows.\n\nThere are the same three designs as for [a shared item](/docs#tag/item-pictures/GET/item-pictures/v1/shared), and `design` picks one. You get a Card without it. Card and Bars say \"Possible rolls\" above the range of each bonus. Strip has the icon, name, type and level, and nothing about rolls. An item with nothing to roll shows its fixed bonuses. A plain item has no scores by weights.\n\nYou can use this address as the source of an image on a web page. We look for new item files every half hour, so an item from a new game update can be unknown for a while.\n\n**Give the picture a description** for people who can't see it, such as in `alt`. The item files have what is in it.\n\n**The art in it belongs to Wynncraft**, such as the icons of the items and the letters of their names. Our licence doesn't cover it. An item whose icon we don't have yet gets a plain one of its type.\n\nAnswers may be cached for 3600 seconds.",
+        "description": "Name a piece of gear, a tome or a charm, and get a PNG with it and with what it can roll. `kind` is `gear`, `tomes` or `charms`. `id` is the item's `id` in `gear.json`, `tomes.json` or `charms.json` of our item files, encoded for a URL, such as `Ascended%20Example` for an ID with a space. An ID isn't always the name that the game shows.\n\nThere are the same four designs as for [a shared item](/docs#tag/item-pictures/GET/item-pictures/v1/shared), and `design` picks one. You get a Card without it. Card and Bars say \"Possible rolls\" above the range of each bonus. Strip has the icon, name, type and level, and nothing about rolls. An advert with `type=sell` says \"Not identified\", because whoever sells a plain item hasn't identified it. An item with nothing to roll shows its fixed bonuses. A plain item has no scores by weights.\n\n**An advert needs more than the item.** `type` says whether somebody sells it or looks for one, and `priceKind` whether the price is fixed, negotiable or open. `price` is in emeralds, and the picture shows all of it, in the units of the game.\n\nFor more than one, send `amount`. `price` is then for all of them together, and the picture also says what one costs. If a buyer can take a part, send `split=true`, and `price` is for one. `reserved` says how many are promised to somebody. Without `split=true`, that is all of them or none.\n\nOnce the item is sold or found, send `done=true` and no `priceKind`. `price` is then what was paid. Leave it out if you don't know that, and don't send the price that was asked. A lot that was sold in parts has no price either.\n\nA request that contradicts itself is refused, and `detail` says what to change.\n\n**Ingredients only have `design=advert`.** Their `kind` is `ingredients`, and their `id` is in `ingredients.json`. One whose icon we don't have shows the stars of its tier.\n\nFor example, `/item-pictures/v1/gear/Warp?design=advert&type=sell&priceKind=fixed&price=51200&amount=3` is an advert for three that aren't identified, for 12le 32eb together.\n\nYou can use this address as the source of an image on a web page. We look for new item files every half hour, so an item from a new game update can be unknown for a while.\n\n**Give the picture a description** for people who can't see it, such as in `alt`. The item files have what is in it.\n\n**The art in it belongs to Wynncraft**, such as the icons of the items and the letters of their names. Our licence doesn't cover it. An item whose icon we don't have yet gets a plain one of its type.\n\nAnswers may be cached for 3600 seconds.",
         "parameters": [
           {
             "in": "path",
@@ -3739,7 +4008,8 @@
               "enum": [
                 "gear",
                 "tomes",
-                "charms"
+                "charms",
+                "ingredients"
               ],
               "description": "Which of the item files has it."
             },
@@ -3766,10 +4036,89 @@
               "enum": [
                 "card",
                 "bars",
-                "strip"
+                "strip",
+                "advert"
               ]
             },
             "description": "How the picture looks."
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "description": "Whether someone sells the item or looks for one. `design=advert` needs it, and it goes with no other design.",
+              "type": "string",
+              "enum": [
+                "sell",
+                "buy"
+              ]
+            },
+            "description": "Whether someone sells the item or looks for one. `design=advert` needs it, and it goes with no other design."
+          },
+          {
+            "in": "query",
+            "name": "priceKind",
+            "schema": {
+              "description": "`fixed`, `negotiable` or `open`. An open one has no `price`. `design=advert` needs it unless `done` is true, and it goes with no other design.",
+              "type": "string",
+              "enum": [
+                "fixed",
+                "negotiable",
+                "open"
+              ]
+            },
+            "description": "`fixed`, `negotiable` or `open`. An open one has no `price`. `design=advert` needs it unless `done` is true, and it goes with no other design."
+          },
+          {
+            "in": "query",
+            "name": "price",
+            "schema": {
+              "description": "In emeralds. 64 are an emerald block, 4096 a liquid emerald and 262144 a stack of those. It is for one if `split` is true, and for all of them if not. With `done`, it is the price that both agreed on. Only with `design=advert`.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "description": "In emeralds. 64 are an emerald block, 4096 a liquid emerald and 262144 a stack of those. It is for one if `split` is true, and for all of them if not. With `done`, it is the price that both agreed on. Only with `design=advert`."
+          },
+          {
+            "in": "query",
+            "name": "amount",
+            "schema": {
+              "description": "How many there are. 1 if you leave it out. Only with `design=advert`.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9999
+            },
+            "description": "How many there are. 1 if you leave it out. Only with `design=advert`."
+          },
+          {
+            "in": "query",
+            "name": "split",
+            "schema": {
+              "description": "Whether somebody can take a part of what is for sale. False if you leave it out. Only with `design=advert`.",
+              "type": "boolean"
+            },
+            "description": "Whether somebody can take a part of what is for sale. False if you leave it out. Only with `design=advert`."
+          },
+          {
+            "in": "query",
+            "name": "reserved",
+            "schema": {
+              "description": "How many of them are reserved. 0 if you leave it out. Only with `design=advert`.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9999
+            },
+            "description": "How many of them are reserved. 0 if you leave it out. Only with `design=advert`."
+          },
+          {
+            "in": "query",
+            "name": "done",
+            "schema": {
+              "description": "Whether it is sold, or found if someone looked for it. False if you leave it out. Only with `design=advert`.",
+              "type": "boolean"
+            },
+            "description": "Whether it is sold, or found if someone looked for it. False if you leave it out. Only with `design=advert`."
           }
         ],
         "responses": {
@@ -3835,7 +4184,7 @@
             }
           },
           "400": {
-            "description": "What you asked for isn't possible. `detail` says why.",
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -4045,7 +4394,7 @@
       "get": {
         "operationId": "listMonths",
         "summary": "Every finished month, with its files",
-        "description": "**Get this from `https://data.wynnic.com/months/v1/index.json` instead.** It is the same data, without a limit, and it also works when this API doesn't. That list also has `replaced`, with the older revisions. A job copies it from here several times a day.\n\nNewest first. We make the files of a month on the 2nd of the next one, or later if we were off then.\n\n**December 2026 is the first month, and it isn't whole.** We started recording on the 25th, the single raids on the 26th and the players on each world on the 26th. Its files come on 2 January 2027.\n\nLook at `whole` before you add up a month. We read the guilds' totals just after midnight, so to know what a guild gained in a month you also need the first day of the next one.\n\nAnswers may be cached for 600 seconds, and those from the data address for 300 seconds.",
+        "description": "Newest first. We make the files of a month on the 2nd of the next one, or later if we were off then.\n\n**December 2026 is the first month, and it isn't whole.** We started recording on the 25th, the single raids on the 26th and the players on each world on the 26th. Its files come on 2 January 2027.\n\nLook at `whole` before you add up a month. We read the guilds' totals just after midnight, so to know what a guild gained in a month you also need the first day of the next one.\n\nAnswers may be cached for 600 seconds.",
         "parameters": [],
         "responses": {
           "200": {
@@ -4104,6 +4453,44 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MonthList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -4205,7 +4592,7 @@
       "get": {
         "operationId": "getMonthFile",
         "summary": "One file of a month",
-        "description": "**Get this from `https://data.wynnic.com/months/v1/{month}/{revision}/{file}` instead.** It is the same data, without a limit, and it also works when this API doesn't. A job copies it from here several times a day.\n\n| File | One row for each |\n|---|---|\n| `opening.csv.gz` | Territory, with who held it when the month began. If we were off then, it is the last holder we know. `onMap` is false for one that wasn't on Wynncraft's map then |\n| `changes.csv.gz` | Change of hands, oldest first |\n| `guild-days.csv.gz` | Guild and day, with its totals. `raidsRead` says which raids' rankings we read on that day, and `grootslangReadAt`, `orphionReadAt` and so on say when |\n| `coverage.csv` | Time in which we recorded the `territories` or the `worlds` without a gap. Anything outside was not recorded |\n| `territories.json` | Territory and place, with its links and since when it was there |\n| `total-hours.csv.gz` | Hour, with all players |\n| `world-hours.csv.gz` | World and hour, with its visible players |\n| `manifest.json` | The same as this month's entry in `/months/v1` |\n\nThe columns are called as in our other answers, and mean the same. `guild` takes three: `guildUuid`, `guildName` and `guildPrefix`. An empty guild is nobody, unless `guildKnown` or `previousGuildKnown` is false. Any other empty value means the same as null in those answers.\n\nTo know who held what at a moment, start with `opening` and go through `changes` until then. At the end of the month you have the `opening` of the next one, for every territory with `onMap` true there. We check that before we publish a month. One with `onMap` false can differ, because we only learn of its last capture when it is on the map again.\n\nBefore you subtract two days of a raid, compare the time of its ranking with `readAt` on both. It is empty for 26 December 2026, when we read the rankings at about 18:43 UTC. So the gain in each raid between that day and the 27th is too low. It is empty for the 27th too, but those rankings fit the totals.\n\nA day without rows in `guild-days` was not recorded. A guild without a row on a day that has others was on no leaderboard.\n\nA file never changes. A correction gets a new revision, and the old one stays at its address.\n\nAnswers may be cached for 86400 seconds, and those from the data address for up to a year.",
+        "description": "| File | One row for each |\n|---|---|\n| `opening.csv.gz` | Territory, with who held it when the month began. If we were off then, it is the last holder we know. `onMap` is false for one that wasn't on Wynncraft's map then |\n| `changes.csv.gz` | Change of hands, oldest first |\n| `guild-days.csv.gz` | Guild and day, with its totals. `raidsRead` says which raids' rankings we read on that day, and `grootslangReadAt`, `orphionReadAt` and so on say when |\n| `coverage.csv` | Time in which we recorded the `territories` or the `worlds` without a gap. Anything outside was not recorded |\n| `territories.json` | Territory and place, with its links and since when it was there |\n| `total-hours.csv.gz` | Hour, with all players |\n| `world-hours.csv.gz` | World and hour, with its visible players |\n| `manifest.json` | The same as this month's entry in `/months/v1` |\n\nThe columns are called as in our other answers, and mean the same. `guild` takes three: `guildUuid`, `guildName` and `guildPrefix`. An empty guild is nobody, unless `guildKnown` or `previousGuildKnown` is false. Any other empty value means the same as null in those answers.\n\nTo know who held what at a moment, start with `opening` and go through `changes` until then. At the end of the month you have the `opening` of the next one, for every territory with `onMap` true there. We check that before we publish a month. One with `onMap` false can differ, because we only learn of its last capture when it is on the map again.\n\nThe wars of a single day are only a rough number, because Wynncraft updates its ranking late. Some can count for the next day, but none are lost.\n\nBefore you subtract two days of a raid, compare the time of its ranking with `readAt` on both. It is empty for 26 December 2026, when we read the rankings at about 18:43 UTC. So the gain in each raid between that day and the 27th is too low. It is empty for the 27th too, but those rankings fit the totals.\n\nA day without rows in `guild-days` was not recorded. A guild without a row on a day that has others was on no leaderboard.\n\nA file never changes. A correction gets a new revision, and the old one stays at its address.\n\nAnswers may be cached for 86400 seconds.",
         "parameters": [
           {
             "in": "path",
@@ -4320,7 +4707,7 @@
             }
           },
           "400": {
-            "description": "What you asked for isn't possible. `detail` says why.",
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -4571,7 +4958,7 @@
             }
           },
           "400": {
-            "description": "What you asked for isn't possible. `detail` says why.",
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -4916,7 +5303,7 @@
             }
           },
           "400": {
-            "description": "What you asked for isn't possible. `detail` says why.",
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -5259,7 +5646,7 @@
             }
           },
           "400": {
-            "description": "What you asked for isn't possible. `detail` says why.",
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -5602,7 +5989,7 @@
             }
           },
           "400": {
-            "description": "What you asked for isn't possible. `detail` says why.",
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -5862,11 +6249,602 @@
         }
       }
     },
+    "/adverts/v2": {
+      "get": {
+        "operationId": "listAdvertsV2",
+        "summary": "Items that players want to sell or buy now",
+        "description": "Items that players want to sell or buy right now, newest first. They post these with our Discord bot, and only those that they share with other Discord servers are here. An advert for a single Discord server never is.\n\nAn advert normally appears within 20 seconds, and is gone just as fast once it is sold, withdrawn or removed, or after 7 days. While it is open, `amount` goes down when a part is sold, and `reserved` changes when two players agree, and again when that ends. We keep no history. So replace your copy with each new answer, and stop showing what isn't in it any more. If we haven't heard from the bot for 5 minutes, we drop every advert, and the answer is a 503 until it is back.\n\nThe trade itself happens in the game. We only check that the poster owns the Minecraft account, not that they have the item.\n\n**Read `priceFor` before you show a price.** An advert can be for more than one, and `amount` says how many. If `split` is true, somebody can take a part of them, and the price is for one. Otherwise they all go together, and the price is for all of them. An advert that is open to offers has no price.\n\n**It never says who posted an advert.** There's no name or number here that connects two adverts of the same player. But identical rolls, or adverts that disappear together, can hint at it. When a Discord server stops sharing, all of its adverts disappear together too. To show who is selling or buying, use `/adverts/v2/with-players`.\n\nTo show an advert as a picture, ask [Item pictures](/docs#tag/item-pictures) for `design=advert`. Most of its parameters have the same names as here:\n\n```js\n// The picture of one advert.\n// Put the address of our API in front.\nexport function pictureOf(advert) {\n  const { item, sharedItem, price } = advert\n  const asked = new URLSearchParams({\n    design: 'advert',\n    type: advert.type,\n    priceKind: advert.priceKind,\n    amount: advert.amount,\n    split: advert.split,\n    reserved: advert.reserved,\n  })\n  if (price) asked.set('price', price)\n  if (sharedItem) asked.set('item', sharedItem)\n  const id = encodeURIComponent(item.id)\n  const path = sharedItem\n    ? 'shared'\n    : `${item.kind}/${id}`\n  return `/item-pictures/v1/${path}?${asked}`\n}\n```\n\nFor 64 Doom Stone at 212 emeralds each, of which 20 are reserved, that makes `/item-pictures/v1/ingredients/Doom%20Stone?design=advert&type=sell&priceKind=fixed&amount=64&split=true&reserved=20&price=212`. When the advert changes, so does the address. An item that has gone from the game since has no picture, and the answer is a 404.\n\nIf you come from v1, `price` is the field to look at: it can be for several, or null. `identified`, `rolls` and `changed` are now null for an ingredient too, and everything else means the same. An advert has the same `id` in both. What v1 leaves out is here: lots, adverts without a price, ingredients for sale, and whatever is reserved.\n\nLeft out: the usual price, offers and who made them, the price that two players agreed on, how many trades somebody has made, and the poster's Discord account and server.\n\nAnswers may be cached for 10 seconds.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 100,
+              "description": "The most entries to send.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "description": "The most entries to send."
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "description": "Where the last page ended: its `next`.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT[\\d:.]+Z_[0-9a-f]{32}$"
+            },
+            "description": "Where the last page ended: its `next`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              },
+              "ETag": {
+                "required": true,
+                "description": "Send it as `If-None-Match` next time.",
+                "schema": {
+                  "type": "string",
+                  "description": "Send it as `If-None-Match` next time."
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "description": "For how many seconds you may keep this answer, in `max-age`. With `no-cache`, ask again each time.",
+                "schema": {
+                  "type": "string",
+                  "description": "For how many seconds you may keep this answer, in `max-age`. With `no-cache`, ask again each time."
+                }
+              },
+              "Age": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many seconds old this copy already is, when it comes from a cache between us. Take them off `max-age`."
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdvertV2Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from your IP address.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds to wait."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "It's a problem on our side.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "We haven't heard from the bot, so we don't know which adverts are open.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/adverts/v2/with-players": {
+      "get": {
+        "operationId": "listAdvertsV2WithPlayers",
+        "summary": "The same adverts, with who posted them",
+        "description": "The adverts of `/adverts/v2`, just as new and in the same order. What it says there about your copy goes for this one too.\n\n**This has the names of players, for showing who is selling or buying.** It needs a secret key of an approved project, and an owner has to accept [the rules](/rules#players) for data about players first. A public key can't read it. Delete a name as soon as its advert is gone from here: the player may have deleted their data. Don't keep a history of who sold or bought what, and don't publish the whole list. The MIT licence doesn't cover the names. The poster's Discord account and server are never in here, and neither is who made an offer or reserved something. Players who asked us to leave them out aren't either, so this can have fewer adverts than `/adverts/v2`.\n\n**This needs a secret API key** of a project that can read `adverts`.\n\nAnswers may be cached for 10 seconds.",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 100,
+              "description": "The most entries to send.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "description": "The most entries to send."
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "description": "Where the last page ended: its `next`.",
+              "type": "string",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\dT[\\d:.]+Z_[0-9a-f]{32}$"
+            },
+            "description": "Where the last page ended: its `next`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              },
+              "ETag": {
+                "required": true,
+                "description": "Send it as `If-None-Match` next time.",
+                "schema": {
+                  "type": "string",
+                  "description": "Send it as `If-None-Match` next time."
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "description": "For how many seconds you may keep this answer, in `max-age`. With `no-cache`, ask again each time.",
+                "schema": {
+                  "type": "string",
+                  "description": "For how many seconds you may keep this answer, in `max-age`. With `no-cache`, ask again each time."
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdvertV2WithPlayerPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no key, or we don't accept it.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "How to send a key.",
+                "schema": {
+                  "type": "string",
+                  "description": "How to send a key."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your project can't read this dataset, or an owner hasn't accepted [our rules](/rules#players) for data about players. Or the key is a public one.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from your project, or too many keys from your IP address.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds to wait."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "It's a problem on our side.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "We haven't heard from the bot, so we don't know which adverts are open. Or: We can't check keys right now. Data that needs no key still works.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/adverts/v1": {
       "get": {
         "operationId": "listAdverts",
-        "summary": "Items that players want to sell or buy now",
-        "description": "Items that players want to sell or buy right now, newest first. They post these with our Discord bot, and only those that they share with other Discord servers are here. An advert for a single Discord server never is.\n\nAn advert normally appears within 20 seconds, and is gone just as fast once it is sold, withdrawn or removed, or after 7 days. We keep no history. So replace your copy with each new answer, and stop showing what isn't in it any more. If we haven't heard from the bot for 5 minutes, we drop every advert, and the answer is a 503 until it is back.\n\nThe trade itself happens in the game. We only check that the poster owns the Minecraft account, not that they have the item.\n\n**It never says who posted an advert.** There's no name or number here that connects two adverts of the same player. But identical rolls, or adverts that disappear together, can hint at it. When a Discord server stops sharing, all of its adverts disappear together too. To show who is selling or buying, use `/adverts/v1/with-players`.\n\nLeft out: powders, rerolls, shiny stats, the usual price, how many players are interested, and the poster's Discord account and server.\n\nAnswers may be cached for 10 seconds.",
+        "summary": "The adverts for one item, in the old version",
+        "description": "The adverts of `/adverts/v2` that this version can describe: for one item, with a price that is always for one, and not reserved. It leaves out lots, adverts that are open to offers, and ingredients for sale. An advert is also gone from here while it is reserved, and comes back if the two don't trade.\n\nIt is just as new as `/adverts/v2` and in the same order, and an advert has the same `id` in both. What it says there about your copy, and about who posted an advert, goes for this one too.\n\nAnswers may be cached for 10 seconds.\n\n**This version stops working on 2027-03-31.** Use `/adverts/v2`.",
+        "deprecated": true,
+        "x-sunset": "2027-03-31",
         "parameters": [
           {
             "in": "query",
@@ -5959,7 +6937,7 @@
             }
           },
           "400": {
-            "description": "What you asked for isn't possible. `detail` says why.",
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -6149,7 +7127,9 @@
       "get": {
         "operationId": "listAdvertsWithPlayers",
         "summary": "The same adverts, with who posted them",
-        "description": "The adverts of `/adverts/v1`, just as new and in the same order. What it says there about your copy goes for this one too.\n\n**This has the names of players, for showing who is selling or buying.** It needs a secret key of an approved project, and an owner has to accept [the rules](/rules#players) for data about players first. A public key can't read it. Delete a name as soon as its advert is gone from here: the player may have deleted their data. Don't keep a history of who sold or bought what, and don't publish the whole list. The MIT licence doesn't cover the names. The poster's Discord account and server are never in here. Players who asked us to leave them out aren't either, so this can have fewer adverts than `/adverts/v1`.\n\n**This needs a secret API key** of a project that can read `adverts`.\n\nAnswers may be cached for 10 seconds.",
+        "description": "The adverts of `/adverts/v1`, just as new and in the same order.\n\n**This has the names of players, for showing who is selling or buying.** It needs a secret key of an approved project, and an owner has to accept [the rules](/rules#players) for data about players first. Delete a name as soon as its advert is gone from here. What `/adverts/v2/with-players` says about the names goes for this one too.\n\n**This needs a secret API key** of a project that can read `adverts`.\n\nAnswers may be cached for 10 seconds.\n\n**This version stops working on 2027-03-31.** Use `/adverts/v2/with-players`.",
+        "deprecated": true,
+        "x-sunset": "2027-03-31",
         "security": [
           {
             "apiKey": []
@@ -6241,7 +7221,7 @@
             }
           },
           "400": {
-            "description": "What you asked for isn't possible. `detail` says why.",
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -6740,9 +7720,16 @@
             "description": "False when someone else may have held it in between, because that time was not recorded."
           },
           "wasHeadquarters": {
-            "description": "Whether it was the headquarters of `previousGuild`, by the last list before the capture. Null when we don't know: we had no list in the minute before, or weren't recording headquarters yet.",
+            "description": "Whether it was the headquarters of `previousGuild`, by the last list that still gave it to them. Null when we don't know: we had no list in the minute before, or weren't recording headquarters yet.",
             "type": [
               "boolean",
+              "null"
+            ]
+          },
+          "previousDefences": {
+            "description": "How strong its defences were while `previousGuild` held it: Wynncraft's own rating, by the last list that still gave it to them. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know: we had no list in the minute before, or weren't recording defences yet.",
+            "type": [
+              "string",
               "null"
             ]
           }
@@ -6755,7 +7742,8 @@
           "guild",
           "previousGuild",
           "previousGuildKnown",
-          "wasHeadquarters"
+          "wasHeadquarters",
+          "previousDefences"
         ]
       },
       "Guild": {
@@ -8396,7 +9384,7 @@
             "format": "int64"
           },
           "wars": {
-            "description": "Wars that they fought in.",
+            "description": "Wars that they fought in, with every guild that they were ever in. The newest ones can be missing until they leave the server.",
             "type": [
               "integer",
               "null"
@@ -8442,7 +9430,7 @@
             "description": "Guild raids completed, with every guild that they were ever in. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."
           },
           "worldEvents": {
-            "description": "World events completed.",
+            "description": "Different world events completed, added up over all characters. Doing the same one again with a character doesn't count.",
             "type": [
               "integer",
               "null"
@@ -8450,7 +9438,7 @@
             "format": "int64"
           },
           "lootruns": {
-            "description": "Lootruns completed.",
+            "description": "Lootrun camps finished at least once, added up over all characters. It isn't how many lootruns they did: doing the same camp again with a character doesn't count.",
             "type": [
               "integer",
               "null"
@@ -8458,7 +9446,7 @@
             "format": "int64"
           },
           "caves": {
-            "description": "Caves completed.",
+            "description": "Different caves completed, added up over all characters. Doing the same one again with a character doesn't count.",
             "type": [
               "integer",
               "null"
@@ -8776,7 +9764,7 @@
             "format": "int64"
           },
           "wars": {
-            "description": "Wars that they fought in.",
+            "description": "Wars that they fought in, with every guild that they were ever in. The newest ones can be missing until they leave the server.",
             "type": [
               "integer",
               "null"
@@ -8822,7 +9810,7 @@
             "description": "Guild raids completed, with every guild that they were ever in. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."
           },
           "worldEvents": {
-            "description": "World events completed.",
+            "description": "Different world events completed, added up over all characters. Doing the same one again with a character doesn't count.",
             "type": [
               "integer",
               "null"
@@ -8830,7 +9818,7 @@
             "format": "int64"
           },
           "lootruns": {
-            "description": "Lootruns completed.",
+            "description": "Lootrun camps finished at least once, added up over all characters. It isn't how many lootruns they did: doing the same camp again with a character doesn't count.",
             "type": [
               "integer",
               "null"
@@ -8838,7 +9826,7 @@
             "format": "int64"
           },
           "caves": {
-            "description": "Caves completed.",
+            "description": "Different caves completed, added up over all characters. Doing the same one again with a character doesn't count.",
             "type": [
               "integer",
               "null"
@@ -9076,6 +10064,342 @@
           "byName"
         ]
       },
+      "AdvertV2Page": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdvertV2"
+            }
+          },
+          "next": {
+            "description": "Send this as `after` to get the next page. Null on the last one.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "next"
+        ]
+      },
+      "AdvertV2": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "Made up for this advert, and the same until it closes. It says nothing about who posted it, or which other adverts are theirs."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "sell",
+              "buy"
+            ],
+            "description": "Whether the player wants to sell this item or buy one. New values can appear.",
+            "x-extensible-enum": true
+          },
+          "item": {
+            "$ref": "#/components/schemas/AdvertItem"
+          },
+          "identified": {
+            "description": "Whether the item for sale is identified. Null when someone wants to buy, for an ingredient, and when the item has gone from the game since.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "rolls": {
+            "description": "The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases.",
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ItemRoll"
+            }
+          },
+          "changed": {
+            "description": "True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "sharedItem": {
+            "description": "The item for sale as Wynntils wrote it, in characters that look like empty boxes. [Shared items](/docs#tag/shared-items) reads its powders, rerolls and shiny counter from them. Null when the player picked the item by its name, and when someone wants to buy.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "priceKind": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "negotiable",
+              "open"
+            ],
+            "description": "Whether the price is `fixed`, `negotiable`, or `open` to offers. New values can appear.",
+            "x-extensible-enum": true
+          },
+          "price": {
+            "description": "In emeralds. 64 are an emerald block, and 4096 a liquid emerald. `priceFor` says how many it is for. Null when `priceKind` is `open`.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "exclusiveMinimum": 0,
+            "format": "int64"
+          },
+          "priceFor": {
+            "description": "`one` when the price is for one of them, and `all` when it is for all of `amount` together. Null without a price. New values can appear.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "one",
+              "all",
+              null
+            ],
+            "x-extensible-enum": true
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many there are now, with the reserved ones. What is sold already isn't in it.",
+            "format": "int64"
+          },
+          "split": {
+            "type": "boolean",
+            "description": "Whether somebody can take a part of them. Only what is for sale can be split."
+          },
+          "reserved": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many of them are promised to somebody. That lasts for 24 hours at most.",
+            "format": "int64"
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was posted, to the minute."
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "item",
+          "identified",
+          "rolls",
+          "changed",
+          "sharedItem",
+          "priceKind",
+          "price",
+          "priceFor",
+          "amount",
+          "split",
+          "reserved",
+          "postedAt"
+        ]
+      },
+      "AdvertItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Which of game-data's files it is in, such as `gear`. New ones can appear."
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Its ID in that file."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name"
+        ]
+      },
+      "AdvertV2WithPlayerPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdvertV2WithPlayer"
+            }
+          },
+          "next": {
+            "description": "Send this as `after` to get the next page. Null on the last one.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "next"
+        ]
+      },
+      "AdvertV2WithPlayer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "Made up for this advert, and the same until it closes. It says nothing about who posted it, or which other adverts are theirs."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "sell",
+              "buy"
+            ],
+            "description": "Whether the player wants to sell this item or buy one. New values can appear.",
+            "x-extensible-enum": true
+          },
+          "item": {
+            "$ref": "#/components/schemas/AdvertItem"
+          },
+          "identified": {
+            "description": "Whether the item for sale is identified. Null when someone wants to buy, for an ingredient, and when the item has gone from the game since.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "rolls": {
+            "description": "The rolls of the item for sale. A bonus that is the same on every copy isn't in here. Null in the same cases.",
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ItemRoll"
+            }
+          },
+          "changed": {
+            "description": "True when the item for sale no longer fits the one in our files, such as after a game update. A roll can then be missing, or be one that the item no longer has. Null in the same cases.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "sharedItem": {
+            "description": "The item for sale as Wynntils wrote it, in characters that look like empty boxes. [Shared items](/docs#tag/shared-items) reads its powders, rerolls and shiny counter from them. Null when the player picked the item by its name, and when someone wants to buy.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "priceKind": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "negotiable",
+              "open"
+            ],
+            "description": "Whether the price is `fixed`, `negotiable`, or `open` to offers. New values can appear.",
+            "x-extensible-enum": true
+          },
+          "price": {
+            "description": "In emeralds. 64 are an emerald block, and 4096 a liquid emerald. `priceFor` says how many it is for. Null when `priceKind` is `open`.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "exclusiveMinimum": 0,
+            "format": "int64"
+          },
+          "priceFor": {
+            "description": "`one` when the price is for one of them, and `all` when it is for all of `amount` together. Null without a price. New values can appear.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "one",
+              "all",
+              null
+            ],
+            "x-extensible-enum": true
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many there are now, with the reserved ones. What is sold already isn't in it.",
+            "format": "int64"
+          },
+          "split": {
+            "type": "boolean",
+            "description": "Whether somebody can take a part of them. Only what is for sale can be split."
+          },
+          "reserved": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many of them are promised to somebody. That lasts for 24 hours at most.",
+            "format": "int64"
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was posted, to the minute."
+          },
+          "player": {
+            "$ref": "#/components/schemas/AdvertPlayer"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "item",
+          "identified",
+          "rolls",
+          "changed",
+          "sharedItem",
+          "priceKind",
+          "price",
+          "priceFor",
+          "amount",
+          "split",
+          "reserved",
+          "postedAt",
+          "player"
+        ]
+      },
+      "AdvertPlayer": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "uuid",
+          "name"
+        ],
+        "description": "Who posted it. The name is from when they did."
+      },
       "AdvertPage": {
         "type": "object",
         "properties": {
@@ -9163,30 +10487,6 @@
           "changed",
           "price",
           "postedAt"
-        ]
-      },
-      "AdvertItem": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Which of game-data's files it is in, such as `gear`. New ones can appear."
-          },
-          "id": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Its ID in that file."
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "required": [
-          "kind",
-          "id",
-          "name"
         ]
       },
       "AdvertWithPlayerPage": {
@@ -9281,24 +10581,6 @@
           "postedAt",
           "player"
         ]
-      },
-      "AdvertPlayer": {
-        "type": "object",
-        "properties": {
-          "uuid": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "required": [
-          "uuid",
-          "name"
-        ],
-        "description": "Who posted it. The name is from when they did."
       }
     },
     "securitySchemes": {

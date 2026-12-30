@@ -190,8 +190,13 @@ class ClientTest {
     }
 
     @Test
+    void anAdvertToDrawNeedsAnItem() {
+        assertThrows(IllegalArgumentException.class, () -> clientHere().itemPictures().advert(new AdvertToDraw().type("sell").priceKind("open")));
+    }
+
+    @Test
     void aLimitBelowOneIsRefused() {
-        assertThrows(IllegalArgumentException.class, () -> clientHere().adverts().all().limit(0));
+        assertThrows(IllegalArgumentException.class, () -> clientHere().adverts().now().limit(0));
     }
 
     @Test

@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased
+
+- `playerPictures().get` gives a picture of a player as the bytes of a PNG. It has their skin, ranks, guild, totals, raids and highest characters. [The API's docs](https://api.wynnic.com/docs#tag/players) show one of a made-up player.
+- It needs a key that can look up players, and has the same rules and limits. The library doesn't keep the picture in memory or on the disk, so each call asks for a new one.
+- When our API is full or can't be reached, the call fails with a `BusyException`, as those for players do. Its `address()` is where Wynncraft has what is in the picture.
+
 ## 0.1.4 - 2026-12-31
 
 - **If your program compares the XP of a guild on two days, please check it.** The explanation of `guilds().days` said to subtract them. That is wrong after a level-up, because `xp` starts again with each level. The new field `xpNeeded` has all the XP that the level needs, and the explanation says how to count with it.

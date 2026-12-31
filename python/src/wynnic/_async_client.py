@@ -172,7 +172,7 @@ class PlayerPictures(Subject[_client.PlayerPictures]):
 
     async def get(self, uuid: str) -> bytes:
         """
-        One player as Wynncraft shows them right now, as the bytes of a PNG: their skin, ranks, guild, totals, raids and highest characters. Needs a key.
+        A picture of one player now, as the bytes of a PNG: their skin, ranks, guild, totals, raids and highest characters. Needs a key.
         The library doesn't keep it, so each call asks for a new one. Give it a description for people who can't see it, from `players.get` and `players.characters`.
         The art in it belongs to Wynncraft, and our licence doesn't cover it.
         """

@@ -27,8 +27,7 @@ Open data needs no key. Make one client and use it everywhere. It keeps answers 
 | `territories.at(time)` | Who held each one at a moment | `/territories/v1?at=` |
 | `territories.changes({ from, to, territory, guild })` | Captures, newest first. In pages | `/territories/v1/changes` |
 | `territories.follow(place, { territory, guild })`, `territories.changesSince(place, { territory, guild })` | Each new capture in a loop without an end, or one page of what came after a place | `/territories/v1/changes?since=` |
-| `guilds.find({ prefix, name })` | A list, because several guilds can fit | `/guilds/v1` |
-| `guilds.get(uuid)` | One guild with its earlier names | `/guilds/v1/{uuid}` |
+| `guilds.find({ prefix, name })`, `guilds.get(uuid)` | A list, because several guilds can fit. One guild with its earlier names | `/guilds/v1`, `/guilds/v1/{uuid}` |
 | `guilds.days(uuid)`, `guilds.onDay(day)` | Its totals for each day, in pages. The totals of all guilds on one day | `/guilds/v1/{uuid}/days`, `/guilds/v1/days/{day}` |
 | `guilds.members(uuid)` (key) | A guild now, with its members | `/guilds/v1/{uuid}/members` |
 | `players.find(name)`, `players.get(uuid)`, `players.characters(uuid)` (key) | Everyone with a name, one player, their characters | `/players/v1`, `/players/v1/{uuid}`, `/players/v1/{uuid}/characters` |
@@ -38,10 +37,10 @@ Open data needs no key. Make one client and use it everywhere. It keeps answers 
 | `weights.all()`, `guildColors.all()` | How much each bonus of an item counts, and the colours on the map of Wynntils | `/weights/v1`, `/guild-colors/v1` |
 | `sharedItems.read(characters)` | An item that a player shared from Wynntils. Send only its characters, never the whole message | `/shared-items/v1` |
 | `itemPictures.shared(characters, design)`, `itemPictures.plain(kind, id, design)`, `itemPictures.advert(advert)` | A PNG as bytes: a shared item, one of the game by its kind and ID, or an advert. `design`, if you give one: `card`, `bars` or `strip` | `/item-pictures/v1/shared`, `/item-pictures/v1/{kind}/{id}` |
+| `playerPictures.get(uuid)` (key) | A PNG as bytes: a player now, with their skin, ranks, guild, totals, raids and highest characters | `/player-pictures/v1/{uuid}` |
 | `adverts.now()`, `adverts.nowWithPlayers()` (secret key) | What players sell and look for now, and the same with who posted each one. In pages | `/adverts/v2`, `/adverts/v2/with-players` |
 | `adverts.all()`, `adverts.withPlayers()` (secret key) | The old version, with only the adverts for one item that have a price and aren't reserved. **It stops working on 2027-03-31** | `/adverts/v1`, `/adverts/v1/with-players` |
-| `months.all()` | Finished months and their files | `/months/v1` |
-| `months.file('2026-12', 1, 'changes.csv.gz')` | One file as text, unpacked and checked | data: `/months/v1/{month}/{revision}/{file}` |
+| `months.all()`, `months.file('2026-12', 1, 'changes.csv.gz')` | Finished months and their files. One file as text, unpacked and checked | `/months/v1`, data: `/months/v1/{month}/{revision}/{file}` |
 
 ## Data files
 
@@ -66,14 +65,15 @@ A file is fetched once for each version, and compared with the SHA-256 in the ma
 
 ## Players and guild members
 
-These need a key of your project. A key comes from the developer panel, in your project's Data tab. A public key, for programs on other people's computers, can do all of them but `adverts.nowWithPlayers()`. Never put a secret key in a web page or in a program that others download. This is data about players, with rules (the API's `/rules#players`): show it, don't collect it. What a player hides is `null` and named in `hides`: it is hidden, not zero.
+These need a key of your project. A key comes from the developer panel, in your project's Data tab. A public key, for programs on other people's computers, can do all of them but `adverts.nowWithPlayers()`. Never put a secret key in a web page or in a program that others download. This is data about players, with rules (the API's `/rules#players`): show it, don't collect it. What a player hides is `null` and named in `hides`: it is hidden, not zero. The library doesn't keep a picture of a player, so each call asks for a new one. Give it a description for people who can't see it. The art in it belongs to Wynncraft, and our licence doesn't cover it.
 
 ```ts
 import { Client } from 'wynnic'
 
-const { players } = new Client({ key: 'your-key' })
+const { players, playerPictures } = new Client({ key: 'your-key' })
 const { data } = await players.get('3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d')
 console.log(data.name, data.hides.includes('totals') ? 'hidden' : data.totals?.hoursPlayed)
+const png = await playerPictures.get(data.uuid)
 ```
 
 ```text

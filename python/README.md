@@ -39,10 +39,10 @@ Open data needs no key. Answers are dictionaries that look like the JSON in the 
 | `weights.all()`, `guild_colors.all()` | How much each bonus of an item counts, and colours on the map of Wynntils | `/weights/v1`, `/guild-colors/v1` |
 | `shared_items.read(characters)` | An item that a player shared from Wynntils. Send only its characters, never the whole message | `/shared-items/v1` |
 | `item_pictures.shared(characters, design)`, `item_pictures.plain(kind, id, design)`, `item_pictures.advert(advert)` | A PNG as `bytes`: a shared item, one of the game by its kind and ID, or an advert. `design`, if you give one: `card`, `bars` or `strip` | `/item-pictures/v1/shared`, `/item-pictures/v1/{kind}/{id}` |
+| `player_pictures.get(uuid)` (key) | A PNG as `bytes`: a player now, with their skin, ranks, guild, totals, raids and highest characters | `/player-pictures/v1/{uuid}` |
 | `adverts.now()`, `adverts.now_with_players()` (secret key) | What players sell and look for now, and the same with who posted each one. In pages | `/adverts/v2`, `/adverts/v2/with-players` |
 | `adverts.all()`, `adverts.with_players()` (secret key) | The old version, with only the adverts for one item that have a price and aren't reserved. **It stops working on 2027-03-31** | `/adverts/v1`, `/adverts/v1/with-players` |
-| `months.all()` | Finished months and their files | `/months/v1` |
-| `months.file("2026-12", 1, "changes.csv.gz")` | One file as text, unpacked and checked | data: `/months/v1/{month}/{revision}/{file}` |
+| `months.all()`, `months.file("2026-12", 1, "changes.csv.gz")` | Finished months and their files. One file as text, unpacked and checked | `/months/v1`, data: `/months/v1/{month}/{revision}/{file}` |
 | `files.gear()`, `files.tools()`, `files.ingredients()`, `files.materials()`, `files.recipes()`, `files.sets()`, `files.tomes()`, `files.charms()`, `files.major_ids()`, `files.bonuses()`, `files.attack_speeds()`, `files.history()`, `files.history_before_wynn2()` | Items and what belongs to them | `/items/v1/{version}/`, the last two without a version |
 | `files.abilities()`, `files.archetypes()`, `files.aspects()` | Abilities, archetypes and aspects | `/abilities/v1/{version}/` |
 | `files.markers()`, `files.gathering_nodes()`, `files.world_events()`, `files.time_trials()`, `files.camps()`, `files.raids()`, `files.territories()` | What is on the map | `/map/v1/{version}/` |
@@ -58,7 +58,7 @@ Each method of `files` gives a whole file. It is fetched once for each version, 
 
 ## Players and guild members
 
-These need a key of your project. A key comes from the developer panel, in your project's Data tab. A public key, for programs on other people's computers, can do all of them but `adverts.now_with_players()`. Never put a secret key in a program that others download. This is data about players, with rules (the API's `/rules#players`): show it, don't collect it. What a player hides is `None` and named in `hides`: it is hidden, not zero.
+These need a key of your project. A key comes from the developer panel, in your project's Data tab. A public key, for programs on other people's computers, can do all of them but `adverts.now_with_players()`. Never put a secret key in a program that others download. This is data about players, with rules (the API's `/rules#players`): show it, don't collect it. What a player hides is `None` and named in `hides`: it is hidden, not zero. `Path("player.png").write_bytes(api.player_pictures.get("3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"))` saves a picture of the made-up player with that UUID. The library doesn't keep it, so each call asks for a new one. Give it a description for people who can't see it. The art in it belongs to Wynncraft, and our licence doesn't cover it.
 
 ## Bots and other programs with async
 

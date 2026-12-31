@@ -65,7 +65,7 @@ A file is fetched once for each version, and compared with the SHA-256 in the ma
 
 ## Players and guild members
 
-These need a key of your project. A key comes from the developer panel, in your project's Data tab. A public key, for programs on other people's computers, can do all of them but `adverts.nowWithPlayers()`. Never put a secret key in a web page or in a program that others download. This is data about players, with rules (the API's `/rules#players`): show it, don't collect it. What a player hides is `null` and named in `hides`: it is hidden, not zero. The library doesn't keep a picture of a player, so each call asks for a new one. Give it a description for people who can't see it. The art in it belongs to Wynncraft, and our licence doesn't cover it.
+These need a key of your project. A key comes from the developer panel, in your project's Data tab. A public key, for programs on other people's computers, can do all of them but `adverts.nowWithPlayers()`. Never put a secret key in a web page or in a program that others download. This is data about players, with rules (the API's `/rules#players`): you may keep it, but delete what a player hides later. What a player hides is `null` and named in `hides`: it is hidden, not zero. The library doesn't keep a picture of a player, so each call asks for a new one. Give it a description for people who can't see it. The art in it belongs to Wynncraft, and our licence doesn't cover it.
 
 ```ts
 import { Client } from 'wynnic'

@@ -1,8 +1,9 @@
 # Changes
 
-## Unreleased
+## 0.1.4 - 2026-12-31
 
-- The explanation of `guilds().days` was wrong about `xp`. It is only the progress within the current level, so subtract two days only if `level` stayed the same.
+- **If your program compares the XP of a guild on two days, please check it.** The explanation of `guilds().days` said to subtract them. That is wrong after a level-up, because `xp` starts again with each level. The new field `xpNeeded` has all the XP that the level needs, and the explanation says how to count with it.
+- The records of a guild's day have one more part for that. Only code that makes one itself, such as a test, has to add it.
 - `territories().follow` gives every new capture to a function of yours, page by page, until you close it. It asks again at once after a page with captures, and waits 11 to 12 seconds after an empty one, or longer if the API says so. An error ends it and reaches your second function.
 - When you cancel a call and nobody else waits for the same answer, its request can now stop too.
 - `files().manifest` gives the newest version of a dataset with its files, or an error if it can't be read now. With its `current()` you get several files of one version, and a new version that can't be read is an error too. A program that reads each new version that way doesn't keep the ones before in memory.

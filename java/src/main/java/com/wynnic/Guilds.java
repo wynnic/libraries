@@ -32,7 +32,7 @@ public final class Guilds {
         return asker.lookUp("guild/uuid/" + Asker.encodedSmall(uuid) + "?identifier=uuid", "/guilds/v1/" + Asker.encoded(uuid) + "/members", Live.GuildMemberList.class, Function.identity());
     }
 
-    /** A guild's totals for each day, newest first. Subtract two days to know what it gained. {@code xp} is only the progress within the current level, so subtract that only if {@code level} stayed the same. The wars of a single day are only a rough number, because Wynncraft updates its ranking late. */
+    /** A guild's totals for each day, newest first. Subtract two days to know what it gained. Only {@code xp} is different, because it starts again with each level. After a level-up, the guild gained {@code xpNeeded} minus {@code xp} of the first day, plus {@code xpNeeded} of each level in between, plus {@code xp} of the last day. The wars of a single day are only a rough number, because Wynncraft updates its ranking late. */
     public Pages<Live.GuildDay, Live.GuildDayPage> days(String uuid) {
         return new Pages<>(asker, DAYS, "/guilds/v1/" + Asker.encoded(uuid) + "/days");
     }

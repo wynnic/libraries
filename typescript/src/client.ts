@@ -202,7 +202,7 @@ class Guilds {
     return (await this.#get<GuildAnswer>(`/guilds/v1/${encodeURIComponent(uuid)}`)).data
   }
 
-  /** A guild's totals for each day, newest first. Subtract two days to know what it gained. `xp` is only the progress within the current level, so subtract that only if `level` stayed the same. The wars of a single day are only a rough number, because Wynncraft updates its ranking late. */
+  /** A guild's totals for each day, newest first. Subtract two days to know what it gained. Only `xp` is different, because it starts again with each level. After a level-up, the guild gained `xpNeeded` minus `xp` of the first day, plus `xpNeeded` of each level in between, plus `xp` of the last day. The wars of a single day are only a rough number, because Wynncraft updates its ranking late. */
   days(uuid: string, only: Some = {}): Pages<GuildDay, GuildDayPage> {
     return new Pages(this.#get, `/guilds/v1/${encodeURIComponent(uuid)}/days`, only)
   }

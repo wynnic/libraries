@@ -173,7 +173,8 @@ public final class Live {
      * @param day In UTC. A day that is missing was not recorded.
      * @param readAt When we read the totals, normally just after midnight.
      * @param level Null when the guild was on neither the level nor the war leaderboard.
-     * @param xp As Wynncraft gives it. It looks like progress within the current level, not a total. Can be null.
+     * @param xp The progress within the current level, as Wynncraft gives it. It starts again with each level, so it isn't a total. Can be null.
+     * @param xpNeeded All the XP that this level needs, from its start to the next level. It isn't what is still missing. We calculate it, because Wynncraft doesn't give it: {@code 20000 / 0.15 × (1.15^min(level, 130) − 1)}, rounded to a whole number. Every day, we compare it with the percentage that Wynncraft shows for a few guilds. Null when {@code level} is null.
      * @param wars Null when the guild was on neither the level nor the war leaderboard.
      * @param raids Guild raids completed. Null when the guild wasn't on the raid leaderboard.
      * @param raidsRead The raids whose ranking we read on this day. Any other was not recorded, and is null in {@code raidTotals} for every guild. New raids can appear.
@@ -185,6 +186,7 @@ public final class Live {
             String readAt,
             Long level,
             Long xp,
+            Long xpNeeded,
             Long wars,
             Long raids,
             TotalsByRaid raidTotals,
@@ -251,7 +253,8 @@ public final class Live {
 
     /**
      * @param level Null when the guild was on neither the level nor the war leaderboard.
-     * @param xp As Wynncraft gives it. It looks like progress within the current level, not a total. Can be null.
+     * @param xp The progress within the current level, as Wynncraft gives it. It starts again with each level, so it isn't a total. Can be null.
+     * @param xpNeeded All the XP that this level needs, from its start to the next level. It isn't what is still missing. We calculate it, because Wynncraft doesn't give it: {@code 20000 / 0.15 × (1.15^min(level, 130) − 1)}, rounded to a whole number. Every day, we compare it with the percentage that Wynncraft shows for a few guilds. Null when {@code level} is null.
      * @param wars Null when the guild was on neither the level nor the war leaderboard.
      * @param raids Guild raids completed. Null when the guild wasn't on the raid leaderboard.
      * @param seasonRating In that season. Null when the guild wasn't on its leaderboard.
@@ -260,6 +263,7 @@ public final class Live {
             Guild guild,
             Long level,
             Long xp,
+            Long xpNeeded,
             Long wars,
             Long raids,
             TotalsByRaid raidTotals,

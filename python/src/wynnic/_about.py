@@ -1,4 +1,4 @@
-LIBRARY = "wynnic-python/0.1.3"
+LIBRARY = "wynnic-python/0.1.4"
 """Named in each request. The checks compare it with pyproject.toml."""
 API_ADDRESS = "https://api.wynnic.com"
 DATA_ADDRESS = "https://data.wynnic.com"

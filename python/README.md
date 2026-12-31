@@ -17,7 +17,7 @@ for territory in api.territories.now()["data"]:
 Ragni: Aequitas
 ```
 
-Open data needs no key. Answers are dictionaries that look like the JSON in the docs, and your editor knows their fields. The types have names too, in `live` and for the data files in `data`, such as `data.Gear`. A time that you give is a `datetime`, or a text such as `2026-12-25T18:00:00Z`. Make one client and use it everywhere, also from several threads. It keeps answers in memory for as long as the API says, so you can call it as often as you like, and everybody who asks gets the same object: copy it before you change one. At a limit it waits as long as the API says, up to 60 seconds in all for one call, and other calls go on. It tries again up to two times after a lost connection, and new fields and values in the API cause no error. Data from Wynnpool and Wynntils comes with a `source`: whom to credit, and the licence.
+Open data needs no key. Answers are dictionaries that look like the JSON in the docs, and your editor knows their fields. The types have names too, in `live` and for the data files in `data`, such as `data.Gear`. A time that you give is a `datetime`, or a text such as `2026-12-25T18:00:00Z`. Make one client and use it everywhere, also from several threads. It keeps answers in memory for as long as the API says, so you can call it as often as you like, and everybody who asks gets the same object: copy it before you change one. At a limit it waits as long as the API says, up to 60 seconds in all for one call, and other calls go on. It tries again up to two times after a lost connection, and new fields and values in the API cause no error. [What a new version can change](https://github.com/wynnic/libraries/blob/main/COMPATIBILITY.md) is written down. Data from Wynnpool and Wynntils comes with a `source`: whom to credit, and the licence.
 
 ## Methods
 
@@ -48,9 +48,9 @@ Open data needs no key. Answers are dictionaries that look like the JSON in the 
 | `files.markers()`, `files.gathering_nodes()`, `files.world_events()`, `files.time_trials()`, `files.camps()`, `files.raids()`, `files.territories()` | What is on the map | `/map/v1/{version}/` |
 | `files.mount_food()`, `files.mount_colours()`, `files.shiny_stats()`, `files.seaskipper_destinations()` | From Wynntils | `/wynntils/v1/{version}/` |
 | `files.item_sources()`, `files.lootrun_tasks()` (not for commercial use, CC BY-NC-SA 4.0) | Where items come from, and lootrun tasks | `/noncommercial/v1/{version}/` |
-| `files.loot_pools()`, `files.changelog("items")`, `files.corrections()` | Loot, and what changed in the files | `/loot/v1/{version}/pools.json`, `/{dataset}/v1/{version}/changelog.json`, `/corrections.json` |
+| `files.loot_pools()`, `files.changelog("items")`, `files.manifest("items")`, `files.corrections()` | Loot, what changed in the files, and the newest version of a dataset | `/loot/v1/{version}/pools.json`, `/{dataset}/v1/{version}/changelog.json`, `/{dataset}/v1/manifest.json`, `/corrections.json` |
 
-Each method of `files` gives a whole file. It is fetched once for each version, and compared with the SHA-256 in the manifest. `Client(folder="wynncraft-data")` keeps files there too, for when the address is down or after a restart. `files.gear(version="2.2.7_5-13e00303")` gives one fixed version. An older one has no SHA-256 to compare with. Neither have `history`, `history_before_wynn2` and `corrections`.
+Each method of `files` gives a whole file. It is fetched once for each version, and compared with the SHA-256 in the manifest. `Client(folder="wynncraft-data")` keeps files there too, for when the address is down or after a restart. `files.gear(version="2.2.7_5-13e00303")` gives one fixed version. An older one has no SHA-256 to compare with. Neither have `history`, `history_before_wynn2` and `corrections`. **For several files of one version,** take `current` from `api.files.manifest("items")`, and give it to each method as `version`. Then a new version that can't be read is an error. Without a `version` you get what was read before, and no error.
 
 **Results in pages** can be read in one loop, such as `for change in api.territories.changes(limit=3)`. It loads the next page when it needs it, and with `limit` you get at most that many in all. `changes().pages()` gives whole pages, which also say which times were recorded. **To miss no capture,** pass the `since` of the map now, or `latest`, to `changes_since` and save the `next` that you get. Pass that the next time.
 
@@ -92,7 +92,7 @@ async def played(interaction: discord.Interaction, name: str) -> None:
 bot.run("the token of your bot")
 ```
 
-Read pages with `async for`. `async for page in api.territories.changes_since(place)` gives every later page too, without an end: save the `next` of each. A call that you cancel ends at once, and `await api.close()` or `async with` ends all of them.
+Read pages with `async for`. `async for page in api.territories.changes_since(place)` gives every later page too, without an end, and waits when there is nothing new. Save the `next` of a page once you are done with it, and go on from there after a restart. If your program ends before that, the same page comes again. An error ends the loop: begin a new one from your place, or from the map now if the `type` is `/errors#unknown-number`, because captures may be missing then. Run one loop on your server, and not one for each visitor of a web page. A call that you cancel ends at once, and `await api.close()` or `async with` ends all of them.
 
 ## Errors and settings
 

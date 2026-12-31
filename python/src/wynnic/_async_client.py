@@ -42,7 +42,8 @@ class Territories(Subject[_client.Territories]):
         Begin with `latest`, or with the `since` of the map now. After a page with changes, ask again at once. After an empty one, wait 10 seconds.
         If we don't know the place any more, you get an `ApiError` with the type `/errors#unknown-number`. Begin again then. Captures may be missing in between.
         `await` gives this one page. `async for` gives it and all later pages, and does the asking and the waiting.
-        An error ends the loop. Begin a new one then, from your place.
+        Save the `next` of a page once you are done with it, and go on from there after a restart. If your program ends before that, the same page comes again.
+        An error ends the loop. Begin a new one then, from your place, or from the map now if we don't know that place any more. Run one loop on your server, and not one for each visitor of a web page.
         """
         return AsyncChangesSince(self._background, lambda place: self._plain.changes_since(place, territory=territory, guild=guild, limit=limit), place)
 
@@ -57,7 +58,7 @@ class Guilds(Subject[_client.Guilds]):
         return await self._background.run(lambda: self._plain.get(uuid))
 
     def days(self, uuid: str, *, limit: int | None = None, after: str | None = None) -> AsyncPages[live.GuildDay, live.GuildDayPage]:
-        """A guild's totals for each day, newest first. Subtract two days to know what it gained. The wars of a single day are only a rough number, because Wynncraft updates its ranking late."""
+        """A guild's totals for each day, newest first. Subtract two days to know what it gained. Only `xp` is different, because it starts again with each level. After a level-up, the guild gained `xpNeeded` minus `xp` of the first day, plus `xpNeeded` of each level in between, plus `xp` of the last day. The wars of a single day are only a rough number, because Wynncraft updates its ranking late."""
         return AsyncPages(self._background, self._plain.days(uuid, limit=limit, after=after))
 
     async def on_day(self, day: str) -> live.AllGuildsDay:
@@ -330,6 +331,14 @@ class Files(Subject[_files.Files]):
     async def corrections(self) -> list[data.Correction]:
         """Every mistake of Wynncraft's that is right in the files."""
         return await self._background.run(lambda: self._plain.corrections())
+
+    async def manifest(self, dataset: Dataset) -> data.Manifest:
+        """
+        What a dataset such as `items` has now: its newest version in `current`, its `gameVersion` and its files. Read at most every five minutes.
+        Give `current` to other methods as `version`, and you get files that belong together.
+        If it can't be read, this is an error, and so is a file of a `version` that can't be read. Without a `version`, a method then gives what it read before.
+        """
+        return await self._background.run(lambda: self._plain.manifest(dataset))
 
 
 class AsyncClient(Closes):

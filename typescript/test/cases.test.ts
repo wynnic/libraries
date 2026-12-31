@@ -47,6 +47,16 @@ for (const { file, text } of caseFiles) {
     const start = () => new Client({ ...settings, folder, apiAddress: server.api, dataAddress: server.data })
     if (refused) return assert.throws(start, (error) => isSafe(error, client.key))
     t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
+    // Only a loop that follows captures waits this long. The clock moves instead.
+    const pauses: number[] = []
+    const { setTimeout } = globalThis
+    t.mock.method(globalThis, 'setTimeout', (done: () => void, time: number) => {
+      if (time >= 10_000) {
+        pauses[server.came.length] = time / 1000
+        t.mock.timers.tick(time)
+      }
+      return setTimeout(done, time < 10_000 ? time : 0)
+    })
     let api = start()
     isSafe(api, client.key)
     for (const step of calls) {
@@ -55,8 +65,12 @@ for (const { file, text } of caseFiles) {
       else await Promise.all([step].flat().map((call) => check(api, call, client.key)))
     }
 
-    assert.deepEqual(server.came, requests.map(({ answer, after, ...request }) => ({ to: 'api', query: {}, headers: {}, ...request })))
+    assert.deepEqual(server.came, requests.map(({ answer, after, pause, ...request }) => ({ to: 'api', query: {}, headers: {}, ...request })))
     requests.forEach(({ after = 0 }, index) => assert.ok(server.waits[index]! >= after, `Request ${index + 1} came too early`))
+    requests.forEach(({ pause: [from, to] = [0, 0] }, index) => {
+      const { [index]: pause = 0 } = pauses
+      assert.ok(pause >= from && pause <= to, `The library wanted to wait ${pause} seconds before request ${index + 1}`)
+    })
   })
 }
 
@@ -121,7 +135,7 @@ function known(one: Case) {
   assert.ok([undefined, 'browser'].includes(one.in))
   only(one.client ?? {}, 'key', 'program', 'longestWait', 'timeout', 'moreTries', 'folder')
   for (const request of one.requests ?? []) {
-    only(request, 'to', 'path', 'query', 'headers', 'after', 'answer')
+    only(request, 'to', 'path', 'query', 'headers', 'after', 'pause', 'answer')
     assert.ok([undefined, 'api', 'data', 'elsewhere'].includes(request.to))
     only(request.answer, 'status', 'headers', 'body', 'text', 'base64', 'delay', 'drop')
   }

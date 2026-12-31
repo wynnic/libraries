@@ -1,0 +1,77 @@
+{
+  "about": "A place that no longer works ends the loop with an error, also in the middle. It never begins again by itself, because captures may be missing then.",
+  "requests": [
+    {
+      "path": "/territories/v1/changes",
+      "query": {
+        "since": "3884"
+      },
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=10",
+          "ETag": "\"a\""
+        },
+        "body": {
+          "data": [
+            {
+              "id": "3885",
+              "at": "2026-12-26T19:38:33.336Z",
+              "exact": true,
+              "territory": "Ragni",
+              "guild": {
+                "uuid": "77fe2851-1e3b-4b78-9a95-6295f1ead642",
+                "name": "Polish Hussars",
+                "prefix": "PLHR"
+              },
+              "previousGuild": null,
+              "previousGuildKnown": true
+            }
+          ],
+          "next": "3885",
+          "recorded": [
+            {
+              "startedAt": "2026-12-25T02:17:35.000Z",
+              "endedAt": "2026-12-26T21:45:34.000Z"
+            }
+          ],
+          "recordingStartedAt": "2026-12-25T02:17:35.000Z"
+        }
+      }
+    },
+    {
+      "path": "/territories/v1/changes",
+      "query": {
+        "since": "3885"
+      },
+      "answer": {
+        "status": 400,
+        "headers": {
+          "Content-Type": "application/problem+json"
+        },
+        "body": {
+          "type": "/errors#unknown-number",
+          "title": "We don't know this number",
+          "status": 400,
+          "detail": "since: We don't know this number. Read the map again, and go on from the `since` in it.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "territories.follow",
+      "with": [
+        "3884"
+      ],
+      "fails": {
+        "error": "api",
+        "type": "/errors#unknown-number",
+        "status": 400,
+        "detail": "since: We don't know this number. Read the map again, and go on from the `since` in it.",
+        "requestId": "only-for-this-case",
+        "seconds": null
+      }
+    }
+  ]
+}

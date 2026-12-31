@@ -13,7 +13,7 @@ from urllib.request import Request
 from ._about import LIBRARY
 from ._errors import ApiError, LimitError, NoAnswerError
 from ._send import Response, send
-from ._share import Shared, Waited, wait_for
+from ._share import Shared, Waited, kept_until, wait_for
 
 Answer = TypeVar("Answer")
 Query = dict[str, str | int | datetime | None]
@@ -76,7 +76,10 @@ class Asker:
                 self._forget(url)
             return answer
 
-        return self._shared.once(url, work, waited)
+        answer = self._shared.once(url, work, waited)
+        kept = self._kept.get(url)
+        kept_until.set(kept.until if kept else 0)
+        return answer
 
     def _ask_until_answered(self, url: str, read: Callable[[bytes], Any], before: _Kept | None, waited: Waited) -> Any:
         for pause in (*PAUSES[: self._more_tries], None):

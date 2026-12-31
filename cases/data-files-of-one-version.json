@@ -1,0 +1,223 @@
+{
+  "about": "The manifest names the newest version, and several files of it belong together. Once a program has read a newer version by its name, the one before is let go, and a program that still asks for it fetches it again.",
+  "requests": [
+    {
+      "path": "/items/v1/manifest.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=300"
+        },
+        "body": {
+          "dataset": "items",
+          "current": "1.0-aaaaaaaa",
+          "gameVersion": "1.0",
+          "files": [
+            {
+              "path": "1.0-aaaaaaaa/gear.json",
+              "sha256": "f7244b131074fb18d32a2dbd0545ec3f998fcd104b3e5493522332ff748ff4f0"
+            },
+            {
+              "path": "1.0-aaaaaaaa/tools.json",
+              "sha256": "26648615bd210431e8ef58a4e8ad3001318900df515905536c8887dca6fc7536"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/items/v1/1.0-aaaaaaaa/gear.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=31536000, immutable"
+        },
+        "text": "[{\"id\":\"Az\"}]"
+      }
+    },
+    {
+      "path": "/items/v1/1.0-aaaaaaaa/tools.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=31536000, immutable"
+        },
+        "text": "[{\"id\":\"Pick\"}]"
+      }
+    },
+    {
+      "path": "/items/v1/manifest.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=300"
+        },
+        "body": {
+          "dataset": "items",
+          "current": "1.1-bbbbbbbb",
+          "gameVersion": "1.1",
+          "files": [
+            {
+              "path": "1.1-bbbbbbbb/gear.json",
+              "sha256": "70bf5d79eb2f5b5a67db063dac6fdf841fb0f3383f3301b586e065da4600123a"
+            },
+            {
+              "path": "1.1-bbbbbbbb/tools.json",
+              "sha256": "26648615bd210431e8ef58a4e8ad3001318900df515905536c8887dca6fc7536"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/items/v1/1.1-bbbbbbbb/gear.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=31536000, immutable"
+        },
+        "text": "[{\"id\":\"Warp\"}]"
+      }
+    },
+    {
+      "path": "/items/v1/1.0-aaaaaaaa/gear.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=31536000, immutable"
+        },
+        "text": "[{\"id\":\"Az\"}]"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "files.manifest",
+      "with": [
+        "items"
+      ],
+      "gives": {
+        "dataset": "items",
+        "current": "1.0-aaaaaaaa",
+        "gameVersion": "1.0"
+      }
+    },
+    {
+      "call": "files.gear",
+      "with": [
+        {
+          "version": "1.0-aaaaaaaa"
+        }
+      ],
+      "gives": [
+        {
+          "id": "Az"
+        }
+      ]
+    },
+    {
+      "call": "files.tools",
+      "with": [
+        {
+          "version": "1.0-aaaaaaaa"
+        }
+      ],
+      "gives": [
+        {
+          "id": "Pick"
+        }
+      ]
+    },
+    {
+      "call": "files.gear",
+      "with": [
+        {
+          "version": "1.0-aaaaaaaa"
+        }
+      ],
+      "gives": [
+        {
+          "id": "Az"
+        }
+      ]
+    },
+    {
+      "call": "files.gear",
+      "with": [],
+      "gives": [
+        {
+          "id": "Az"
+        }
+      ]
+    },
+    {
+      "pass": 301
+    },
+    {
+      "call": "files.manifest",
+      "with": [
+        "items"
+      ],
+      "gives": {
+        "current": "1.1-bbbbbbbb",
+        "gameVersion": "1.1"
+      }
+    },
+    {
+      "call": "files.gear",
+      "with": [
+        {
+          "version": "1.1-bbbbbbbb"
+        }
+      ],
+      "gives": [
+        {
+          "id": "Warp"
+        }
+      ]
+    },
+    {
+      "call": "files.gear",
+      "with": [
+        {
+          "version": "1.0-aaaaaaaa"
+        }
+      ],
+      "gives": [
+        {
+          "id": "Az"
+        }
+      ]
+    },
+    {
+      "call": "files.gear",
+      "with": [
+        {
+          "version": "1.1-bbbbbbbb"
+        }
+      ],
+      "gives": [
+        {
+          "id": "Warp"
+        }
+      ]
+    },
+    {
+      "call": "files.gear",
+      "with": [
+        {
+          "version": "1.0-aaaaaaaa"
+        }
+      ],
+      "gives": [
+        {
+          "id": "Az"
+        }
+      ]
+    }
+  ]
+}

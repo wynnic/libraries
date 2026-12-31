@@ -1,0 +1,178 @@
+{
+  "about": "A version that a program asks for by its name can't be compared before the manifest lists it. After that it is, and a file that is still wrong is an error. Without a version, the program gets the one before, until it has read the new one.",
+  "requests": [
+    {
+      "path": "/items/v1/manifest.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=300"
+        },
+        "body": {
+          "dataset": "items",
+          "current": "1.0-aaaaaaaa",
+          "gameVersion": "1.0",
+          "files": [
+            {
+              "path": "1.0-aaaaaaaa/gear.json",
+              "sha256": "f7244b131074fb18d32a2dbd0545ec3f998fcd104b3e5493522332ff748ff4f0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/items/v1/1.0-aaaaaaaa/gear.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=31536000, immutable"
+        },
+        "text": "[{\"id\":\"Az\"}]"
+      }
+    },
+    {
+      "path": "/items/v1/1.1-bbbbbbbb/gear.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=31536000, immutable"
+        },
+        "text": "[{\"id\":\"Az\"}]"
+      }
+    },
+    {
+      "path": "/items/v1/manifest.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Cache-Control": "public, max-age=300"
+        },
+        "body": {
+          "dataset": "items",
+          "current": "1.1-bbbbbbbb",
+          "gameVersion": "1.1",
+          "files": [
+            {
+              "path": "1.1-bbbbbbbb/gear.json",
+              "sha256": "70bf5d79eb2f5b5a67db063dac6fdf841fb0f3383f3301b586e065da4600123a"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/items/v1/1.1-bbbbbbbb/gear.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=31536000, immutable"
+        },
+        "text": "[{\"id\":\"Az\"}]"
+      }
+    },
+    {
+      "path": "/items/v1/1.1-bbbbbbbb/gear.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=31536000, immutable"
+        },
+        "text": "[{\"id\":\"Az\"}]"
+      }
+    },
+    {
+      "path": "/items/v1/1.1-bbbbbbbb/gear.json",
+      "to": "data",
+      "answer": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=31536000, immutable"
+        },
+        "text": "[{\"id\":\"Warp\"}]"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "files.gear",
+      "with": [],
+      "gives": [
+        {
+          "id": "Az"
+        }
+      ]
+    },
+    {
+      "call": "files.gear",
+      "with": [
+        {
+          "version": "1.1-bbbbbbbb"
+        }
+      ],
+      "gives": [
+        {
+          "id": "Az"
+        }
+      ]
+    },
+    {
+      "pass": 301
+    },
+    {
+      "call": "files.manifest",
+      "with": [
+        "items"
+      ],
+      "gives": {
+        "current": "1.1-bbbbbbbb"
+      }
+    },
+    {
+      "call": "files.gear",
+      "with": [
+        {
+          "version": "1.1-bbbbbbbb"
+        }
+      ],
+      "fails": {
+        "error": "no-answer"
+      }
+    },
+    {
+      "call": "files.gear",
+      "with": [],
+      "gives": [
+        {
+          "id": "Az"
+        }
+      ]
+    },
+    {
+      "call": "files.gear",
+      "with": [
+        {
+          "version": "1.1-bbbbbbbb"
+        }
+      ],
+      "gives": [
+        {
+          "id": "Warp"
+        }
+      ]
+    },
+    {
+      "call": "files.gear",
+      "with": [],
+      "gives": [
+        {
+          "id": "Warp"
+        }
+      ]
+    }
+  ]
+}

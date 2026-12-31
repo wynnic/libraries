@@ -123,16 +123,22 @@ class AsyncClientTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_changes_since_goes_on_from_page_to_page_and_waits_after_an_empty_one(self) -> None:
         api = self.client(change_page("4", "3", "4"), change_page("4"), change_page("5", "5"))
-        found = []
-        with mock.patch("wynnic._background.BETWEEN_ASKING", 0.3):
+        found, waited = [], []
+        with mock.patch("wynnic._background.wait_for", lambda _, seconds: waited.append((len(self.server.came), seconds))):
             async for page in api.territories.changes_since("2", territory="Ragni"):
                 found.append([change["id"] for change in page["data"]])
                 if page["next"] == "5":
                     break
         self.assertEqual(found, [["3", "4"], [], ["5"]])
         self.assertEqual([request["query"] for request in self.server.came], [{"since": since, "territory": "Ragni"} for since in "244"])
-        self.assertLess(self.server.waits[1], 0.3)
-        self.assertGreaterEqual(self.server.waits[2], 0.3)
+        [(after, seconds)] = waited
+        self.assertEqual(after, 2)
+        self.assertTrue(11 <= seconds <= 12, seconds)
+
+    async def test_a_loop_over_changes_since_needs_a_place(self) -> None:
+        with self.assertRaisesRegex(ValueError, "needs a place"):
+            await anext(aiter(self.client().territories.changes_since("")))
+        self.assertEqual(self.server.came, [])
 
     def test_a_client_can_be_made_before_there_is_an_event_loop(self) -> None:
         api = self.client(A_GUILD, A_GUILD)

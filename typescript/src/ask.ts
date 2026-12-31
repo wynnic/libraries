@@ -14,11 +14,17 @@ export type Sending = {
 
 /** Reads what came. If it throws, the answer is not kept. */
 type Read<Answer> = (body: ArrayBuffer) => Answer | Promise<Answer>
-/** How long one call has waited so far, for a call that needs several requests. */
-export type Waited = { seconds: number }
+/** One call, which can need several requests. */
+export type Call = {
+  /** How long it has waited so far. */
+  seconds: number
+  /** Ends it, wherever it waits. */
+  signal?: AbortSignal
+  /** Until when its answer is given from memory, once it has one that is kept. */
+  keptUntil?: number
+}
 /** `keeps: false` leaves the answer out of memory here, for a caller that keeps it itself. */
-export type Ask = <Answer>(url: string, read: Read<Answer>, waited?: Waited, keeps?: boolean) => Promise<Answer>
-export type Underway<Answer> = { answer: Promise<Answer>; waited: Waited }
+export type Ask = <Answer>(url: string, read: Read<Answer>, call?: Call, keeps?: boolean) => Promise<Answer>
 
 type Kept = { answer: unknown; tag: string | null; until: number }
 
@@ -30,15 +36,57 @@ const PAUSES = [0.5, 1]
 export const inBrowser = () => 'document' in globalThis || 'importScripts' in globalThis
 
 /**
- * A request waits as long as the call that began it may. Who joins it gets the same answer or error at the same time,
- * and what it waited meanwhile counts for them too.
+ * Work that several calls want at the same time is done once. It waits as long as the call that began it may.
+ * Who joins it gets the same answer or error at the same time, and what it waited meanwhile counts for them too.
+ * A call that is stopped leaves the others alone. The work only stops when nobody is left.
  */
-export async function join<Answer>(underway: Underway<Answer>, waited: Waited): Promise<Answer> {
-  const before = underway.waited.seconds
+export class Underway<Answer> {
+  readonly #stopping = new AbortController()
+  readonly #answer: Promise<Answer>
+  readonly #call: Call
+  #callers = 0
+  #isDone = false
+
+  constructor(work: (call: Call) => Promise<Answer>, { seconds }: Call) {
+    this.#call = { seconds, signal: this.#stopping.signal }
+    this.#answer = work(this.#call).finally(() => { this.#isDone = true })
+    // Once everybody has left, nobody else would catch it.
+    this.#answer.catch(() => undefined)
+  }
+
+  /** Then nobody can join it any more. */
+  get isStopped() { return this.#stopping.signal.aborted }
+
+  async join(call: Call): Promise<Answer> {
+    const before = this.#call.seconds
+    this.#callers++
+    try {
+      return await unlessStopped(this.#answer, call.signal)
+    } finally {
+      call.seconds += this.#call.seconds - before
+      this.#callers--
+      if (!this.#callers && !this.#isDone) this.#stopping.abort(call.signal?.reason)
+    }
+  }
+}
+
+/** Fails with the reason of the signal as soon as there is one. */
+function unlessStopped<Answer>(answer: Promise<Answer>, signal?: AbortSignal): Promise<Answer> {
+  if (!signal) return answer
+  return new Promise((resolve, reject) => {
+    const stop = () => reject(signal.reason)
+    if (signal.aborted) return stop()
+    signal.addEventListener('abort', stop)
+    answer.then(resolve, reject).finally(() => signal.removeEventListener('abort', stop))
+  })
+}
+
+export async function pause(seconds: number, signal?: AbortSignal) {
+  let timer: ReturnType<typeof setTimeout> | undefined
   try {
-    return await underway.answer
+    await unlessStopped(new Promise<void>((done) => { timer = setTimeout(done, seconds * 1000) }), signal)
   } finally {
-    waited.seconds += underway.waited.seconds - before
+    clearTimeout(timer)
   }
 }
 
@@ -53,38 +101,52 @@ export function asker(headers: Record<string, string>, { longestWait = 60, timeo
   const kept = new Map<string, Kept>()
   const underway = new Map<string, Underway<unknown>>()
 
-  return async <Answer>(url: string, read: Read<Answer>, waited = { seconds: 0 }, keeps = true) => {
+  return async <Answer>(url: string, read: Read<Answer>, call: Call = { seconds: 0 }, keeps = true) => {
+    call.signal?.throwIfAborted()
     const before = kept.get(url)
-    if (before && Date.now() < before.until) return before.answer as Answer
-    const asking = underway.get(url)
-    if (asking) return join(asking as Underway<Answer>, waited)
-    const answer = askUntilAnswered(url, read, waited, before).then((answer) => (keeps || kept.delete(url), answer)).finally(() => underway.delete(url))
-    underway.set(url, { answer, waited })
-    return answer as Promise<Answer>
+    const answer = before && Date.now() < before.until ? before.answer : await requestFor(url, read, call, keeps, before).join(call)
+    call.keptUntil = kept.get(url)?.until
+    return answer as Answer
   }
 
-  async function askUntilAnswered(url: string, read: Read<unknown>, waited: Waited, before?: Kept): Promise<unknown> {
+  /** The one that is underway, or a new one. */
+  function requestFor(url: string, read: Read<unknown>, call: Call, keeps: boolean, before?: Kept): Underway<unknown> {
+    const asking = underway.get(url)
+    if (asking && !asking.isStopped) return asking
+    const mine: Underway<unknown> = new Underway((call) => askUntilAnswered(url, read, call, before)
+      .then((answer) => (keeps || kept.delete(url), answer))
+      .finally(() => { if (underway.get(url) === mine) underway.delete(url) }), call)
+    underway.set(url, mine)
+    return mine
+  }
+
+  async function askUntilAnswered(url: string, read: Read<unknown>, call: Call, before?: Kept): Promise<unknown> {
     for (let tries = 1; ; tries++) {
-      const result = await askOnce(url, read, before)
+      const result = await askOnce(url, read, call.signal!, before)
       if ('answer' in result) return result.answer
       const { error, final, seconds } = result
-      const left = Math.max(longestWait - waited.seconds, 0)
+      const left = Math.max(longestWait - call.seconds, 0)
       const wait = seconds ?? Math.min(PAUSES[tries - 1] ?? 0, left)
       if (final || tries > moreTries || wait > left) throw error
-      if (wait) await new Promise((done) => setTimeout(done, wait * 1000))
-      waited.seconds += wait
+      if (wait) await pause(wait, call.signal)
+      call.signal!.throwIfAborted()
+      call.seconds += wait
     }
   }
 
-  async function askOnce(url: string, read: Read<unknown>, before?: Kept): Promise<{ answer: unknown } | { error: Error; final: boolean; seconds?: number | null }> {
+  async function askOnce(url: string, read: Read<unknown>, stopping: AbortSignal, before?: Kept): Promise<{ answer: unknown } | { error: Error; final: boolean; seconds?: number | null }> {
     const from = Date.now()
+    // Browsers have AbortSignal.any only since 2024, and before 22.18 Node.js could lose a timeout in it.
+    const ending = new AbortController()
+    for (const signal of [stopping, AbortSignal.timeout(timeout * 1000)]) signal.addEventListener('abort', () => ending.abort(signal.reason))
     let response: Response
     let body: ArrayBuffer
     try {
       // When an address redirects to another one, fetch leaves out the key by itself.
-      response = await fetch(url, { ...askingFor(before), signal: AbortSignal.timeout(timeout * 1000) })
+      response = await fetch(url, { ...askingFor(before), signal: ending.signal })
       body = await response.arrayBuffer()
     } catch (cause) {
+      stopping.throwIfAborted()
       const late = cause instanceof Error && cause.name === 'TimeoutError'
       return { error: new NoAnswerError(late ? `No answer from ${new URL(url).host} within ${timeout} seconds` : `No answer from ${new URL(url).host}`, { cause }), final: late }
     }

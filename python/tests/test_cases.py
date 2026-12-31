@@ -45,6 +45,8 @@ class SharedCases(unittest.TestCase):
         if "python" in not_in:
             self.skipTest(not_in["python"])
         check_known(json.loads(text))
+        if self.client is Client and "territories.follow" in text:
+            self.skipTest("Only the async client has a loop that follows captures")
         server = StandIn()
         self.addCleanup(server.close)
         for place, address in server.addresses.items():
@@ -67,8 +69,16 @@ class SharedCases(unittest.TestCase):
                 start()
             return self.check_safe("".join(traceback.format_exception(refused.exception)))
 
-        clock, passed = time.time, 0
+        clock, passed = time.time, 0.0
         self.enterContext(mock.patch("time.time", lambda: clock() + passed))
+        pauses: dict[int, float] = {}
+
+        def pause(_: Any, seconds: float) -> None:
+            nonlocal passed
+            pauses[len(server.came)] = seconds
+            passed += seconds
+
+        self.enterContext(mock.patch("wynnic._background.wait_for", pause))
         self.api = start()
         self.check_safe(f"{self.api!r} {vars(self.api)}")
         for step in case.get("calls", []):
@@ -85,6 +95,9 @@ class SharedCases(unittest.TestCase):
         self.assertEqual(server.came, [{part: request[part] for part in ("to", "path", "query", "headers")} for request in sent])
         for index, request in enumerate(requests):
             self.assertGreaterEqual(server.waits[index], request.get("after", 0), f"Request {index + 1} came too early")
+            shortest, longest = request.get("pause", (0, 0))
+            wanted = pauses.get(index, 0)
+            self.assertTrue(shortest <= wanted <= longest, f"The library wanted to wait {wanted} seconds before request {index + 1}")
 
     def check(self, call: dict[str, Any]) -> None:
         begun = time.monotonic()
@@ -109,7 +122,7 @@ class SharedCases(unittest.TestCase):
         self.assertLess(time.monotonic() - begun, call.get("within", float("inf")), f"{call['call']} took too long")
 
     def answer(self, call: dict[str, Any]) -> Any:
-        subject, method = call["call"].split(".")
+        subject, method = call["call"].replace("follow", "changesSince").split(".")
         # An advert to draw is one dictionary, as in an answer.
         is_named = [isinstance(one, dict) and method != "advert" for one in call["with"]]
         values = [one for one, named in zip(call["with"], is_named) if not named]
@@ -143,7 +156,7 @@ class SharedCasesAsync(SharedCases):
 
     def awaited(self, result: Any, call: dict[str, Any]) -> Any:
         async def read() -> Any:
-            if not isinstance(result, AsyncPages):
+            if not isinstance(result, AsyncPages) and call["call"] != "territories.follow":
                 return await result
             read: list[Any] = []
             async for one in result.pages() if call.get("byPage") else result:
@@ -190,7 +203,7 @@ def check_known(case: dict[str, Any]) -> None:
     only({case.get("in", "browser"): True}, "browser")
     only(case.get("client", {}), "key program longestWait timeout moreTries folder")
     for request in case.get("requests", []):
-        only(request, "to path query headers after answer")
+        only(request, "to path query headers after pause answer")
         only({request.get("to", "api"): True}, "api data elsewhere")
         only(request["answer"], "status headers body text base64 delay drop")
     for step in case.get("calls", []):

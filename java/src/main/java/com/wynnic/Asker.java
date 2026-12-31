@@ -26,6 +26,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
 import java.util.regex.Pattern;
@@ -38,7 +39,11 @@ final class Asker {
      * A request waits as long as the call that began it may. Who joins it gets the same answer or error at the same time,
      * and what it waited meanwhile counts for them too. `waited` is in milliseconds, for all requests of one call together.
      */
-    record Underway<Answer>(CompletableFuture<Answer> answer, AtomicLong waited) {
+    record Underway<Answer>(CompletableFuture<Answer> answer, AtomicLong waited, AtomicInteger callers) {
+        Underway(CompletableFuture<Answer> answer, AtomicLong waited) {
+            this(answer, waited, new AtomicInteger());
+        }
+
         <Same> CompletableFuture<Same> join(AtomicLong own) {
             var before = waited.get();
             return own(answer.whenComplete((done, error) -> own.addAndGet(waited.get() - before)));
@@ -182,20 +187,39 @@ final class Asker {
             var before = kept.get(url);
             if (before != null && clock.millis() < before.until) return CompletableFuture.completedFuture(as(before.answer));
             var asking = underway.get(url);
-            if (asking != null) return asking.join(waited);
-            var mine = new CompletableFuture<Object>();
-            underway.put(url, new Underway<>(mine, waited));
-            CompletableFuture.supplyAsync(() -> askUntilAnswered(url, read, before, 1, waited))
+            if (asking != null) return counted(url, asking, asking.join(waited));
+            var mine = new Underway<>(new CompletableFuture<Object>(), waited);
+            underway.put(url, mine);
+            CompletableFuture.supplyAsync(() -> askUntilAnswered(url, read, before, 1, mine))
                     .thenCompose(Function.identity())
                     .whenComplete((answer, error) -> {
                         synchronized (this) {
-                            underway.remove(url);
+                            underway.remove(url, mine);
                             if (!keeps) kept.remove(url);
                         }
-                        finish(mine, answer, error);
+                        finish(mine.answer, answer, error);
                     });
-            return own(mine);
+            return counted(url, mine, own(mine.answer));
         }
+    }
+
+    /** Once every caller has cancelled, the request stops too. */
+    private <Answer> CompletableFuture<Answer> counted(String url, Underway<Object> asking, CompletableFuture<Answer> own) {
+        asking.callers.incrementAndGet();
+        own.whenComplete((answer, error) -> {
+            synchronized (this) {
+                if (asking.callers.decrementAndGet() > 0) return;
+                underway.remove(url, asking);
+            }
+            asking.answer.cancel(false);
+        });
+        return own;
+    }
+
+    /** For how many more milliseconds the answer is given from memory. */
+    synchronized long keptFor(String path, String... query) {
+        var before = kept.get(url(path, query));
+        return before == null ? 0 : before.until - clock.millis();
     }
 
     /** A future for each caller, so that nobody can cancel or hold up the others. */
@@ -206,28 +230,34 @@ final class Asker {
         return own;
     }
 
-    private CompletableFuture<Object> askUntilAnswered(String url, Function<byte[], ?> read, Kept before, int tries, AtomicLong waited) {
-        return askOnce(url, read, before).thenCompose((result) -> {
+    private CompletableFuture<Object> askUntilAnswered(String url, Function<byte[], ?> read, Kept before, int tries, Underway<Object> mine) {
+        if (mine.answer.isDone()) return mine.answer;
+        return askOnce(url, read, before, mine.answer).thenCompose((result) -> {
             if (result.error == null) return CompletableFuture.completedFuture(result.answer);
-            var left = Math.max(longestWait - waited.get(), 0);
+            var left = Math.max(longestWait - mine.waited.get(), 0);
             var wait = result.seconds != null ? result.seconds * 1000 : tries > PAUSES.length ? 0 : Math.min(PAUSES[tries - 1], left);
             if (result.last || tries > moreTries || wait > left) return CompletableFuture.failedFuture(result.error);
-            return CompletableFuture.supplyAsync(
-                            () -> {
-                                waited.addAndGet(wait);
-                                return askUntilAnswered(url, read, before, tries + 1, waited);
-                            },
-                            CompletableFuture.delayedExecutor(wait, TimeUnit.MILLISECONDS))
-                    .thenCompose(Function.identity());
+            var pause = pause(wait);
+            mine.answer.whenComplete((answer, error) -> pause.complete(null));
+            return pause.thenComposeAsync((nothing) -> {
+                mine.waited.addAndGet(wait);
+                return askUntilAnswered(url, read, before, tries + 1, mine);
+            });
         });
     }
 
-    private CompletableFuture<Result> askOnce(String url, Function<byte[], ?> read, Kept before) {
+    /** Complete it to end it early. Before Java 21, cancelling it would leave its timer running. */
+    static CompletableFuture<Void> pause(long milliseconds) {
+        return new CompletableFuture<Void>().completeOnTimeout(null, milliseconds, TimeUnit.MILLISECONDS);
+    }
+
+    private CompletableFuture<Result> askOnce(String url, Function<byte[], ?> read, Kept before, CompletableFuture<Object> mine) {
         var http = ownHttp != null ? ownHttp : Shared.HTTP;
         var from = clock.millis();
         var host = URI.create(url).getHost();
         // The timeout of a request ends when the headers arrive, so this one is for the whole answer.
         var whole = new CompletableFuture<HttpResponse<byte[]>>().orTimeout(timeout, TimeUnit.MILLISECONDS);
+        mine.whenComplete((answer, error) -> whole.cancel(true));
         send(http, URI.create(url), before == null ? null : before.tag, whole, MOST_REDIRECTS);
         return whole.handle((response, error) -> {
             if (error instanceof TimeoutException) return Result.last(new NoAnswerException("No answer from " + host + " within " + timeout + " ms", error));

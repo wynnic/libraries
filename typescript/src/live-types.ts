@@ -157,8 +157,10 @@ export type GuildDay = {
   readAt: string
   /** Null when the guild was on neither the level nor the war leaderboard. */
   level: number | null
-  /** As Wynncraft gives it. It looks like progress within the current level, not a total. */
+  /** The progress within the current level, as Wynncraft gives it. It starts again with each level, so it isn't a total. */
   xp: number | null
+  /** All the XP that this level needs, from its start to the next level. It isn't what is still missing. We calculate it, because Wynncraft doesn't give it: `20000 / 0.15 × (1.15^min(level, 130) − 1)`, rounded to a whole number. Every day, we compare it with the percentage that Wynncraft shows for a few guilds. Null when `level` is null. */
+  xpNeeded: number | null
   /** Null when the guild was on neither the level nor the war leaderboard. */
   wars: number | null
   /** Guild raids completed. Null when the guild wasn't on the raid leaderboard. */
@@ -222,8 +224,10 @@ export type GuildTotals = {
   guild: Guild
   /** Null when the guild was on neither the level nor the war leaderboard. */
   level: number | null
-  /** As Wynncraft gives it. It looks like progress within the current level, not a total. */
+  /** The progress within the current level, as Wynncraft gives it. It starts again with each level, so it isn't a total. */
   xp: number | null
+  /** All the XP that this level needs, from its start to the next level. It isn't what is still missing. We calculate it, because Wynncraft doesn't give it: `20000 / 0.15 × (1.15^min(level, 130) − 1)`, rounded to a whole number. Every day, we compare it with the percentage that Wynncraft shows for a few guilds. Null when `level` is null. */
+  xpNeeded: number | null
   /** Null when the guild was on neither the level nor the war leaderboard. */
   wars: number | null
   /** Guild raids completed. Null when the guild wasn't on the raid leaderboard. */

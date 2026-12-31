@@ -23,7 +23,11 @@ import java.util.concurrent.Executors;
 final class StandIn implements AutoCloseable {
     record Answer(Integer status, Map<String, String> headers, JsonObject body, String text, String base64, Double delay, Boolean drop) {}
 
-    record Request(String to, String path, Map<String, String> query, Map<String, String> headers, Double after, Answer answer) {}
+    record Request(String to, String path, Map<String, String> query, Map<String, String> headers, Double after, Answer answer, List<Double> pause) {
+        Request(String to, String path, Map<String, String> query, Map<String, String> headers, Double after, Answer answer) {
+            this(to, path, query, headers, after, answer, null);
+        }
+    }
 
     record Came(String to, String path, Map<String, String> query, Map<String, String> headers, double secondsAfter) {}
 

@@ -64,7 +64,7 @@ class Asker:
         self._lock = Lock()
 
     def ask(self, url: str, read: Callable[[bytes], Answer], waited: Waited | None = None, keeps: bool = True) -> Answer:
-        """If `read` throws, the answer is not kept. `keeps=False` leaves it out of memory here, for a caller that keeps it itself."""
+        """If `read` throws, the answer is not kept. `keeps=False` leaves it out of memory here, for a caller that keeps it itself or an answer that nobody may keep."""
         waited = waited or Waited()
 
         def work() -> Any:
@@ -72,8 +72,11 @@ class Asker:
             if before and time.time() < before.until:
                 return before.answer
             answer = self._ask_until_answered(url, read, before, waited)
-            if not keeps:
-                self._forget(url)
+            with self._lock:
+                if not keeps:
+                    self._kept.pop(url, None)
+                elif len(self._kept) > MOST_KEPT:
+                    del self._kept[next(iter(self._kept))]
             return answer
 
         answer = self._shared.once(url, work, waited)
@@ -131,8 +134,6 @@ class Asker:
         if "no-store" not in rules.lower() and (tag or fresh > 0):
             with self._lock:
                 self._kept[url] = _Kept(answer, tag, begun + fresh)
-                if len(self._kept) > MOST_KEPT:
-                    del self._kept[next(iter(self._kept))]
         return answer
 
     def _forget(self, url: str) -> None:

@@ -188,7 +188,7 @@ final class Asker {
 
     /**
      * `read` never runs on the thread that calls this. If it throws, the answer is not kept.
-     * With `keeps` false it isn't kept here either way, for a caller that keeps it itself.
+     * With `keeps` false it isn't kept here either way, for a caller that keeps it itself or an answer that nobody may keep.
      */
     <Answer> CompletableFuture<Answer> bytes(String path, Function<byte[], Answer> read, AtomicLong waited, boolean keeps) {
         return ask(address + path, read, waited, keeps);
@@ -214,6 +214,7 @@ final class Asker {
                         synchronized (this) {
                             underway.remove(url, mine);
                             if (!keeps) kept.remove(url);
+                            else if (kept.size() > MOST_KEPT) kept.remove(kept.keySet().iterator().next());
                         }
                         finish(mine.answer, answer, error);
                     });
@@ -346,7 +347,6 @@ final class Asker {
         kept.remove(url);
         if (rules.toLowerCase().contains("no-store") || (tag == null && fresh <= 0)) return answer;
         kept.put(url, new Kept(answer, tag, from + fresh * 1000));
-        if (kept.size() > MOST_KEPT) kept.remove(kept.keySet().iterator().next());
         return answer;
     }
 

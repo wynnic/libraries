@@ -114,6 +114,15 @@ class ClientTest(unittest.TestCase):
         api.guilds.get("1")
         self.assertEqual(len(self.server.came), 102)
 
+    def test_a_picture_of_a_player_is_not_kept_and_pushes_out_nothing(self) -> None:
+        picture = {"headers": KEPT, "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"}
+        api = self.client(*[A_GUILD | {"headers": KEPT}] * 100, picture, key="platform_secret_only-for-this-test")
+        for guild in range(1, 101):
+            api.guilds.get(str(guild))
+        api.player_pictures.get("one")
+        api.guilds.get("1")
+        self.assertEqual(len(self.server.came), 101)
+
     def test_a_time_can_be_a_datetime(self) -> None:
         api = self.client(*[{"body": {"data": [], "next": None}}] * 2)
         time_there = datetime(2026, 12, 25, 20, tzinfo=timezone(timedelta(hours=2)))

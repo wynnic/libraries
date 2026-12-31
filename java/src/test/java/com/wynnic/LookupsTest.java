@@ -25,6 +25,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,8 @@ class LookupsTest {
     private static final String KEY = "platform_public_only-for-these-cases";
     private static final String GUILD = "0dd24dcc-370c-4e27-a1b4-2dfa92e76667";
     private static final String PLAYER = "7d2f4c1e-0b6a-4f0e-9c55-1a2b3c4d5e6f";
+    private static final StandIn.Answer PICTURE = new StandIn.Answer(200, Map.of("Cache-Control", "private, max-age=120"), null, null,
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC", null, null);
 
     @TempDir
     Path folder;
@@ -69,6 +72,26 @@ class LookupsTest {
         try (var files = Files.list(folder)) {
             assertEquals(0, files.count());
         }
+    }
+
+    @Test
+    void aPictureOfAPlayerIsNotWrittenToDiskEither() throws IOException {
+        server.always(PICTURE);
+        new Client(new Settings().apiAddress(server.api).key(KEY).folder(folder)).playerPictures().get(PLAYER).join();
+        try (var files = Files.list(folder)) {
+            assertEquals(0, files.count());
+        }
+    }
+
+    @Test
+    void aPictureOfAPlayerIsNotKeptAndPushesOutNothing() {
+        var guild = StandIn.answer(200, Map.of("Cache-Control", "max-age=300"), "{\"data\":{}}");
+        server.expect(IntStream.rangeClosed(1, 101).mapToObj((number) -> new StandIn.Request(null, "", null, null, null, number <= 100 ? guild : PICTURE)).toList());
+        var api = clientHere();
+        for (var number = 1; number <= 100; number++) api.guilds().get("" + number).join();
+        api.playerPictures().get(PLAYER).join();
+        api.guilds().get("1").join();
+        assertEquals(101, server.came.size());
     }
 
     @Test

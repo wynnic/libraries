@@ -97,6 +97,7 @@ export class Client {
   readonly guildColors: GuildColors
   readonly sharedItems: SharedItems
   readonly itemPictures: ItemPictures
+  readonly playerPictures: PlayerPictures
   readonly adverts: Adverts
   readonly months: Months
   readonly files: Files
@@ -105,7 +106,7 @@ export class Client {
   constructor(settings: Settings = {}, shared = sharedOf(settings), signal?: AbortSignal) {
     this.#shared = shared
     this.#signal = signal
-    const stoppable = (get: Get): Get => (path, query, read, call = { seconds: 0 }) => get(path, query, read, Object.assign(call, { signal }))
+    const stoppable = (get: Get): Get => (path, query, read, call = { seconds: 0 }, keeps) => get(path, query, read, Object.assign(call, { signal }), keeps)
     const [get, withKey] = [stoppable(shared.get), stoppable(shared.withKey)]
     this.territories = new Territories(get)
     this.guilds = new Guilds(get, withKey)
@@ -117,6 +118,7 @@ export class Client {
     this.guildColors = new GuildColors(get)
     this.sharedItems = new SharedItems(get)
     this.itemPictures = new ItemPictures(get)
+    this.playerPictures = new PlayerPictures(withKey)
     this.adverts = new Adverts(get, withKey)
     this.months = new Months(get, stoppable(shared.data))
     this.files = new Files(shared.files, signal)
@@ -349,6 +351,23 @@ class ItemPictures {
   /** Each caller gets bytes of its own, so that a change doesn't reach the kept ones. */
   async #picture(path: string, query: Query): Promise<Uint8Array<ArrayBuffer>> {
     return (await this.#get(path, query, pngOf)).slice()
+  }
+}
+
+/** Pictures that the API draws of players. They have the rules for data about players: see the API's `/rules#players`. */
+class PlayerPictures {
+  readonly #get: Get
+  constructor(withKey: Get) { this.#get = withKey }
+
+  /**
+   * A picture of one player now, as the bytes of a PNG: their skin, ranks, guild, totals, raids and highest characters. Needs a key.
+   * The library doesn't keep it, so each call asks for a new one. Give it a description for people who can't see it, from `players.get` and `players.characters`.
+   * The art in it belongs to Wynncraft, and our licence doesn't cover it.
+   */
+  async get(uuid: string): Promise<Uint8Array<ArrayBuffer>> {
+    const shared = await this.#get(`/player-pictures/v1/${encodeURIComponent(uuid)}`, {}, pngOf, undefined, false)
+    // Calls at the same time share one answer, and each gets bytes of its own.
+    return shared.slice()
   }
 }
 

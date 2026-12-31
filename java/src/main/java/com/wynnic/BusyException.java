@@ -4,7 +4,7 @@ import java.net.URI;
 
 /**
  * Our API is full or can't be reached, so a lookup has no answer now. Wait, or let your program ask Wynncraft at {@link #address}: this library never does.
- * Only lookups fail with it: {@link Guilds#members} and everything in {@link Players}. A refused key or an unknown player is an {@link ApiException} there too.
+ * Only lookups fail with it: {@link Guilds#members}, {@link PlayerPictures#get} and everything in {@link Players}. A refused key or an unknown player is an {@link ApiException} there too.
  * The cause is the {@link ApiException} or {@link NoAnswerException} behind it.
  */
 public final class BusyException extends RuntimeException {
@@ -37,7 +37,7 @@ public final class BusyException extends RuntimeException {
         return seconds;
     }
 
-    /** Where Wynncraft answers the same question, in a form of its own. It has the name or UUID that you asked for, so don't log it. Never send your key there. */
+    /** Where Wynncraft answers the same question, in a form of its own. For a picture, it has what is in it, but no picture. It has the name or UUID that you asked for, so don't log it. Never send your key there. */
     public URI address() {
         return address;
     }

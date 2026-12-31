@@ -102,6 +102,7 @@ class Client:
         self.guild_colors = GuildColors(api)
         self.shared_items = SharedItems(api)
         self.item_pictures = ItemPictures(api)
+        self.player_pictures = PlayerPictures(with_key)
         self.adverts = Adverts(api, with_key)
         # The files of a month never change, and their address has no limit. The key is only for the API.
         self.months = Months(api, Api(asker(), data_address))
@@ -281,6 +282,18 @@ class ItemPictures(_Subject):
         else:
             raise ValueError("An advert needs an item or a sharedItem")
         return self._api.get(path, {"item": shared, "design": "advert", **look}, _png)
+
+
+class PlayerPictures(_Subject):
+    """Pictures that the API draws of players. They have the rules for data about players: see the API's `/rules#players`."""
+
+    def get(self, uuid: str) -> bytes:
+        """
+        A picture of one player now, as the bytes of a PNG: their skin, ranks, guild, totals, raids and highest characters. Needs a key.
+        The library doesn't keep it, so each call asks for a new one. Give it a description for people who can't see it, from `players.get` and `players.characters`.
+        The art in it belongs to Wynncraft, and our licence doesn't cover it.
+        """
+        return self._api.get(f"/player-pictures/v1/{_part(uuid)}", read=_png, keeps=False)
 
 
 class Adverts(_SomeWithKey):

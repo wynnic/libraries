@@ -1,0 +1,67 @@
+{
+  "about": "At the limit, and when too many pictures are being drawn, it waits as long as the API says and asks again.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases",
+    "longestWait": 5
+  },
+  "requests": [
+    {
+      "path": "/player-pictures/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "answer": {
+        "status": 429,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store",
+          "Retry-After": "1"
+        },
+        "body": {
+          "type": "/errors#too-many-requests",
+          "title": "Example",
+          "status": 429,
+          "detail": "Too many new players from your project.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    },
+    {
+      "path": "/player-pictures/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "answer": {
+        "status": 503,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store",
+          "Retry-After": "1"
+        },
+        "body": {
+          "type": "/errors#pictures-busy",
+          "title": "Example",
+          "status": 503,
+          "detail": "Too many pictures are being drawn. Try again in 5 seconds.",
+          "requestId": "only-for-this-case"
+        }
+      },
+      "after": 1
+    },
+    {
+      "path": "/player-pictures/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "private, max-age=120",
+          "ETag": "\"one\""
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      },
+      "after": 1
+    }
+  ],
+  "calls": [
+    {
+      "call": "playerPictures.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    }
+  ]
+}

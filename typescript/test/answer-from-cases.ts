@@ -13,6 +13,7 @@ globalThis.fetch = async (input) => {
   const { pathname, searchParams } = new URL(`${input}`)
   const request = requests.find(({ path, query = {} }) => path === pathname && isDeepStrictEqual(query, Object.fromEntries(searchParams)))
   if (!request) throw new Error(`No case has ${input}`)
-  const { status = 200, body, text } = request.answer
+  const { status = 200, body, text, base64 } = request.answer
+  if (base64 !== undefined) return new Response(Buffer.from(base64, 'base64'), { status })
   return text === undefined ? Response.json(body, { status }) : new Response(text, { status })
 }

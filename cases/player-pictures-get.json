@@ -1,0 +1,80 @@
+{
+  "about": "The picture of a player comes as the bytes that the API sent. It isn't kept, in memory or on the disk, so each call asks for a new one.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases",
+    "folder": true
+  },
+  "requests": [
+    {
+      "path": "/player-pictures/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "headers": {
+        "Authorization": "Bearer platform_secret_only-for-these-cases",
+        "If-None-Match": null
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "private, max-age=120",
+          "ETag": "\"one\""
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/player-pictures/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "headers": {
+        "Authorization": "Bearer platform_secret_only-for-these-cases",
+        "If-None-Match": null
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "private, max-age=120",
+          "ETag": "\"one\""
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    },
+    {
+      "path": "/player-pictures/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "headers": {
+        "Authorization": "Bearer platform_secret_only-for-these-cases",
+        "If-None-Match": null
+      },
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "private, max-age=120",
+          "ETag": "\"one\""
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "playerPictures.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "call": "playerPictures.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    },
+    {
+      "restart": true
+    },
+    {
+      "call": "playerPictures.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+    }
+  ]
+}

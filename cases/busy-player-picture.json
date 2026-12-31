@@ -1,0 +1,145 @@
+{
+  "about": "A picture of a player is a lookup too: when we are full or something else answers, it is busy, and says where Wynncraft has what is in it.",
+  "notIn": {
+    "python": "Only Java has the answer \"busy\", for mods on the computers of players.",
+    "typescript": "Only Java has the answer \"busy\", for mods on the computers of players."
+  },
+  "client": {
+    "key": "platform_public_only-for-these-cases",
+    "longestWait": 0
+  },
+  "requests": [
+    {
+      "path": "/player-pictures/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "answer": {
+        "status": 429,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store",
+          "Retry-After": "600"
+        },
+        "body": {
+          "type": "/errors#too-many-requests",
+          "title": "Example",
+          "status": 429,
+          "detail": "Too many new players from your project.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    },
+    {
+      "path": "/player-pictures/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "answer": {
+        "status": 503,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store",
+          "Retry-After": "5"
+        },
+        "body": {
+          "type": "/errors#pictures-busy",
+          "title": "Example",
+          "status": 503,
+          "detail": "Too many pictures are being drawn. Try again in 5 seconds.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    },
+    {
+      "path": "/player-pictures/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "answer": {
+        "status": 503,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store",
+          "Retry-After": "20"
+        },
+        "body": {
+          "type": "/errors#lookups-used-up",
+          "title": "Example",
+          "status": 503,
+          "detail": "We have used up our own requests to Wynncraft. Wait for the number of seconds in Retry-After.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    },
+    {
+      "path": "/player-pictures/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "answer": {
+        "headers": {
+          "Content-Type": "text/html",
+          "Cache-Control": "private, max-age=300"
+        },
+        "text": "<h1>Welcome to our Wi-Fi</h1>"
+      }
+    },
+    {
+      "path": "/player-pictures/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "answer": {
+        "body": {}
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "playerPictures.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "fails": {
+        "error": "busy",
+        "seconds": 600,
+        "address": "https://api.wynncraft.com/v3/player/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d?fullResult"
+      },
+      "within": 0.9
+    },
+    {
+      "call": "playerPictures.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "fails": {
+        "error": "busy",
+        "seconds": 5,
+        "address": "https://api.wynncraft.com/v3/player/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d?fullResult"
+      },
+      "within": 0.9
+    },
+    {
+      "call": "playerPictures.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "fails": {
+        "error": "busy",
+        "seconds": 20,
+        "address": "https://api.wynncraft.com/v3/player/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d?fullResult"
+      },
+      "within": 0.9
+    },
+    {
+      "call": "playerPictures.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "fails": {
+        "error": "busy",
+        "seconds": null,
+        "address": "https://api.wynncraft.com/v3/player/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d?fullResult"
+      },
+      "within": 0.9
+    },
+    {
+      "call": "playerPictures.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "fails": {
+        "error": "busy",
+        "seconds": null,
+        "address": "https://api.wynncraft.com/v3/player/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d?fullResult"
+      },
+      "within": 0.9
+    }
+  ]
+}

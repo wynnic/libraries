@@ -9,11 +9,11 @@ import java.util.function.LongFunction;
  * Everything the library can ask, grouped by subject. Make one and use it everywhere.
  *
  * <p>No call holds up your thread. It gives a {@link CompletableFuture} that fails with an {@link ApiException} or a
- * {@link NoAnswerException}, and for a lookup of players or members also with a {@link BusyException}.
+ * {@link NoAnswerException}, and for players, their pictures and members also with a {@link BusyException}.
  * What needs a key fails with an {@link IllegalStateException} when there is none, and sends nothing. What you add to it usually runs on another thread, so go back to your own before you touch the game.
  * If you cancel it, the request can still go on.
  *
- * <p>Answers are kept as long as the API says, and everybody who asks gets the same objects. Don't change a list that you get.
+ * <p>Answers are kept as long as the API says, except pictures of players, which aren't kept. Everybody who asks gets the same objects. Don't change a list that you get.
  *
  * <p>Only a loop from {@link Territories#follow} has to be closed, and nothing here keeps your program running.
  */
@@ -28,6 +28,7 @@ public final class Client {
     private final GuildColors guildColors;
     private final SharedItems sharedItems;
     private final ItemPictures itemPictures;
+    private final PlayerPictures playerPictures;
     private final Adverts adverts;
     private final Months months;
     private final DataFiles files;
@@ -58,6 +59,7 @@ public final class Client {
         guildColors = new GuildColors(asker);
         sharedItems = new SharedItems(asker);
         itemPictures = new ItemPictures(asker);
+        playerPictures = new PlayerPictures(asker);
         adverts = new Adverts(asker);
         months = new Months(asker, data);
         files = new DataFiles(data, new Folder(settings.folder), clock);
@@ -101,6 +103,10 @@ public final class Client {
 
     public ItemPictures itemPictures() {
         return itemPictures;
+    }
+
+    public PlayerPictures playerPictures() {
+        return playerPictures;
     }
 
     public Adverts adverts() {

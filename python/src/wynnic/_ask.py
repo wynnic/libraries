@@ -64,7 +64,7 @@ class Asker:
         self._lock = Lock()
 
     def ask(self, url: str, read: Callable[[bytes], Answer], waited: Waited | None = None, keeps: bool = True) -> Answer:
-        """If `read` throws, the answer is not kept. `keeps=False` leaves it out of memory here, for a caller that keeps it itself."""
+        """If `read` throws, the answer is not kept. `keeps=False` leaves it out of memory here, for a caller that keeps it itself or an answer that nobody may keep."""
         waited = waited or Waited()
 
         def work() -> Any:
@@ -72,8 +72,11 @@ class Asker:
             if before and time.time() < before.until:
                 return before.answer
             answer = self._ask_until_answered(url, read, before, waited)
-            if not keeps:
-                self._forget(url)
+            with self._lock:
+                if not keeps:
+                    self._kept.pop(url, None)
+                elif len(self._kept) > MOST_KEPT:
+                    del self._kept[next(iter(self._kept))]
             return answer
 
         answer = self._shared.once(url, work, waited)
@@ -131,8 +134,6 @@ class Asker:
         if "no-store" not in rules.lower() and (tag or fresh > 0):
             with self._lock:
                 self._kept[url] = _Kept(answer, tag, begun + fresh)
-                if len(self._kept) > MOST_KEPT:
-                    del self._kept[next(iter(self._kept))]
         return answer
 
     def _forget(self, url: str) -> None:
@@ -147,8 +148,8 @@ class Api:
         self._asker = asker
         self._base = address.removesuffix("/")
 
-    def get(self, path: str, query: Query | None = None, read: Callable[[bytes], Any] = json.loads, waited: Waited | None = None) -> Any:
-        """Reads JSON unless `read` says otherwise."""
+    def get(self, path: str, query: Query | None = None, read: Callable[[bytes], Any] = json.loads, waited: Waited | None = None, keeps: bool = True) -> Any:
+        """Reads JSON unless `read` says otherwise. `keeps` is as for `ask`."""
         # Half a character becomes a question mark, as in Java. Python's own error would show the text.
         asked = urlencode({name: _text(value) for name, value in (query or {}).items() if value is not None}, errors="replace")
         url = f"{self._base}{path}?{asked}" if asked else self._base + path
@@ -159,13 +160,13 @@ class Api:
             except Exception as cause:
                 raise NoAnswerError(f"We can't read the answer from {urlsplit(url).netloc}") from cause
 
-        return self._asker.ask(url, read_or_fail, waited)
+        return self._asker.ask(url, read_or_fail, waited, keeps)
 
 
 class WithoutKey(Api):
     """For what needs a key, when there is none. It fails here, so that nothing is sent."""
 
-    def get(self, path: str, query: Query | None = None, read: Callable[[bytes], Any] = json.loads, waited: Waited | None = None) -> Any:
+    def get(self, path: str, query: Query | None = None, read: Callable[[bytes], Any] = json.loads, waited: Waited | None = None, keeps: bool = True) -> Any:
         raise ValueError("This needs a key of your project: Client(key=...). Create one in the developer panel, in your project's Data tab.")
 
 

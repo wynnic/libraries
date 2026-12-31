@@ -23,7 +23,7 @@ export type Call = {
   /** Until when its answer is given from memory, once it has one that is kept. */
   keptUntil?: number
 }
-/** `keeps: false` leaves the answer out of memory here, for a caller that keeps it itself. */
+/** `keeps: false` leaves the answer out of memory here, for a caller that keeps it itself or an answer that nobody may keep. */
 export type Ask = <Answer>(url: string, read: Read<Answer>, call?: Call, keeps?: boolean) => Promise<Answer>
 
 type Kept = { answer: unknown; tag: string | null; until: number }
@@ -114,7 +114,11 @@ export function asker(headers: Record<string, string>, { longestWait = 60, timeo
     const asking = underway.get(url)
     if (asking && !asking.isStopped) return asking
     const mine: Underway<unknown> = new Underway((call) => askUntilAnswered(url, read, call, before)
-      .then((answer) => (keeps || kept.delete(url), answer))
+      .then((answer) => {
+        if (!keeps) kept.delete(url)
+        else if (kept.size > MOST_KEPT) kept.delete(kept.keys().next().value!)
+        return answer
+      })
       .finally(() => { if (underway.get(url) === mine) underway.delete(url) }), call)
     underway.set(url, mine)
     return mine
@@ -172,7 +176,6 @@ export function asker(headers: Record<string, string>, { longestWait = 60, timeo
     kept.delete(url)
     if (/no-store/i.test(rules) || (!tag && maxAge <= age)) return answer
     kept.set(url, { answer, tag, until: from + (maxAge - age) * 1000 })
-    if (kept.size > MOST_KEPT) kept.delete(kept.keys().next().value!)
     return answer
   }
 }

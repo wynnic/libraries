@@ -17,7 +17,7 @@ class Example {
 Ragni: Aequitas
 ```
 
-Only players and members of guilds need a key. Make one `Client` and use it everywhere. It keeps answers in memory for as long as the API says, so you can call it as often as you like, and everybody who asks gets the same object: don't change a list that you get. It tries again up to two times after a lost connection, and new fields and values in the API cause no error. [What a new version can change](https://github.com/wynnic/libraries/blob/main/COMPATIBILITY.md) is written down. Data from Wynnpool and Wynntils comes with a `source`: whom to credit, and the licence.
+Only players, their pictures and members of guilds need a key. Make one `Client` and use it everywhere. It keeps answers in memory for as long as the API says, so you can call it as often as you like, and everybody who asks gets the same object: don't change a list that you get. It tries again up to two times after a lost connection, and new fields and values in the API cause no error. [What a new version can change](https://github.com/wynnic/libraries/blob/main/COMPATIBILITY.md) is written down. Data from Wynnpool and Wynntils comes with a `source`: whom to credit, and the licence.
 
 ## Add it
 
@@ -25,9 +25,9 @@ These lines are for `build.gradle`. Take those for your kind of program. Those f
 ```groovy
 repositories { mavenCentral() }
 dependencies {
-    include(implementation("com.wynnic:wynnic:0.1.4"))   // a mod for Fabric
-    jarJar(implementation("com.wynnic:wynnic:0.1.4"))    // a mod for NeoForge
-    implementation("com.wynnic:wynnic:0.1.4")            // a plain program
+    include(implementation("com.wynnic:wynnic:0.1.5"))   // a mod for Fabric
+    jarJar(implementation("com.wynnic:wynnic:0.1.5"))    // a mod for NeoForge
+    implementation("com.wynnic:wynnic:0.1.5")            // a plain program
     implementation("com.google.code.gson:gson:2.15.0")   // and this too, because the game isn't there to bring it
 }
 ```
@@ -50,11 +50,11 @@ class MyMod {
 }
 ```
 
-**When our API is full or can't be reached, a call for players or members is "busy".** `BusyException.in(error)` finds that wherever you are in a chain of calls, and gives null for any other error. The ordinary error is its cause. It has `seconds()`, null if nobody knows, and `address()`, where Wynncraft answers the same in a form of its own. The library never asks there. If your mod does, name `api.wynncraft.com` on its page, send no key, and keep to Wynncraft's own limits. A refused key or an unknown player is an ordinary error.
+**When our API is full or can't be reached, a call for players, their pictures or members is "busy".** `BusyException.in(error)` finds that wherever you are in a chain of calls, and gives null for any other error. The ordinary error is its cause. It has `seconds()`, null if nobody knows, and `address()`, where Wynncraft answers the same in a form of its own. For a picture, it has what is in it, but no picture. The library never asks there. If your mod does, name `api.wynncraft.com` on its page, send no key, and keep to Wynncraft's own limits. A refused key or an unknown player is an ordinary error.
 
-**A mod that others download gets a public key,** because everybody who has the mod can read it. **Never put a secret key in it:** that one is only for your own server. An owner of your project creates keys, and first accepts the rules for data about players. Without a key, these calls fail before anything is sent. What a player hides is null, and `hides` says so: don't show it as zero. These answers are never written to disk.
+**A mod that others download gets a public key,** because everybody who has the mod can read it. **Never put a secret key in it:** that one is only for your own server. An owner of your project creates keys, and first accepts the rules for data about players. Without a key, these calls fail before anything is sent. What a player hides is null, and `hides` says so: don't show it as zero. These answers are never written to disk. `API.playerPictures().get("3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d")` gives a picture of the made-up player with that UUID. The library doesn't keep it, so each call asks for a new one: hold on to the bytes while you show them.
 
-Mod sites want to know what a mod sends. Put this on your page, with your own reason. Leave out the second address if you read no data files or months. If you look up players or members, add that it sends their UUID or name, or that of the guild. If you read shared items or ask for pictures of them, add that it sends those:
+Mod sites want to know what a mod sends. Put this on your page, with your own reason. Leave out the second address if you read no data files or months. If you look up players or members, or ask for pictures of players, add that it sends their UUID or name, or that of the guild. If you read shared items or ask for pictures of them, add that it sends those:
 > This mod contacts api.wynnic.com and data.wynnic.com to show who holds each territory. It sends what it asks for and the name and version of the mod, but not who you are. Like every server, they see your IP address.
 
 ## Methods
@@ -67,8 +67,8 @@ Mod sites want to know what a mod sends. Put this on your page, with your own re
 | `worlds().now()`, `worlds().hours(new HourSearch()…)`, `worlds().runs(world)` | Worlds with their age and players. In pages: players in each hour, and when each world was seen | `/worlds/v1`, and `/hours` or `/runs` after it |
 | `worldEvents().all()`, `annihilation().next()`, `weights().all()`, `guildColors().all()`, `sharedItems().read(characters)` | World events, Prelude to Annihilation, how much each bonus counts, colours of guilds, and an item that a player shared from Wynntils. For that, send only its characters, never the whole message | `/world-events/v1`, `/annihilation/v1`, `/weights/v1`, `/guild-colors/v1`, `/shared-items/v1` |
 | `itemPictures().shared(characters, design)`, `itemPictures().plain(kind, id, design)`, `itemPictures().advert(advert)` | A PNG as `byte[]`: a shared item, one of the game by its kind and ID, or an advert. `design`, if you give one: `card`, `bars` or `strip` | `/item-pictures/v1/shared`, `/item-pictures/v1/{kind}/{id}` |
-| `adverts().now()`, `adverts().nowWithPlayers()` | What players sell and look for now. In pages. With a secret key also who | `/adverts/v2`, and `/with-players` after it |
-| `adverts().all()`, `adverts().withPlayers()` | The old version, with only the adverts for one item that have a price and aren't reserved. **It stops working on 2027-03-31** | `/adverts/v1`, and `/with-players` after it |
+| `playerPictures().get(uuid)` | With a key: a PNG as `byte[]` of a player now, with their skin, ranks, guild, totals, raids and highest characters. The art in it belongs to Wynncraft, and our licence doesn't cover it | `/player-pictures/v1/{uuid}` |
+| `adverts().now()`, `adverts().nowWithPlayers()`, `adverts().all()`, `adverts().withPlayers()` | What players sell and look for now. In pages. With a secret key also who. `all` and `withPlayers` are the old version, with only the adverts for one item that have a price and aren't reserved. **`all` and `withPlayers` stop working on 2027-03-31** | `/adverts/v2`, `/adverts/v1`, and `/with-players` after them |
 | `months().all()`, `months().file("2026-12", 1, "changes.csv.gz")` | Finished months, and one file as text, unpacked and checked | `/months/v1` |
 | `files().gear()`, `files().tools()`, `files().ingredients()`, `files().materials()`, `files().recipes()`, `files().sets()`, `files().tomes()`, `files().charms()`, `files().majorIds()`, `files().bonuses()`, `files().attackSpeeds()`, `files().history()`, `files().historyBeforeWynn2()`, `files().abilities()`, `files().archetypes()`, `files().aspects()` | Whole data files with full types, such as `List<Data.Gear>` | data: `/items/v1/`, and `/abilities/v1/` for the last three |
 | `files().markers()`, `files().gatheringNodes()`, `files().worldEvents()`, `files().timeTrials()`, `files().camps()`, `files().raids()`, `files().territories()`, `files().mountFood()`, `files().mountColours()`, `files().shinyStats()`, `files().seaskipperDestinations()` | The same. The last four are from Wynntils | data: `/map/v1/`, and `/wynntils/v1/` for the last four |

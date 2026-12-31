@@ -1,6 +1,6 @@
 [project]
 name = "wynnic"
-version = "0.1.4"
+version = "0.1.5"
 description = "Territories, guilds, worlds and more of Wynncraft, now and in the past. Wynnic is an unofficial community project. It isn't made or run by Wynncraft."
 readme = "README.md"
 license = "MIT"

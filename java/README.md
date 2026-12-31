@@ -25,9 +25,9 @@ These lines are for `build.gradle`. Take those for your kind of program. Those f
 ```groovy
 repositories { mavenCentral() }
 dependencies {
-    include(implementation("com.wynnic:wynnic:0.1.4"))   // a mod for Fabric
-    jarJar(implementation("com.wynnic:wynnic:0.1.4"))    // a mod for NeoForge
-    implementation("com.wynnic:wynnic:0.1.4")            // a plain program
+    include(implementation("com.wynnic:wynnic:0.1.5"))   // a mod for Fabric
+    jarJar(implementation("com.wynnic:wynnic:0.1.5"))    // a mod for NeoForge
+    implementation("com.wynnic:wynnic:0.1.5")            // a plain program
     implementation("com.google.code.gson:gson:2.15.0")   // and this too, because the game isn't there to bring it
 }
 ```

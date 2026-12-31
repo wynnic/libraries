@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.1.6 - 2026-12-31
 
 - `playerPictures.get` gives a picture of a player as the bytes of a PNG. It has their skin, ranks, guild, totals, raids and highest characters. [The API's docs](https://api.wynnic.com/docs#tag/players) show one of a made-up player.
 - It needs a key that can look up players, and has the same rules and limits. The library doesn't keep the picture in memory or on the disk, so each call asks for a new one.

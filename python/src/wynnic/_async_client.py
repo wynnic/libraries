@@ -167,6 +167,18 @@ class ItemPictures(Subject[_client.ItemPictures]):
         return await self._background.run(lambda: self._plain.advert(advert))
 
 
+class PlayerPictures(Subject[_client.PlayerPictures]):
+    """Pictures that the API draws of players. They have the rules for data about players: see the API's `/rules#players`."""
+
+    async def get(self, uuid: str) -> bytes:
+        """
+        One player as Wynncraft shows them right now, as the bytes of a PNG: their skin, ranks, guild, totals, raids and highest characters. Needs a key.
+        The library doesn't keep it, so each call asks for a new one. Give it a description for people who can't see it, from `players.get` and `players.characters`.
+        The art in it belongs to Wynncraft, and our licence doesn't cover it.
+        """
+        return await self._background.run(lambda: self._plain.get(uuid))
+
+
 class Adverts(Subject[_client.Adverts]):
     def now(self, *, limit: int | None = None, after: str | None = None) -> AsyncPages[live.AdvertV2, live.AdvertV2Page]:
         """
@@ -380,6 +392,7 @@ class AsyncClient(Closes):
         self.guild_colors = GuildColors(self._background, plain.guild_colors)
         self.shared_items = SharedItems(self._background, plain.shared_items)
         self.item_pictures = ItemPictures(self._background, plain.item_pictures)
+        self.player_pictures = PlayerPictures(self._background, plain.player_pictures)
         self.adverts = Adverts(self._background, plain.adverts)
         self.months = Months(self._background, plain.months)
         self.files = Files(self._background, plain.files)

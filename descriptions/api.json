@@ -6249,6 +6249,350 @@
         }
       }
     },
+    "/player-pictures/v1/{uuid}": {
+      "get": {
+        "operationId": "drawPlayer",
+        "summary": "A picture of a player",
+        "description": "Get a PNG of a player as Wynncraft shows them right now, to show in a chat or on a page. This one is made up:\n\n![A picture of ExamplePlayer: their skin on the yellow of the rank CHAMPION, and beside it their guild, what they have done, each raid and their highest characters](/assets/pictures/player.png)\n\nIt has their name, their ranks and their guild, their total level, the hours that they played and the year in which they joined. Below that are their quests, dungeons, wars, chests, world events, caves and lootrun camps, all raids and each of the five, and their guild raids. At the end is the highest character of up to four classes. It is 1100 px wide, and as high as it needs to be. The side has the colour of the rank that they bought.\n\n**It doesn't say whether they are online,** because a picture in a chat stays as it is. `/players/v1/{uuid}` has that.\n\n**Hidden is not zero.** If a player hides their stats or characters at Wynncraft, the picture says so. After the number of characters it says \"shown\" when the player may have more in the game mode Hunted. It says \"Unknown\" where Wynncraft gives no number.\n\n**Give the picture a description** for people who can't see it. `/players/v1/{uuid}` and `/players/v1/{uuid}/characters` have what is in it. Say that guild raids are those with every guild, and that world events, caves and lootrun camps count different ones. Don't add raids and guild raids up, because we don't know whether Wynncraft counts guild raids in both.\n\nIt needs a key in the header `Authorization`, so the address doesn't work as the source of an image on a web page. Everyone has one of Minecraft's own skins.\n\n**The art in it belongs to Wynncraft**, such as the icons and the letters of the name, and the skins to Mojang. Our licence doesn't cover it.\n\n**This is data about players,** so an owner of your project has to accept [the rules](/rules#players) first: show it, but don't collect it. If something is hidden, say that it is hidden. The MIT licence doesn't cover it. An answer that somebody asked for in a chat may stay there.\n\n**Limits.** With a secret key, your project can look up 20 new players a minute and 300 an hour. With a public key, each IP address can look up 10 new players a minute and 60 an hour. New are those that nobody has asked us for in the last 2 minutes. All the others only count as a request. The player, their characters and their picture count as one. We don't store or log the picture. If we can't answer, [ask Wynncraft directly](/docs#description/when-to-ask-wynncraft-directly): `https://api.wynncraft.com/v3/player/{uuid}?fullResult` has what is in it, but no picture.\n\n**This needs an API key, secret or public,** of a project that can read `players`.\n\nAnswers may be cached for up to 120 seconds.",
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uuid",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              },
+              "ETag": {
+                "required": true,
+                "description": "Send it as `If-None-Match` next time.",
+                "schema": {
+                  "type": "string",
+                  "description": "Send it as `If-None-Match` next time."
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "description": "For how many seconds you may keep this answer, in `max-age`. With `no-cache`, ask again each time.",
+                "schema": {
+                  "type": "string",
+                  "description": "For how many seconds you may keep this answer, in `max-age`. With `no-cache`, ask again each time."
+                }
+              }
+            },
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What you asked for isn't possible, or has a parameter that we don't know. `detail` says why.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "There is no key, or we don't accept it.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "How to send a key.",
+                "schema": {
+                  "type": "string",
+                  "description": "How to send a key."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Your project can't read this dataset, or an owner hasn't accepted [our rules](/rules#players) for data about players.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such player on Wynncraft, or they asked us to leave them out. Our answer is the same for both.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests or new players from your project or your IP address, or too many keys from your IP address.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds to wait."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "It's a problem on our side.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Wynncraft doesn't answer and we have no copy from the last 10 minutes, or we have used up our own requests to it. `Retry-After` then says how long to wait. [What to do](/errors#lookups-used-up). Or too many pictures are being drawn: wait for the seconds in `Retry-After`. Or: We can't check keys right now. Data that needs no key still works.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds to wait."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/adverts/v2": {
       "get": {
         "operationId": "listAdvertsV2",

@@ -126,6 +126,7 @@ class LookupsTest {
         assertDescribed("/players/v1", "{name}", "exampleplayer", api.players().find("ExamplePlayer"));
         assertDescribed("/players/v1/{uuid}", "{uuid}", PLAYER, api.players().get(PLAYER.toUpperCase()));
         assertDescribed("/players/v1/{uuid}/characters", "{uuid}", PLAYER, api.players().characters(PLAYER.toUpperCase()));
+        assertDescribed("/player-pictures/v1/{uuid}", "{uuid}", PLAYER, api.playerPictures().get(PLAYER.toUpperCase()));
     }
 
     private static void assertDescribed(String path, String gap, String value, CompletableFuture<?> lookup) throws IOException {

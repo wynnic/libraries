@@ -1,0 +1,76 @@
+{
+  "about": "Both say at once how long to wait if that is longer than the library waits. The limit is a limit, and the full queue an ordinary error.",
+  "notIn": {
+    "java": "In Java both are \"busy\", as busy-player-picture.json shows."
+  },
+  "client": {
+    "key": "platform_secret_only-for-these-cases",
+    "longestWait": 0
+  },
+  "requests": [
+    {
+      "path": "/player-pictures/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "answer": {
+        "status": 429,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store",
+          "Retry-After": "600"
+        },
+        "body": {
+          "type": "/errors#too-many-requests",
+          "title": "Example",
+          "status": 429,
+          "detail": "Too many new players from your project.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    },
+    {
+      "path": "/player-pictures/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "answer": {
+        "status": 503,
+        "headers": {
+          "Content-Type": "application/problem+json",
+          "Cache-Control": "no-store",
+          "Retry-After": "5"
+        },
+        "body": {
+          "type": "/errors#pictures-busy",
+          "title": "Example",
+          "status": 503,
+          "detail": "Too many pictures are being drawn. Try again in 5 seconds.",
+          "requestId": "only-for-this-case"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "playerPictures.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "fails": {
+        "error": "limit",
+        "type": "/errors#too-many-requests",
+        "status": 429,
+        "seconds": 600
+      },
+      "within": 0.9
+    },
+    {
+      "call": "playerPictures.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "fails": {
+        "error": "api",
+        "type": "/errors#pictures-busy",
+        "status": 503,
+        "seconds": 5
+      },
+      "within": 0.9
+    }
+  ]
+}

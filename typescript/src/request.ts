@@ -16,14 +16,14 @@ export type Settings = Sending & {
 }
 
 export type Query = Record<string, string | number | boolean | Date | undefined>
-/** Reads JSON unless `read` says otherwise. If `read` throws, the answer is not kept. */
-export type Get = <Answer>(path: string, query?: Query, read?: (body: ArrayBuffer) => Answer | Promise<Answer>, call?: Call) => Promise<Answer>
+/** Reads JSON unless `read` says otherwise. If `read` throws, the answer is not kept, and with `keeps: false` it never is. */
+export type Get = <Answer>(path: string, query?: Query, read?: (body: ArrayBuffer) => Answer | Promise<Answer>, call?: Call, keeps?: boolean) => Promise<Answer>
 
 export function requests({ key, program, apiAddress = API_ADDRESS, ...sending }: Settings): Get {
   const ask = asker(headersFor(key, program), sending)
   const base = apiAddress.replace(/\/$/, '')
 
-  return async <Answer>(path: string, query: Query = {}, read: (body: ArrayBuffer) => Answer | Promise<Answer> = json, call?: Call) => {
+  return async <Answer>(path: string, query: Query = {}, read: (body: ArrayBuffer) => Answer | Promise<Answer> = json, call?: Call, keeps?: boolean) => {
     const url = new URL(base + path)
     for (const [name, value] of Object.entries(query)) {
       if (value !== undefined) url.searchParams.set(name, value instanceof Date ? value.toISOString() : `${value}`)
@@ -34,7 +34,7 @@ export function requests({ key, program, apiAddress = API_ADDRESS, ...sending }:
       } catch (cause) {
         throw new NoAnswerError(`We can't read the answer from ${url.host}`, { cause })
       }
-    }, call)
+    }, call, keeps)
   }
 }
 

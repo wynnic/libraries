@@ -29,6 +29,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 /** Asks one address, keeps answers, waits and tries again. Nothing here holds up the thread that calls it. */
@@ -141,7 +142,11 @@ final class Asker {
 
     /** Like `get`, for a picture. Each caller gets bytes of its own, so that a change doesn't reach the kept ones. */
     CompletableFuture<byte[]> picture(String path, String... query) {
-        return own(this.<byte[]>ask(url(path, query), Bytes::png, new AtomicLong(), true).thenApply(byte[]::clone));
+        return picture(url(path, query), true);
+    }
+
+    private CompletableFuture<byte[]> picture(String url, boolean keeps) {
+        return own(this.<byte[]>ask(url, Bytes::png, new AtomicLong(), keeps).thenApply(byte[]::clone));
     }
 
     private String url(String path, String... query) {
@@ -157,14 +162,27 @@ final class Asker {
 
     /** Like `get`, for what needs a key. Without one it fails here, so that nothing is sent. */
     <Whole, Part> CompletableFuture<Part> getWithKey(String path, Class<Whole> type, Function<Whole, Part> part, String... query) {
+        return withKey(() -> get(path, type, part, query));
+    }
+
+    private <Answer> CompletableFuture<Answer> withKey(Supplier<CompletableFuture<Answer>> call) {
         if (key == null) return CompletableFuture.failedFuture(new IllegalStateException("This needs a key of your project: new Settings().key(...). Create one in the developer panel, in your project's Data tab."));
-        return get(path, type, part, query);
+        return call.get();
     }
 
     /** Like `getWithKey`, for what Wynncraft can answer too. `atWynncraft` is where: we only pass it on. */
     <Whole, Part> CompletableFuture<Part> lookUp(String atWynncraft, String path, Class<Whole> type, Function<Whole, Part> part, String... query) {
-        var result = new CompletableFuture<Part>();
-        getWithKey(path, type, part, query).whenComplete((answer, error) -> finish(result, answer, BusyException.orSame(error, atWynncraft)));
+        return orBusy(getWithKey(path, type, part, query), atWynncraft);
+    }
+
+    /** Like `lookUp`, for a picture. It isn't kept here. */
+    CompletableFuture<byte[]> lookUpPicture(String atWynncraft, String path) {
+        return orBusy(withKey(() -> picture(url(path), false)), atWynncraft);
+    }
+
+    private static <Answer> CompletableFuture<Answer> orBusy(CompletableFuture<Answer> call, String atWynncraft) {
+        var result = new CompletableFuture<Answer>();
+        call.whenComplete((answer, error) -> finish(result, answer, BusyException.orSame(error, atWynncraft)));
         return result;
     }
 

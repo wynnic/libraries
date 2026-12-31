@@ -28,6 +28,7 @@ public final class Client {
     private final GuildColors guildColors;
     private final SharedItems sharedItems;
     private final ItemPictures itemPictures;
+    private final PlayerPictures playerPictures;
     private final Adverts adverts;
     private final Months months;
     private final DataFiles files;
@@ -58,6 +59,7 @@ public final class Client {
         guildColors = new GuildColors(asker);
         sharedItems = new SharedItems(asker);
         itemPictures = new ItemPictures(asker);
+        playerPictures = new PlayerPictures(asker);
         adverts = new Adverts(asker);
         months = new Months(asker, data);
         files = new DataFiles(data, new Folder(settings.folder), clock);
@@ -101,6 +103,10 @@ public final class Client {
 
     public ItemPictures itemPictures() {
         return itemPictures;
+    }
+
+    public PlayerPictures playerPictures() {
+        return playerPictures;
     }
 
     public Adverts adverts() {

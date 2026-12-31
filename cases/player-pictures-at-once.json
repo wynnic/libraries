@@ -1,0 +1,38 @@
+{
+  "about": "Calls for the picture of one player at the same time share one request.",
+  "client": {
+    "key": "platform_secret_only-for-these-cases"
+  },
+  "requests": [
+    {
+      "path": "/player-pictures/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "answer": {
+        "headers": {
+          "Content-Type": "image/png",
+          "Cache-Control": "private, max-age=120",
+          "ETag": "\"one\""
+        },
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC",
+        "delay": 0.5
+      }
+    }
+  ],
+  "calls": [
+    [
+      {
+        "call": "playerPictures.get",
+        "with": [
+          "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+        ],
+        "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      },
+      {
+        "call": "playerPictures.get",
+        "with": [
+          "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+        ],
+        "gives": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP438AAAAQBAYDFKhhdAAAAAElFTkSuQmCC"
+      }
+    ]
+  ]
+}

@@ -84,6 +84,7 @@ class CasesTest {
                     ? api.itemPictures().plain(with.get(0).getAsString(), with.get(1).getAsString(), with.get(2).getAsString())
                     : api.itemPictures().plain(with.get(0).getAsString(), with.get(1).getAsString())),
             Map.entry("itemPictures.advert", (api, with) -> draw(api.itemPictures(), with.get(0).getAsJsonObject())),
+            Map.entry("playerPictures.get", (api, with) -> api.playerPictures().get(with.get(0).getAsString())),
             Map.entry("adverts.now", (api, with) -> inPages(api.adverts().now(), optionsAt(0, with))),
             Map.entry("adverts.nowWithPlayers", (api, with) -> inPages(api.adverts().nowWithPlayers(), optionsAt(0, with))),
             Map.entry("adverts.all", (api, with) -> inPages(api.adverts().all(), optionsAt(0, with))),

@@ -1,0 +1,47 @@
+{
+  "about": "An answer that isn't a PNG is no answer from the API.",
+  "notIn": {
+    "java": "In Java this is \"busy\", as busy-player-picture.json shows."
+  },
+  "client": {
+    "key": "platform_secret_only-for-these-cases"
+  },
+  "requests": [
+    {
+      "path": "/player-pictures/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "answer": {
+        "headers": {
+          "Content-Type": "text/html",
+          "Cache-Control": "private, max-age=300"
+        },
+        "text": "<h1>Welcome to our Wi-Fi</h1>"
+      }
+    },
+    {
+      "path": "/player-pictures/v1/3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d",
+      "answer": {
+        "body": {}
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "playerPictures.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "fails": {
+        "error": "no-answer"
+      }
+    },
+    {
+      "call": "playerPictures.get",
+      "with": [
+        "3c4a5b6d-1e2f-4a3b-8c9d-0e1f2a3b4c5d"
+      ],
+      "fails": {
+        "error": "no-answer"
+      }
+    }
+  ]
+}

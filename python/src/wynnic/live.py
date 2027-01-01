@@ -292,7 +292,7 @@ class PlayerTotals(TypedDict):
     dungeons: int | None
     """Dungeons completed."""
     raids: RaidCounts | None
-    """Raids completed, alone or in any group. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."""
+    """Raids completed, alone or in any group. Guild raids are in here too, so take away `raidsWithAnyGuild` for those without. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."""
     raidsWithAnyGuild: RaidCounts | None
     """Guild raids completed, with every guild that they were ever in. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."""
     worldEvents: int | None
@@ -560,7 +560,7 @@ class MemberTotals(TypedDict):
     dungeons: int | None
     """Dungeons completed."""
     raids: RaidCounts | None
-    """Raids completed, alone or in any group. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."""
+    """Raids completed, alone or in any group. Guild raids are in here too, so take away `raidsWithAnyGuild` for those without. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."""
     raidsWithAnyGuild: RaidCounts | None
     """Guild raids completed, with every guild that they were ever in. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."""
     worldEvents: int | None

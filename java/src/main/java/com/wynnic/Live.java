@@ -625,7 +625,7 @@ public final class Live {
      * @param wars Wars that they fought in, with every guild that they were ever in. The newest ones can be missing until they leave the server. Can be null.
      * @param quests Quests completed. Can be null.
      * @param dungeons Dungeons completed. Can be null.
-     * @param raids Raids completed, alone or in any group. {@code total} can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists.
+     * @param raids Raids completed, alone or in any group. Guild raids are in here too, so take away {@code raidsWithAnyGuild} for those without. {@code total} can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists.
      * @param raidsWithAnyGuild Guild raids completed, with every guild that they were ever in. {@code total} can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists.
      * @param worldEvents Different world events completed, added up over all characters. Doing the same one again with a character doesn't count. Can be null.
      * @param lootruns Lootrun camps finished at least once, added up over all characters. It isn't how many lootruns they did: doing the same camp again with a character doesn't count. Can be null.
@@ -721,7 +721,7 @@ public final class Live {
      * @param wars Wars that they fought in, with every guild that they were ever in. The newest ones can be missing until they leave the server. Can be null.
      * @param quests Quests completed. Can be null.
      * @param dungeons Dungeons completed. Can be null.
-     * @param raids Raids completed, alone or in any group. {@code total} can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists.
+     * @param raids Raids completed, alone or in any group. Guild raids are in here too, so take away {@code raidsWithAnyGuild} for those without. {@code total} can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists.
      * @param raidsWithAnyGuild Guild raids completed, with every guild that they were ever in. {@code total} can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists.
      * @param worldEvents Different world events completed, added up over all characters. Doing the same one again with a character doesn't count. Can be null.
      * @param lootruns Lootrun camps finished at least once, added up over all characters. It isn't how many lootruns they did: doing the same camp again with a character doesn't count. Can be null.

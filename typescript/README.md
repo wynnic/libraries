@@ -23,9 +23,9 @@ Open data needs no key. Make one client and use it everywhere. It keeps answers 
 
 | Method | What you get | Address |
 |---|---|---|
-| `territories.now()` | Who holds each territory | `/territories/v1` |
-| `territories.at(time)` | Who held each one at a moment | `/territories/v1?at=` |
+| `territories.now()`, `territories.at(time)` | Who holds each territory now, or held it at a moment, with its treasury, defences and resources | `/territories/v1`, `/territories/v1?at=` |
 | `territories.changes({ from, to, territory, guild })` | Captures, newest first. In pages | `/territories/v1/changes` |
+| `territories.states(name, { from, to })` | Treasury, defences and resources of one territory over time, newest first. In pages | `/territories/v1/states` |
 | `territories.follow(place, { territory, guild })`, `territories.changesSince(place, { territory, guild })` | Each new capture in a loop without an end, or one page of what came after a place | `/territories/v1/changes?since=` |
 | `guilds.find({ prefix, name })`, `guilds.get(uuid)` | A list, because several guilds can fit. One guild with its earlier names | `/guilds/v1`, `/guilds/v1/{uuid}` |
 | `guilds.days(uuid)`, `guilds.onDay(day)` | Its totals for each day, in pages. The totals of all guilds on one day | `/guilds/v1/{uuid}/days`, `/guilds/v1/days/{day}` |

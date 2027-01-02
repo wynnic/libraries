@@ -22,8 +22,14 @@ export type Territory = {
   acquiredAt: string | null
   /** False when the time is the one at which we noticed, because Wynncraft gave none we could use. */
   exact: boolean | null
-  /** Whether it is the headquarters of `guild` now. Null when we don't know, and always null for a past moment. */
+  /** Whether it is the headquarters of `guild`. Null when we don't know. */
   headquarters: boolean | null
+  /** Wynncraft's own rating of its treasury. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know. */
+  treasury: string | null
+  /** Wynncraft's own rating of its defences. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know. */
+  defences: string | null
+  /** What it makes and has in store. Wynncraft shows this with a delay, so that nobody has an unfair advantage. Null when we don't know. */
+  resources: Array<TerritoryResource> | null
   location: TerritoryLocation
   /** The territories it is connected to. */
   links: Array<string>
@@ -37,6 +43,17 @@ export type GuildOnMap = {
   prefix: string
   /** The guild's colour on the map of Wynntils as it is now, also when you ask for a past moment. Null when nobody chose one, when we can't tell whether somebody did or which guild is meant, and when our copy of the list is too old. Credit Wynntils if you use it. `/guild-colors/v1` says more. */
   color: string | null
+}
+
+export type TerritoryResource = {
+  /** `EMERALD`, `ORE`, `WOOD`, `FISH` or `CROP`, and new ones can appear. */
+  type: string
+  /** How much it makes in an hour, with the upgrades of its guild. 0 for what it does not make. What it makes without upgrades is in `territories.json` of our data files. */
+  perHour: number
+  /** How much is in store. Null when we don't know. */
+  stored: number | null
+  /** The most that fits in. */
+  limit: number
 }
 
 /** Two opposite corners, in block coordinates. Either one can be the larger. */
@@ -102,6 +119,29 @@ export type Guild = {
 export type Period = {
   startedAt: string
   endedAt: string
+}
+
+export type TerritoryStatePage = {
+  data: Array<TerritoryState>
+  /** Send this as `after` to get the next page. Null on the last one. */
+  next: string | null
+  /** The times within the period you asked for in which we read the list at least once a minute. Anything outside these times was not recorded. This can have more gaps than `recorded` in `/territories/v1/changes`, because these values change much faster. */
+  recorded: Array<Period>
+  /** When our recording began. There is nothing from before then. Null when nothing has been recorded yet. */
+  recordingStartedAt: string | null
+}
+
+export type TerritoryState = {
+  /** The time of Wynncraft's list that said this. It goes for the time until the next entry, or until the end of the period in `recorded`. */
+  at: string
+  /** Whether it was the headquarters of the guild that held it. Null when we don't know. */
+  headquarters: boolean | null
+  /** Wynncraft's own rating of its treasury. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know. */
+  treasury: string | null
+  /** Wynncraft's own rating of its defences. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know. */
+  defences: string | null
+  /** What it makes and has in store. Wynncraft shows this with a delay, so that nobody has an unfair advantage. Null when we don't know. */
+  resources: Array<TerritoryResource> | null
 }
 
 export type GuildList = {

@@ -3,7 +3,7 @@ package com.wynnic;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Pictures that the API draws of items, as the bytes of a PNG. {@code design} is {@code card}, {@code bars} or {@code strip}, and a Card without one.
+ * Pictures that the API draws of items, as the bytes of a PNG. {@code design} is {@code card}, {@code bars} or {@code strip}, and Bars without one.
  * The art in a picture belongs to Wynncraft, and our licence doesn't cover it.
  */
 public final class ItemPictures {

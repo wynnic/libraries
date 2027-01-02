@@ -23,9 +23,9 @@ Open data needs no key. Answers are dictionaries that look like the JSON in the 
 
 | Method | What you get | Address |
 |---|---|---|
-| `territories.now()` | Who holds each territory | `/territories/v1` |
-| `territories.at(time)` | Who held each one at a moment | `/territories/v1?at=` |
+| `territories.now()`, `territories.at(time)` | Who holds each territory now, or held it at a moment, with its treasury, defences and resources | `/territories/v1`, `/territories/v1?at=` |
 | `territories.changes(from_=, to=, territory=, guild=)` | Captures, newest first. In pages | `/territories/v1/changes` |
+| `territories.states(name, from_=, to=)` | Treasury, defences and resources of one territory over time, newest first. In pages | `/territories/v1/states` |
 | `territories.changes_since(place, territory=, guild=)` | One page of what came after a place | `/territories/v1/changes?since=` |
 | `guilds.find(prefix=, name=)` | A list, because several guilds can fit | `/guilds/v1` |
 | `guilds.get(uuid)` | One guild with its earlier names | `/guilds/v1/{uuid}` |

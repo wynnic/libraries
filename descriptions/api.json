@@ -5,7 +5,7 @@
       "get": {
         "operationId": "getTerritories",
         "summary": "The map, now or at a past moment",
-        "description": "Every territory with the guild that holds it. For the map now, we read Wynncraft's list every 10 seconds, and that list can be 10 seconds old. With caching, a capture shows up here within about 40 seconds.\n\n`headquarters` is only known for the map now, because we don't record when a guild moves it.\n\nWe leave out treasury, resources and defences. They are in [Wynncraft's own list](https://api.wynncraft.com/v3/guild/list/territory). How strong the defences were when a territory was taken is in `/territories/v1/changes`, as `previousDefences`.\n\n`guild.color` is from the map of [Wynntils](https://wynntils.com). You may use it if you credit Wynntils. It is not under the MIT licence.\n\nAnswers may be cached for 10 seconds.",
+        "description": "Every territory with the guild that holds it. For the map now, we read Wynncraft's list every 10 seconds, and that list can be 10 seconds old. With caching, a capture shows up here within about 40 seconds.\n\n`headquarters`, `treasury`, `defences` and `resources` are what Wynncraft's list says. For a past moment, we know them since 2 January 2027. In the seconds between a capture and the next list, they are null. `/territories/v1/states` has their history for one territory.\n\n`guild.color` is from the map of [Wynntils](https://wynntils.com). You may use it if you credit Wynntils. It is not under the MIT licence.\n\nAnswers may be cached for 10 seconds.",
         "parameters": [
           {
             "in": "query",
@@ -427,6 +427,295 @@
           },
           "404": {
             "description": "We don't know this territory or guild.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from your IP address.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds to wait."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "It's a problem on our side.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/territories/v1/states": {
+      "get": {
+        "operationId": "listTerritoryStates",
+        "summary": "Treasury, defences and resources over time",
+        "description": "What Wynncraft's list said about one territory, newest first: whether it was a headquarters, its treasury and defences, and what it made and had in store. Recorded since 2 January 2027. Nobody can look it up for older times, because Wynncraft only gives the values of this moment.\n\n- We read the list every 10 seconds. Wynncraft renews what is in store about once a minute, so there are about 1,440 entries in a day.\n- There is an entry for each time something in the list was new. That can be at another territory, so two entries can be the same. In an entry with only null, Wynncraft's list didn't have the territory, or we couldn't read what it said.\n- The first entry in your period can be later than its start. For the values at the start, ask for the map of that moment, `/territories/v1?at=…`. That is also the way to get all territories at once.\n- Who held it is in `/territories/v1/changes`.\n\nAnswers may be cached for 10 seconds.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "territory",
+            "schema": {
+              "type": "string",
+              "description": "The territory, by its exact name."
+            },
+            "required": true,
+            "description": "The territory, by its exact name."
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Only entries at this time or later.",
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Only entries at this time or later."
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "Only entries before this time.",
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Only entries before this time."
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 100,
+              "description": "The most entries to send.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "description": "The most entries to send."
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "description": "Where the last page ended: its `next`.",
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Where the last page ended: its `next`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              },
+              "ETag": {
+                "required": true,
+                "description": "Send it as `If-None-Match` next time.",
+                "schema": {
+                  "type": "string",
+                  "description": "Send it as `If-None-Match` next time."
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "description": "For how many seconds you may keep this answer, in `max-age`. With `no-cache`, ask again each time.",
+                "schema": {
+                  "type": "string",
+                  "description": "For how many seconds you may keep this answer, in `max-age`. With `no-cache`, ask again each time."
+                }
+              },
+              "Age": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many seconds old this copy already is, when it comes from a cache between us. Take them off `max-age`."
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TerritoryStatePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What you asked for isn't possible. `detail` says why.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "We don't know this territory.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -7857,11 +8146,35 @@
             "description": "False when the time is the one at which we noticed, because Wynncraft gave none we could use."
           },
           "headquarters": {
-            "description": "Whether it is the headquarters of `guild` now. Null when we don't know, and always null for a past moment.",
+            "description": "Whether it is the headquarters of `guild`. Null when we don't know.",
             "type": [
               "boolean",
               "null"
             ]
+          },
+          "treasury": {
+            "description": "Wynncraft's own rating of its treasury. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "defences": {
+            "description": "Wynncraft's own rating of its defences. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resources": {
+            "description": "What it makes and has in store. Wynncraft shows this with a delay, so that nobody has an unfair advantage. Null when we don't know.",
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TerritoryResource"
+            }
           },
           "location": {
             "$ref": "#/components/schemas/TerritoryLocation"
@@ -7881,6 +8194,9 @@
           "acquiredAt",
           "exact",
           "headquarters",
+          "treasury",
+          "defences",
+          "resources",
           "location",
           "links"
         ]
@@ -7913,6 +8229,39 @@
           "name",
           "prefix",
           "color"
+        ]
+      },
+      "TerritoryResource": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "`EMERALD`, `ORE`, `WOOD`, `FISH` or `CROP`, and new ones can appear."
+          },
+          "perHour": {
+            "type": "integer",
+            "description": "How much it makes in an hour, with the upgrades of its guild. 0 for what it does not make. What it makes without upgrades is in `territories.json` of our data files.",
+            "format": "int64"
+          },
+          "stored": {
+            "description": "How much is in store. Null when we don't know.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "The most that fits in.",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "type",
+          "perHour",
+          "stored",
+          "limit"
         ]
       },
       "TerritoryLocation": {
@@ -8127,6 +8476,93 @@
         "required": [
           "startedAt",
           "endedAt"
+        ]
+      },
+      "TerritoryStatePage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TerritoryState"
+            }
+          },
+          "next": {
+            "description": "Send this as `after` to get the next page. Null on the last one.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recorded": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Period"
+            },
+            "description": "The times within the period you asked for in which we read the list at least once a minute. Anything outside these times was not recorded. This can have more gaps than `recorded` in `/territories/v1/changes`, because these values change much faster."
+          },
+          "recordingStartedAt": {
+            "description": "When our recording began. There is nothing from before then. Null when nothing has been recorded yet.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "data",
+          "next",
+          "recorded",
+          "recordingStartedAt"
+        ]
+      },
+      "TerritoryState": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The time of Wynncraft's list that said this. It goes for the time until the next entry, or until the end of the period in `recorded`."
+          },
+          "headquarters": {
+            "description": "Whether it was the headquarters of the guild that held it. Null when we don't know.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "treasury": {
+            "description": "Wynncraft's own rating of its treasury. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "defences": {
+            "description": "Wynncraft's own rating of its defences. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resources": {
+            "description": "What it makes and has in store. Wynncraft shows this with a delay, so that nobody has an unfair advantage. Null when we don't know.",
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TerritoryResource"
+            }
+          }
+        },
+        "required": [
+          "at",
+          "headquarters",
+          "treasury",
+          "defences",
+          "resources"
         ]
       },
       "GuildList": {

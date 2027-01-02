@@ -36,6 +36,22 @@ class Territories(Subject[_client.Territories]):
         """
         return AsyncPages(self._background, self._plain.changes(from_=from_, to=to, territory=territory, guild=guild, limit=limit, after=after))
 
+    def states(
+        self,
+        territory: str,
+        *,
+        from_: datetime | str | None = None,
+        to: datetime | str | None = None,
+        limit: int | None = None,
+        after: str | None = None,
+    ) -> AsyncPages[live.TerritoryState, live.TerritoryStatePage]:
+        """
+        What Wynncraft's list said about one territory, newest first: whether it was a headquarters, its treasury and defences, and what it made and had in store. Recorded since 2 January 2027.
+        `territory` is its exact name. A day has about 1,440 entries, so ask for a time or a limit. Each page also says which times were `recorded`.
+        `limit` is the most results to get in all, and `after` goes on after a page with that `next`.
+        """
+        return AsyncPages(self._background, self._plain.states(territory, from_=from_, to=to, limit=limit, after=after))
+
     def changes_since(self, place: str, *, territory: str | None = None, guild: str | None = None, limit: int | None = None) -> AsyncChangesSince:
         """
         One page of what came after a place, oldest first. Its `next` is your new place: save it, and go on from there whenever you like.
@@ -147,7 +163,7 @@ class SharedItems(Subject[_client.SharedItems]):
 
 class ItemPictures(Subject[_client.ItemPictures]):
     """
-    Pictures that the API draws of items, as the bytes of a PNG. `design` is `card`, `bars` or `strip`, and a Card without one.
+    Pictures that the API draws of items, as the bytes of a PNG. `design` is `card`, `bars` or `strip`, and Bars without one.
     The art in a picture belongs to Wynncraft, and our licence doesn't cover it.
     """
 

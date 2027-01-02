@@ -1,5 +1,12 @@
 # Changes
 
+## Unreleased
+
+- New fields from the API: `treasury`, `defences` and `resources` of a territory. Each resource has how much the territory makes in an hour, how much is in store and how much fits in. They are null for times before 2 January 2027.
+- `territories.states` gives these values of one territory over time, newest first and in pages. A day has about 1,440 entries, so give it a time or a limit.
+- `headquarters` of a territory is known for past moments too, since 2 January 2027.
+- The API now draws Bars when you ask for a picture of an item without a `design`. Give `card` to get the Card as before.
+
 ## 0.1.6 - 2026-12-31
 
 - `playerPictures.get` gives a picture of a player as the bytes of a PNG. It has their skin, ranks, guild, totals, raids and highest characters. [The API's docs](https://api.wynnic.com/docs#tag/players) show one of a made-up player.

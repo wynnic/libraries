@@ -15,6 +15,17 @@ class GuildOnMap(TypedDict):
     """The guild's colour on the map of Wynntils as it is now, also when you ask for a past moment. Null when nobody chose one, when we can't tell whether somebody did or which guild is meant, and when our copy of the list is too old. Credit Wynntils if you use it. `/guild-colors/v1` says more."""
 
 
+class TerritoryResource(TypedDict):
+    type: str
+    """`EMERALD`, `ORE`, `WOOD`, `FISH` or `CROP`, and new ones can appear."""
+    perHour: int
+    """How much it makes in an hour, with the upgrades of its guild. 0 for what it does not make. What it makes without upgrades is in `territories.json` of our data files."""
+    stored: int | None
+    """How much is in store. Null when we don't know."""
+    limit: int
+    """The most that fits in."""
+
+
 class Corner(TypedDict):
     x: int
     z: int
@@ -43,6 +54,19 @@ class Guild(TypedDict):
 class Period(TypedDict):
     startedAt: str
     endedAt: str
+
+
+class TerritoryState(TypedDict):
+    at: str
+    """The time of Wynncraft's list that said this. It goes for the time until the next entry, or until the end of the period in `recorded`."""
+    headquarters: bool | None
+    """Whether it was the headquarters of the guild that held it. Null when we don't know."""
+    treasury: str | None
+    """Wynncraft's own rating of its treasury. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know."""
+    defences: str | None
+    """Wynncraft's own rating of its defences. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know."""
+    resources: list[TerritoryResource] | None
+    """What it makes and has in store. Wynncraft shows this with a delay, so that nobody has an unfair advantage. Null when we don't know."""
 
 
 class GuildDetails(TypedDict):
@@ -292,7 +316,7 @@ class PlayerTotals(TypedDict):
     dungeons: int | None
     """Dungeons completed."""
     raids: RaidCounts | None
-    """Raids completed, alone or in any group. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."""
+    """Raids completed, alone or in any group. Guild raids are in here too, so take away `raidsWithAnyGuild` for those without. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."""
     raidsWithAnyGuild: RaidCounts | None
     """Guild raids completed, with every guild that they were ever in. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."""
     worldEvents: int | None
@@ -395,6 +419,16 @@ class TerritoryChange(TypedDict):
     """Whether it was the headquarters of `previousGuild`, by the last list that still gave it to them. Null when we don't know: we had no list in the minute before, or weren't recording headquarters yet."""
     previousDefences: str | None
     """How strong its defences were while `previousGuild` held it: Wynncraft's own rating, by the last list that still gave it to them. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know: we had no list in the minute before, or weren't recording defences yet."""
+
+
+class TerritoryStatePage(TypedDict):
+    data: list[TerritoryState]
+    next: str | None
+    """Send this as `after` to get the next page. Null on the last one."""
+    recorded: list[Period]
+    """The times within the period you asked for in which we read the list at least once a minute. Anything outside these times was not recorded. This can have more gaps than `recorded` in `/territories/v1/changes`, because these values change much faster."""
+    recordingStartedAt: str | None
+    """When our recording began. There is nothing from before then. Null when nothing has been recorded yet."""
 
 
 class GuildList(TypedDict):
@@ -560,7 +594,7 @@ class MemberTotals(TypedDict):
     dungeons: int | None
     """Dungeons completed."""
     raids: RaidCounts | None
-    """Raids completed, alone or in any group. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."""
+    """Raids completed, alone or in any group. Guild raids are in here too, so take away `raidsWithAnyGuild` for those without. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."""
     raidsWithAnyGuild: RaidCounts | None
     """Guild raids completed, with every guild that they were ever in. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."""
     worldEvents: int | None
@@ -704,7 +738,13 @@ class Territory(TypedDict):
     exact: bool | None
     """False when the time is the one at which we noticed, because Wynncraft gave none we could use."""
     headquarters: bool | None
-    """Whether it is the headquarters of `guild` now. Null when we don't know, and always null for a past moment."""
+    """Whether it is the headquarters of `guild`. Null when we don't know."""
+    treasury: str | None
+    """Wynncraft's own rating of its treasury. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know."""
+    defences: str | None
+    """Wynncraft's own rating of its defences. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know."""
+    resources: list[TerritoryResource] | None
+    """What it makes and has in store. Wynncraft shows this with a delay, so that nobody has an unfair advantage. Null when we don't know."""
     location: TerritoryLocation
     links: list[str]
     """The territories it is connected to."""

@@ -31,7 +31,10 @@ public final class Live {
      * @param guildKnown False when we have no record of who held it at that moment.
      * @param acquiredAt When this guild took it. Null when we don't know.
      * @param exact False when the time is the one at which we noticed, because Wynncraft gave none we could use. Can be null.
-     * @param headquarters Whether it is the headquarters of {@code guild} now. Null when we don't know, and always null for a past moment.
+     * @param headquarters Whether it is the headquarters of {@code guild}. Null when we don't know.
+     * @param treasury Wynncraft's own rating of its treasury. It is {@code VERY_LOW}, {@code LOW}, {@code MEDIUM}, {@code HIGH} or {@code VERY_HIGH}, and new ones can appear. Null when we don't know.
+     * @param defences Wynncraft's own rating of its defences. It is {@code VERY_LOW}, {@code LOW}, {@code MEDIUM}, {@code HIGH} or {@code VERY_HIGH}, and new ones can appear. Null when we don't know.
+     * @param resources What it makes and has in store. Wynncraft shows this with a delay, so that nobody has an unfair advantage. Null when we don't know.
      * @param links The territories it is connected to.
      */
     public record Territory(
@@ -41,6 +44,9 @@ public final class Live {
             String acquiredAt,
             Boolean exact,
             Boolean headquarters,
+            String treasury,
+            String defences,
+            List<TerritoryResource> resources,
             TerritoryLocation location,
             List<String> links) {}
 
@@ -54,6 +60,18 @@ public final class Live {
             String name,
             String prefix,
             String color) {}
+
+    /**
+     * @param type {@code EMERALD}, {@code ORE}, {@code WOOD}, {@code FISH} or {@code CROP}, and new ones can appear.
+     * @param perHour How much it makes in an hour, with the upgrades of its guild. 0 for what it does not make. What it makes without upgrades is in {@code territories.json} of our data files.
+     * @param stored How much is in store. Null when we don't know.
+     * @param limit The most that fits in.
+     */
+    public record TerritoryResource(
+            String type,
+            long perHour,
+            Long stored,
+            long limit) {}
 
     /**
      * Two opposite corners, in block coordinates. Either one can be the larger.
@@ -122,6 +140,31 @@ public final class Live {
     public record Period(
             String startedAt,
             String endedAt) {}
+
+    /**
+     * @param next Send this as {@code after} to get the next page. Null on the last one.
+     * @param recorded The times within the period you asked for in which we read the list at least once a minute. Anything outside these times was not recorded. This can have more gaps than {@code recorded} in {@code /territories/v1/changes}, because these values change much faster.
+     * @param recordingStartedAt When our recording began. There is nothing from before then. Null when nothing has been recorded yet.
+     */
+    public record TerritoryStatePage(
+            List<TerritoryState> data,
+            String next,
+            List<Period> recorded,
+            String recordingStartedAt) {}
+
+    /**
+     * @param at The time of Wynncraft's list that said this. It goes for the time until the next entry, or until the end of the period in {@code recorded}.
+     * @param headquarters Whether it was the headquarters of the guild that held it. Null when we don't know.
+     * @param treasury Wynncraft's own rating of its treasury. It is {@code VERY_LOW}, {@code LOW}, {@code MEDIUM}, {@code HIGH} or {@code VERY_HIGH}, and new ones can appear. Null when we don't know.
+     * @param defences Wynncraft's own rating of its defences. It is {@code VERY_LOW}, {@code LOW}, {@code MEDIUM}, {@code HIGH} or {@code VERY_HIGH}, and new ones can appear. Null when we don't know.
+     * @param resources What it makes and has in store. Wynncraft shows this with a delay, so that nobody has an unfair advantage. Null when we don't know.
+     */
+    public record TerritoryState(
+            String at,
+            Boolean headquarters,
+            String treasury,
+            String defences,
+            List<TerritoryResource> resources) {}
 
     public record GuildList(
             List<GuildDetails> data) {}
@@ -625,7 +668,7 @@ public final class Live {
      * @param wars Wars that they fought in, with every guild that they were ever in. The newest ones can be missing until they leave the server. Can be null.
      * @param quests Quests completed. Can be null.
      * @param dungeons Dungeons completed. Can be null.
-     * @param raids Raids completed, alone or in any group. {@code total} can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists.
+     * @param raids Raids completed, alone or in any group. Guild raids are in here too, so take away {@code raidsWithAnyGuild} for those without. {@code total} can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists.
      * @param raidsWithAnyGuild Guild raids completed, with every guild that they were ever in. {@code total} can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists.
      * @param worldEvents Different world events completed, added up over all characters. Doing the same one again with a character doesn't count. Can be null.
      * @param lootruns Lootrun camps finished at least once, added up over all characters. It isn't how many lootruns they did: doing the same camp again with a character doesn't count. Can be null.
@@ -721,7 +764,7 @@ public final class Live {
      * @param wars Wars that they fought in, with every guild that they were ever in. The newest ones can be missing until they leave the server. Can be null.
      * @param quests Quests completed. Can be null.
      * @param dungeons Dungeons completed. Can be null.
-     * @param raids Raids completed, alone or in any group. {@code total} can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists.
+     * @param raids Raids completed, alone or in any group. Guild raids are in here too, so take away {@code raidsWithAnyGuild} for those without. {@code total} can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists.
      * @param raidsWithAnyGuild Guild raids completed, with every guild that they were ever in. {@code total} can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists.
      * @param worldEvents Different world events completed, added up over all characters. Doing the same one again with a character doesn't count. Can be null.
      * @param lootruns Lootrun camps finished at least once, added up over all characters. It isn't how many lootruns they did: doing the same camp again with a character doesn't count. Can be null.

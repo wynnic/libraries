@@ -5,7 +5,7 @@ import { Files, Store } from './files.ts'
 import type {
   Advert, AdvertPage, AdvertV2, AdvertV2Page, AdvertV2WithPlayer, AdvertV2WithPlayerPage, AdvertWithPlayer, AdvertWithPlayerPage, AllGuildsDay,
   AnnihilationAnswer, CharacterList, GuildAnswer, GuildColorList, GuildDay, GuildDayPage, GuildDetails, GuildList, GuildMemberList, GuildWithNames, Month, MonthList, Player, PlayerAnswer, PlayerList, SharedItem,
-  TerritoryChange, TerritoryChangePage, TerritoryMap, WeightList, WorldEventList, WorldHour, WorldHourPage, WorldList, WorldRun, WorldRunPage,
+  TerritoryChange, TerritoryChangePage, TerritoryMap, TerritoryState, TerritoryStatePage, WeightList, WorldEventList, WorldHour, WorldHourPage, WorldList, WorldRun, WorldRunPage,
 } from './live-types.ts'
 import { Pages, type Some } from './pages.ts'
 import { requests, type Get, type Query, type Settings } from './request.ts'
@@ -151,6 +151,14 @@ class Territories {
   /** Captures and losses, newest first. Each page also says which times were `recorded`. */
   changes(only: Period & Captures & Some = {}): Pages<TerritoryChange, TerritoryChangePage> {
     return new Pages(this.#get, '/territories/v1/changes', only)
+  }
+
+  /**
+   * What Wynncraft's list said about one territory, newest first: whether it was a headquarters, its treasury and defences, and what it made and had in store. Recorded since 2 January 2027.
+   * `territory` is its exact name. A day has about 1,440 entries, so ask for a time or a limit. Each page also says which times were `recorded`.
+   */
+  states(territory: string, only: Period & Some = {}): Pages<TerritoryState, TerritoryStatePage> {
+    return new Pages(this.#get, '/territories/v1/states', { ...only, territory })
   }
 
   /**
@@ -319,7 +327,7 @@ class SharedItems {
 }
 
 /**
- * Pictures that the API draws of items, as the bytes of a PNG. `design` is `card`, `bars` or `strip`, and a Card without one.
+ * Pictures that the API draws of items, as the bytes of a PNG. `design` is `card`, `bars` or `strip`, and Bars without one.
  * The art in a picture belongs to Wynncraft, and our licence doesn't cover it.
  */
 class ItemPictures {

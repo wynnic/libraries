@@ -25,9 +25,9 @@ These lines are for `build.gradle`. Take those for your kind of program. Those f
 ```groovy
 repositories { mavenCentral() }
 dependencies {
-    include(implementation("com.wynnic:wynnic:0.1.5"))   // a mod for Fabric
-    jarJar(implementation("com.wynnic:wynnic:0.1.5"))    // a mod for NeoForge
-    implementation("com.wynnic:wynnic:0.1.5")            // a plain program
+    include(implementation("com.wynnic:wynnic:0.1.6"))   // a mod for Fabric
+    jarJar(implementation("com.wynnic:wynnic:0.1.6"))    // a mod for NeoForge
+    implementation("com.wynnic:wynnic:0.1.6")            // a plain program
     implementation("com.google.code.gson:gson:2.15.0")   // and this too, because the game isn't there to bring it
 }
 ```
@@ -61,7 +61,7 @@ Mod sites want to know what a mod sends. Put this on your page, with your own re
 
 | Method | What you get | Address |
 |---|---|---|
-| `territories().now()`, `territories().at(time)`, `territories().changes(new ChangeSearch()…)`, `territories().changesSince(place)`, `territories().follow(place, each, failed)` | Who holds each territory, now or at a moment. Captures, newest first, in pages. One page of what came after a place. Each new capture, in a loop without an end | `/territories/v1`, `/territories/v1/changes` |
+| `territories().now()`, `territories().at(time)`, `territories().changes(new ChangeSearch()…)`, `territories().states(name, new StateSearch()…)`, `territories().changesSince(place)`, `territories().follow(place, each, failed)` | Who holds each territory, now or at a moment, with its treasury, defences and resources. Captures, newest first, in pages. Those three values of one territory over time, in pages. One page of what came after a place. Each new capture, in a loop without an end | `/territories/v1`, and `/changes` or `/states` after it |
 | `guilds().find(new GuildSearch()…)`, `guilds().get(uuid)`, `guilds().days(uuid)`, `guilds().onDay(day)` | A list, because several guilds can fit. One guild with its earlier names. Its totals for each day, in pages. The totals of all guilds on one day | `/guilds/v1`, `/guilds/v1/{uuid}`, `/guilds/v1/{uuid}/days`, `/guilds/v1/days/{day}` |
 | `guilds().members(uuid)`, `players().find(name)`, `players().get(uuid)`, `players().characters(uuid)` | With a key: a guild now, and its members. A list, because several players can have had a name. One player. Their characters | `/guilds/v1/{uuid}/members`, `/players/v1`, `/players/v1/{uuid}`, and `/characters` after it |
 | `worlds().now()`, `worlds().hours(new HourSearch()…)`, `worlds().runs(world)` | Worlds with their age and players. In pages: players in each hour, and when each world was seen | `/worlds/v1`, and `/hours` or `/runs` after it |

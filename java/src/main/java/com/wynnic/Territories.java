@@ -10,6 +10,8 @@ import java.util.function.LongFunction;
 public final class Territories {
     private static final Pages.Kind<Live.TerritoryChange, Live.TerritoryChangePage> CHANGES =
             new Pages.Kind<>(Live.TerritoryChangePage.class, Live.TerritoryChangePage::data, Live.TerritoryChangePage::next, 1000);
+    private static final Pages.Kind<Live.TerritoryState, Live.TerritoryStatePage> STATES =
+            new Pages.Kind<>(Live.TerritoryStatePage.class, Live.TerritoryStatePage::data, Live.TerritoryStatePage::next, 1000);
 
     private final Asker asker;
     private final LongFunction<CompletableFuture<Void>> pauses;
@@ -37,6 +39,19 @@ public final class Territories {
     public Pages<Live.TerritoryChange, Live.TerritoryChangePage> changes(ChangeSearch only) {
         return new Pages<>(asker, CHANGES, "/territories/v1/changes",
                 "from", Asker.time(only.from), "to", Asker.time(only.to), "territory", only.territory, "guild", only.guild);
+    }
+
+    /**
+     * What Wynncraft's list said about one territory, newest first: whether it was a headquarters, its treasury and defences, and what it made and had in store. Recorded since 2 January 2027.
+     * {@code territory} is its exact name. A day has about 1,440 entries, so ask for a time or a limit. Each page also says which times were {@code recorded}.
+     */
+    public Pages<Live.TerritoryState, Live.TerritoryStatePage> states(String territory) {
+        return states(territory, new StateSearch());
+    }
+
+    public Pages<Live.TerritoryState, Live.TerritoryStatePage> states(String territory, StateSearch only) {
+        return new Pages<>(asker, STATES, "/territories/v1/states",
+                "territory", Objects.requireNonNull(territory), "from", Asker.time(only.from), "to", Asker.time(only.to));
     }
 
     /**

@@ -146,6 +146,22 @@ class Territories(_Subject):
         """
         return Pages(self._api, "/territories/v1/changes", {"from": from_, "to": to, "territory": territory, "guild": guild}, limit, after)
 
+    def states(
+        self,
+        territory: str,
+        *,
+        from_: datetime | str | None = None,
+        to: datetime | str | None = None,
+        limit: int | None = None,
+        after: str | None = None,
+    ) -> Pages[live.TerritoryState, live.TerritoryStatePage]:
+        """
+        What Wynncraft's list said about one territory, newest first: whether it was a headquarters, its treasury and defences, and what it made and had in store. Recorded since 2 January 2027.
+        `territory` is its exact name. A day has about 1,440 entries, so ask for a time or a limit. Each page also says which times were `recorded`.
+        `limit` is the most results to get in all, and `after` goes on after a page with that `next`.
+        """
+        return Pages(self._api, "/territories/v1/states", {"territory": territory, "from": from_, "to": to}, limit, after)
+
     def changes_since(self, place: str, *, territory: str | None = None, guild: str | None = None, limit: int | None = None) -> ChangesSince:
         """
         One page of what came after a place, oldest first. Its `next` is your new place: save it, and go on from there whenever you like.
@@ -254,7 +270,7 @@ class SharedItems(_Subject):
 
 class ItemPictures(_Subject):
     """
-    Pictures that the API draws of items, as the bytes of a PNG. `design` is `card`, `bars` or `strip`, and a Card without one.
+    Pictures that the API draws of items, as the bytes of a PNG. `design` is `card`, `bars` or `strip`, and Bars without one.
     The art in a picture belongs to Wynncraft, and our licence doesn't cover it.
     """
 

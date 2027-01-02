@@ -59,6 +59,7 @@ class CasesTest {
             Map.entry("territories.now", (api, with) -> api.territories().now()),
             Map.entry("territories.at", (api, with) -> api.territories().at(Instant.parse(with.get(0).getAsString()))),
             Map.entry("territories.changes", (api, with) -> inPages(api.territories().changes(changesIn(optionsAt(0, with))), optionsAt(0, with))),
+            Map.entry("territories.states", (api, with) -> inPages(api.territories().states(with.get(0).getAsString(), statesIn(optionsAt(1, with))), optionsAt(1, with))),
             Map.entry("territories.changesSince", (api, with) -> api.territories().changesSince(with.get(0).getAsString(), sinceIn(optionsAt(1, with)))),
             Map.entry("territories.follow", (api, with) -> (Loop) (each, failed) -> api.territories().follow(with.get(0).getAsString(), sinceIn(optionsAt(1, with)), each, failed)),
             Map.entry("guilds.find", (api, with) -> api.guilds().find(searchIn(with.get(0).getAsJsonObject()))),
@@ -342,6 +343,14 @@ class CasesTest {
         if (by.has("to")) search.to(Instant.parse(by.get("to").getAsString()));
         if (by.has("territory")) search.territory(by.get("territory").getAsString());
         if (by.has("guild")) search.guild(by.get("guild").getAsString());
+        return search;
+    }
+
+    private static StateSearch statesIn(JsonObject by) {
+        allowOnly(by, "from", "to", "limit", "after");
+        var search = new StateSearch();
+        if (by.has("from")) search.from(Instant.parse(by.get("from").getAsString()));
+        if (by.has("to")) search.to(Instant.parse(by.get("to").getAsString()));
         return search;
     }
 

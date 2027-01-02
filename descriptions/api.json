@@ -5,7 +5,7 @@
       "get": {
         "operationId": "getTerritories",
         "summary": "The map, now or at a past moment",
-        "description": "Every territory with the guild that holds it. For the map now, we read Wynncraft's list every 10 seconds, and that list can be 10 seconds old. With caching, a capture shows up here within about 40 seconds.\n\n`headquarters` is only known for the map now, because we don't record when a guild moves it.\n\nWe leave out treasury, resources and defences. They are in [Wynncraft's own list](https://api.wynncraft.com/v3/guild/list/territory). How strong the defences were when a territory was taken is in `/territories/v1/changes`, as `previousDefences`.\n\n`guild.color` is from the map of [Wynntils](https://wynntils.com). You may use it if you credit Wynntils. It is not under the MIT licence.\n\nAnswers may be cached for 10 seconds.",
+        "description": "Every territory with the guild that holds it. For the map now, we read Wynncraft's list every 10 seconds, and that list can be 10 seconds old. With caching, a capture shows up here within about 40 seconds.\n\n`headquarters`, `treasury`, `defences` and `resources` are what Wynncraft's list says. For a past moment, we know them since 2 January 2027. In the seconds between a capture and the next list, they are null. `/territories/v1/states` has their history for one territory.\n\n`guild.color` is from the map of [Wynntils](https://wynntils.com). You may use it if you credit Wynntils. It is not under the MIT licence.\n\nAnswers may be cached for 10 seconds.",
         "parameters": [
           {
             "in": "query",
@@ -427,6 +427,295 @@
           },
           "404": {
             "description": "We don't know this territory or guild.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from your IP address.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "required": true,
+                "description": "How many requests a minute you can send.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "required": true,
+                "description": "How many you have left. They come back steadily.",
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "required": true,
+                "description": "Seconds until you have all of them again.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds to wait."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "It's a problem on our side.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/territories/v1/states": {
+      "get": {
+        "operationId": "listTerritoryStates",
+        "summary": "Treasury, defences and resources over time",
+        "description": "What Wynncraft's list said about one territory, newest first: whether it was a headquarters, its treasury and defences, and what it made and had in store. Recorded since 2 January 2027. Nobody can look it up for older times, because Wynncraft only gives the values of this moment.\n\n- We read the list every 10 seconds. Wynncraft renews what is in store about once a minute, so there are about 1,440 entries in a day.\n- There is an entry for each time something in the list was new. That can be at another territory, so two entries can be the same. In an entry with only null, Wynncraft's list didn't have the territory, or we couldn't read what it said.\n- The first entry in your period can be later than its start. For the values at the start, ask for the map of that moment, `/territories/v1?at=…`. That is also the way to get all territories at once.\n- Who held it is in `/territories/v1/changes`.\n\nAnswers may be cached for 10 seconds.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "territory",
+            "schema": {
+              "type": "string",
+              "description": "The territory, by its exact name."
+            },
+            "required": true,
+            "description": "The territory, by its exact name."
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "description": "Only entries at this time or later.",
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Only entries at this time or later."
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "description": "Only entries before this time.",
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Only entries before this time."
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 100,
+              "description": "The most entries to send.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "description": "The most entries to send."
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "schema": {
+              "description": "Where the last page ended: its `next`.",
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Where the last page ended: its `next`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              },
+              "ETag": {
+                "required": true,
+                "description": "Send it as `If-None-Match` next time.",
+                "schema": {
+                  "type": "string",
+                  "description": "Send it as `If-None-Match` next time."
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "description": "For how many seconds you may keep this answer, in `max-age`. With `no-cache`, ask again each time.",
+                "schema": {
+                  "type": "string",
+                  "description": "For how many seconds you may keep this answer, in `max-age`. With `no-cache`, ask again each time."
+                }
+              },
+              "Age": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many seconds old this copy already is, when it comes from a cache between us. Take them off `max-age`."
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TerritoryStatePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What you asked for isn't possible. `detail` says why.",
+            "headers": {
+              "X-Request-Id": {
+                "required": true,
+                "description": "An ID for this answer. When something fails on our side, our log has the same ID.",
+                "schema": {
+                  "type": "string",
+                  "description": "An ID for this answer. When something fails on our side, our log has the same ID."
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many requests a minute you can send."
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string",
+                  "description": "How many you have left. They come back steadily."
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string",
+                  "description": "Seconds until you have all of them again."
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "We don't know this territory.",
             "headers": {
               "X-Request-Id": {
                 "required": true,
@@ -3273,7 +3562,7 @@
       "get": {
         "operationId": "readSharedItem",
         "summary": "An item that someone shared from Wynntils",
-        "description": "Players with the mod [Wynntils](https://wynntils.com) can share an item in the chat. The mod writes it as a row of characters that look like empty boxes to everyone else. Send them here to get the item, with its rolls, powders and rerolls.\n\nSend only those characters, which go from U+F0000 to U+10FFFF. This pattern finds each item in a message:\n\n- JavaScript: `/[\\u{F0000}-\\u{10FFFF}]+/gu`\n- Python: `\"[\\U000F0000-\\U0010FFFF]+\"`\n- Java: `\"[\\\\x{F0000}-\\\\x{10FFFF}]+\"`\n\nThen encode them for the URL, with `encodeURIComponent` or what your language has for it. Never send the rest of the message: we don't need it, and it can be private. [Start here](/start#shared-items) has a whole program.\n\nWe read gear, tomes and charms, in all four versions of the format. We can't read crafted items and mounts. `item` leads to the same item in our item files, also when several items have the same name. We look for new item files every half hour, so an item from a new game update can be unknown for a while.\n\nOur API doesn't store or log the item, or who asked for it. The format is made by Wynntils. We aren't part of Wynntils, so ask us and not them if an answer is wrong.\n\nAnswers may be cached for 300 seconds.",
+        "description": "Players with the mod [Wynntils](https://wynntils.com) can share an item in the chat. The mod writes it as a row of characters that look like empty boxes to everyone else. Send them here to get the item, with its rolls, powders and rerolls.\n\nSend only those characters, which go from U+F0000 to U+10FFFF. This pattern finds each item in a message:\n\n- JavaScript: `/[\\u{F0000}-\\u{10FFFF}]+/gu`\n- Python: `\"[\\U000F0000-\\U0010FFFF]+\"`\n- Java: `\"[\\\\x{F0000}-\\\\x{10FFFF}]+\"`\n\nThen encode them for the URL, with `encodeURIComponent` or what your language has for it. Never send the rest of the message: we don't need it, and it can be private. [Start here](/start#shared-items) has a whole program.\n\nWe read gear, tomes and charms, in all four versions of the format. We can't read crafted items and mounts here, but [Item pictures](/docs#tag/item-pictures) draws both. `item` leads to the same item in our item files, also when several items have the same name. We look for new item files every half hour, so an item from a new game update can be unknown for a while.\n\nOur API doesn't store or log the item, or who asked for it. The format is made by Wynntils. We aren't part of Wynntils, so ask us and not them if an answer is wrong.\n\nAnswers may be cached for 300 seconds.",
         "parameters": [
           {
             "in": "query",
@@ -3588,23 +3877,23 @@
       "get": {
         "operationId": "drawSharedItem",
         "summary": "A picture of an item that someone shared from Wynntils",
-        "description": "Send the same characters as to [Shared items](/docs#tag/shared-items), and get a PNG with the item, its rolls, powders and rerolls. It is 1100 px wide, and as high as the item needs, except a Strip and an advert, which are always 176 px high. It reads gear, tomes and charms, and refuses everything else with the same errors as Shared items.\n\nThere are four designs, and `design` picks one. Here they are with Signal Flare and made-up rolls:\n\n**`card`**, for one item. You get it without `design`.\n\n![A Card of Signal Flare: the item on the colour of its rarity, and beside it the average roll and a ring for each roll](/assets/pictures/card.png)\n\n**`bars`**, with a bar for each roll and the skill points that the item needs.\n\n![Bars of Signal Flare: the average roll, each roll on its own bar, and the skill points that it needs](/assets/pictures/bars.png)\n\n**`strip`**, one low line for a chat with many items. It doesn't name the bonuses.\n\n![A Strip of Signal Flare: its name, a small bar for each roll and the average roll](/assets/pictures/strip.png)\n\n**`advert`**, a low line with the price, for an item that somebody sells or looks for.\n\n![An advert for Signal Flare: its name, its rolls, and at the end \"Selling for 12le 32eb or best offer\"](/assets/pictures/advert.png)\n\n**An advert needs more than the item.** `type` says whether somebody sells it or looks for one, and `priceKind` whether the price is fixed, negotiable or open. `price` is in emeralds, and the picture shows all of it, in the units of the game.\n\nFor more than one, send `amount`. `price` is then for all of them together, and the picture also says what one costs. If a buyer can take a part, send `split=true`, and `price` is for one. `reserved` says how many are promised to somebody. Without `split=true`, that is all of them or none.\n\nOnce the item is sold or found, send `done=true` and no `priceKind`. `price` is then what was paid. Leave it out if you don't know that, and don't send the price that was asked. A lot that was sold in parts has no price either.\n\nA request that contradicts itself is refused, and `detail` says what to change.\n\nAn item with rolls or a shiny counter is always one, so its `amount` can't be more.\n\nYou can use this address as the source of an image on a web page. Encode the characters for the URL first, and never send the rest of the message.\n\n**Give the picture a description** for people who can't see it, such as in `alt`. `/shared-items/v1` has what is in it: the name of the item, its rolls and how good each one is.\n\n**It shows scores by [Wynnpool's weights](https://www.wynnpool.com/item/weight)**, which say how good the rolls are for a way to play. Card and Bars have up to four, the best first. Strip and an advert have the best one. About 90 items have any. The weights are the ones of [Item weights](/docs#tag/weights), made by Wynnpool's team, under the [MIT licence](/LICENSE-WYNNPOOL.txt). Name Wynnpool with a link where you show the picture. Without a recent copy of the weights, the picture comes without scores.\n\n**The art in it belongs to Wynncraft**, such as the icons of the items and the letters of their names. Our licence doesn't cover it.\n\nA picture draws what the item says. `changed` in [Shared items](/docs#tag/shared-items) tells whether its numbers still fit today's item.\n\nAn item whose icon we don't have yet gets a plain one of its type. Our API doesn't store or log the item, or who asked for it.\n\nAnswers may be cached for 300 seconds.",
+        "description": "Send the same characters as to [Shared items](/docs#tag/shared-items), and get a PNG with the item, its rolls, powders and rerolls. It is 1100 px wide, and as high as the item needs, except a Strip and an advert, which are always 176 px high. It reads gear, tomes, charms, crafted items and mounts, and refuses everything else with the same errors as Shared items.\n\nThere are four designs, and `design` picks one. Here they are with Signal Flare and made-up rolls:\n\n**`bars`**, with a bar for each roll. You get it without `design`.\n\n![Bars of Signal Flare: how good its rolls are overall, each roll on its own bar, and the skill points that it needs](/assets/pictures/bars.png?v=2)\n\n**`card`**, with a large icon of the item on the colour of its rarity.\n\n![A Card of Signal Flare: the item with the skill points that it needs, and beside it how good its rolls are overall and a ring for each roll](/assets/pictures/card.png?v=2)\n\n**`strip`**, one low line for a chat with many items. It doesn't name the bonuses.\n\n![A Strip of Signal Flare: its name, a small bar for each roll and how good they are overall](/assets/pictures/strip.png?v=2)\n\n**`advert`**, a low line with the price, for an item that somebody sells or looks for.\n\n![An advert for Signal Flare: its name, its rolls, and at the end \"Selling for 12le 32eb or best offer\"](/assets/pictures/advert.png?v=2)\n\n**An advert needs more than the item.** `type` says whether somebody sells it or looks for one, and `priceKind` whether the price is fixed, negotiable or open. `price` is in emeralds, and the picture shows all of it, in the units of the game.\n\nFor more than one, send `amount`. `price` is then for all of them together, and the picture also says what one costs. If a buyer can take a part, send `split=true`, and `price` is for one. `reserved` says how many are promised to somebody. Without `split=true`, that is all of them or none.\n\nOnce the item is sold or found, send `done=true` and no `priceKind`. `price` is then what was paid. Leave it out if you don't know that, and don't send the price that was asked. A lot that was sold in parts has no price either.\n\nA request that contradicts itself is refused, and `detail` says what to change.\n\nAn item with rolls or a shiny counter is always one, so its `amount` can't be more.\n\n**A crafted item has its name behind it in the chat**, and not in its characters. To have it in the picture, send it the same way, such as `<characters> \"Elevated Collar\"`, encoded for the URL. Without a name, or with one that has other characters than letters, digits, spaces and `'-.,!?`, the picture says what it is, such as \"Crafted Necklace\". A name has 50 characters at most, and the rest is cut off. Nobody has checked this name, so show the picture with the same care as anything else that a player wrote. The name of any other item is in its characters, and one behind it is ignored.\n\nCrafted gear shows its durability where other items show their rerolls, and food, potions and scrolls their uses. How good a roll is comes from the game's own meter, as a whole number. Items from version 1 or 2 of the format don't have it, and say \"Rolls unknown\". A crafted item can't have `design=advert`, and Shared items doesn't read it.\n\n**Card and Bars also show what a crafted item was made of**, if we can work it out. Nothing in its characters says it, so we look for ingredients that give the same numbers, and show them only when a single set fits. They are a result, not something that the player shared, and the picture says so. An item from before an update of the game can rarely show the wrong ones. One that has lost more than half of its durability has none, and neither has one from version 1 or 2 of the format. Looking can take some seconds. If it takes too long, you get the picture without them, to keep for 5 seconds only. Ask again after that, and it usually has them.\n\n**A mount has the same three designs** as an item: Bars, Card and Strip. Its name is behind its characters too, with the same rules, and without one the picture says \"Horse\", \"Wyvern\" or \"Adasaur\". The large number is its potential. Bars and Card show each stat with its level, its limit and its max, and a mount that is fully trained has one number for each. A `~` stands before a max that Wynntils only estimated, and then the potential can be rounded too, as in the game. The animal is shown in its colours, or as its saddle if Wynntils didn't know them. Its energy isn't in the picture. A mount can't have `design=advert` either, and Shared items doesn't read it.\n\nYou can use this address as the source of an image on a web page. Encode the characters for the URL first, and never send the rest of the message.\n\n**Give the picture a description** for people who can't see it, such as in `alt`. `/shared-items/v1` has what is in it: the name of the item, its rolls and how good each one is. For a crafted item, write its name and that it is crafted. If the picture shows ingredients, they are also in the PNG as text, in its `iTXt` field `Description`. For a mount, that field has everything that the picture says.\n\n**It shows scores by [Wynnpool's weights](https://www.wynnpool.com/item/weight)**, which say how good the rolls are for a way to play. Card and Bars have up to four, the best first. Strip and an advert have the best one. About 90 items have any. The weights are the ones of [Item weights](/docs#tag/weights), made by Wynnpool's team, under the [MIT licence](/LICENSE-WYNNPOOL.txt). Name Wynnpool with a link where you show the picture. Without a recent copy of the weights, the picture comes without scores.\n\n**The art in it belongs to Wynncraft**, such as the icons of the items and the letters of their names. Our licence doesn't cover it. The pictures of the animals are from the [Wynncraft wiki](https://wynncraft.wiki.gg/wiki/Mounts).\n\nA picture draws what the item says. `changed` in [Shared items](/docs#tag/shared-items) tells whether its numbers still fit today's item.\n\nAn item whose icon we don't have yet gets a plain one of its type. Our API doesn't store or log the item, or who asked for it. What we found out about the ingredients of a crafted item stays in the memory for a while, without the item or its name.\n\nAnswers may be cached for 300 seconds.",
         "parameters": [
           {
             "in": "query",
             "name": "item",
             "schema": {
               "type": "string",
-              "description": "The characters of one shared item, 256 at most."
+              "description": "The characters of one shared item, 256 at most. For a crafted item or a mount, its name can follow as in the chat: a space, and the name in quotation marks."
             },
             "required": true,
-            "description": "The characters of one shared item, 256 at most."
+            "description": "The characters of one shared item, 256 at most. For a crafted item or a mount, its name can follow as in the chat: a space, and the name in quotation marks."
           },
           {
             "in": "query",
             "name": "design",
             "schema": {
-              "default": "card",
+              "default": "bars",
               "description": "How the picture looks.",
               "type": "string",
               "enum": [
@@ -3998,7 +4287,7 @@
       "get": {
         "operationId": "drawPlainItem",
         "summary": "A picture of an item as the game has it",
-        "description": "Name a piece of gear, a tome or a charm, and get a PNG with it and with what it can roll. `kind` is `gear`, `tomes` or `charms`. `id` is the item's `id` in `gear.json`, `tomes.json` or `charms.json` of our item files, encoded for a URL, such as `Ascended%20Example` for an ID with a space. An ID isn't always the name that the game shows.\n\nThere are the same four designs as for [a shared item](/docs#tag/item-pictures/GET/item-pictures/v1/shared), and `design` picks one. You get a Card without it. Card and Bars say \"Possible rolls\" above the range of each bonus. Strip has the icon, name, type and level, and nothing about rolls. An advert with `type=sell` says \"Not identified\", because whoever sells a plain item hasn't identified it. An item with nothing to roll shows its fixed bonuses. A plain item has no scores by weights.\n\n**An advert needs more than the item.** `type` says whether somebody sells it or looks for one, and `priceKind` whether the price is fixed, negotiable or open. `price` is in emeralds, and the picture shows all of it, in the units of the game.\n\nFor more than one, send `amount`. `price` is then for all of them together, and the picture also says what one costs. If a buyer can take a part, send `split=true`, and `price` is for one. `reserved` says how many are promised to somebody. Without `split=true`, that is all of them or none.\n\nOnce the item is sold or found, send `done=true` and no `priceKind`. `price` is then what was paid. Leave it out if you don't know that, and don't send the price that was asked. A lot that was sold in parts has no price either.\n\nA request that contradicts itself is refused, and `detail` says what to change.\n\n**Ingredients only have `design=advert`.** Their `kind` is `ingredients`, and their `id` is in `ingredients.json`. One whose icon we don't have shows the stars of its tier.\n\nFor example, `/item-pictures/v1/gear/Warp?design=advert&type=sell&priceKind=fixed&price=51200&amount=3` is an advert for three that aren't identified, for 12le 32eb together.\n\nYou can use this address as the source of an image on a web page. We look for new item files every half hour, so an item from a new game update can be unknown for a while.\n\n**Give the picture a description** for people who can't see it, such as in `alt`. The item files have what is in it.\n\n**The art in it belongs to Wynncraft**, such as the icons of the items and the letters of their names. Our licence doesn't cover it. An item whose icon we don't have yet gets a plain one of its type.\n\nAnswers may be cached for 3600 seconds.",
+        "description": "Name a piece of gear, a tome or a charm, and get a PNG with it and with what it can roll. `kind` is `gear`, `tomes` or `charms`. `id` is the item's `id` in `gear.json`, `tomes.json` or `charms.json` of our item files, encoded for a URL, such as `Ascended%20Example` for an ID with a space. An ID isn't always the name that the game shows.\n\nThere are the same four designs as for [a shared item](/docs#tag/item-pictures/GET/item-pictures/v1/shared), and `design` picks one. You get Bars without it. Card and Bars say \"Possible rolls\" above the range of each bonus. Strip has the icon, name, type and level, and nothing about rolls. An advert with `type=sell` says \"Not identified\", because whoever sells a plain item hasn't identified it. An item with nothing to roll shows its fixed bonuses. A plain item has no scores by weights.\n\n**An advert needs more than the item.** `type` says whether somebody sells it or looks for one, and `priceKind` whether the price is fixed, negotiable or open. `price` is in emeralds, and the picture shows all of it, in the units of the game.\n\nFor more than one, send `amount`. `price` is then for all of them together, and the picture also says what one costs. If a buyer can take a part, send `split=true`, and `price` is for one. `reserved` says how many are promised to somebody. Without `split=true`, that is all of them or none.\n\nOnce the item is sold or found, send `done=true` and no `priceKind`. `price` is then what was paid. Leave it out if you don't know that, and don't send the price that was asked. A lot that was sold in parts has no price either.\n\nA request that contradicts itself is refused, and `detail` says what to change.\n\n**Ingredients only have `design=advert`.** Their `kind` is `ingredients`, and their `id` is in `ingredients.json`. One whose icon we don't have shows the stars of its tier.\n\nFor example, `/item-pictures/v1/gear/Warp?design=advert&type=sell&priceKind=fixed&price=51200&amount=3` is an advert for three that aren't identified, for 12le 32eb together.\n\nYou can use this address as the source of an image on a web page. We look for new item files every half hour, so an item from a new game update can be unknown for a while.\n\n**Give the picture a description** for people who can't see it, such as in `alt`. The item files have what is in it.\n\n**The art in it belongs to Wynncraft**, such as the icons of the items and the letters of their names. Our licence doesn't cover it. An item whose icon we don't have yet gets a plain one of its type.\n\nAnswers may be cached for 3600 seconds.",
         "parameters": [
           {
             "in": "path",
@@ -4030,7 +4319,7 @@
             "in": "query",
             "name": "design",
             "schema": {
-              "default": "card",
+              "default": "bars",
               "description": "How the picture looks.",
               "type": "string",
               "enum": [
@@ -6253,7 +6542,7 @@
       "get": {
         "operationId": "drawPlayer",
         "summary": "A picture of a player",
-        "description": "Get a PNG of a player as Wynncraft shows them right now, to show in a chat or on a page. This one is made up:\n\n![A picture of ExamplePlayer: their skin in front of the banner of their guild, with the rank CHAMPION, and beside it their guild, what they have done, each raid and their highest characters](/assets/pictures/player.png)\n\nIt has their name, their ranks and their guild, their total level, the hours that they played and the year in which they joined. Below that are their quests, dungeons, wars, chests, world events, caves and lootrun camps, all raids and each of the five, and their guild raids. At the end is the highest character of up to four classes. It is 1100 px wide, and as high as it needs to be. The side shows the banner of their guild, or the colour of the rank that they bought if there is no banner.\n\n**The skin is the player's own,** and up to an hour old. If they have none, or we can't get it from Mojang, it is one of Minecraft's own. The picture comes either way.\n\n**The banner can be 3 days old.** Once a day, we read those of the guilds on Wynncraft's leaderboards. For any other guild we ask Wynncraft, and keep the answer for a day. That doesn't count as a look-up of yours. If the banner doesn't come in time, the picture comes without it.\n\n**It doesn't say whether they are online,** because a picture in a chat stays as it is. `/players/v1/{uuid}` has that.\n\n**Hidden is not zero.** If a player hides their stats or characters at Wynncraft, the picture says so. After the number of characters it says \"shown\" when the player may have more in the game mode Hunted. It says \"Unknown\" where Wynncraft gives no number.\n\n**Give the picture a description** for people who can't see it. `/players/v1/{uuid}` and `/players/v1/{uuid}/characters` have what is in it. Say that guild raids are those with every guild, and that world events, caves and lootrun camps count different ones. Don't add raids and guild raids up, because we don't know whether Wynncraft counts guild raids in both.\n\nIt needs a key in the header `Authorization`, so the address doesn't work as the source of an image on a web page.\n\n**The art in it belongs to Wynncraft**, such as the icons and the letters of the name. The skin belongs to whoever made it. Minecraft's own skins and the patterns of the banner belong to Mojang. Our licence doesn't cover it.\n\n**This is data about players,** so an owner of your project has to accept [the rules](/rules#players) first. You may keep it, but delete what a player hides later. Messages that are already in a chat may stay. If something is hidden, say that it is hidden. The MIT licence doesn't cover it.\n\n**Limits.** With a secret key, your project can look up 20 new players a minute and 300 an hour. With a public key, each IP address can look up 10 new players a minute and 60 an hour. New are those that nobody has asked us for in the last 2 minutes. All the others only count as a request. The player, their characters and their picture count as one. We don't store or log the picture. If we can't answer, [ask Wynncraft directly](/docs#description/when-to-ask-wynncraft-directly): `https://api.wynncraft.com/v3/player/{uuid}?fullResult` has what is in it, but no picture.\n\n**This needs an API key, secret or public,** of a project that can read `players`.\n\nAnswers may be cached for up to 120 seconds.",
+        "description": "Get a PNG of a player as Wynncraft shows them right now, to show in a chat or on a page. This one is made up:\n\n![A picture of ExamplePlayer: their skin in front of the banner of their guild, with the rank CHAMPION, and beside it their guild, what they have done, their raids with the party finder and with guilds, and their highest characters](/assets/pictures/player.png?v=2)\n\nIt has their name, their ranks and their guild, their total level, the hours that they played and the year in which they joined. Below that are their quests, dungeons, raids, wars, chests, world events and caves. Beside them is each of the five raids, with how often they did it with the party finder and how often as a guild raid. At the end is the highest character of up to five classes. It is 1100 px wide, and as high as it needs to be. The side shows the banner of their guild, or the colour of the rank that they bought if there is no banner.\n\n**The skin is the player's own,** and up to an hour old. If they have none, or we can't get it from Mojang, it is one of Minecraft's own. The picture comes either way.\n\n**The banner can be 3 days old.** Once a day, we read those of the guilds on Wynncraft's leaderboards. For any other guild we ask Wynncraft, and keep the answer for a day. That doesn't count as a look-up of yours. If the banner doesn't come in time, the picture comes without it.\n\n**It doesn't say whether they are online,** because a picture in a chat stays as it is. `/players/v1/{uuid}` has that.\n\n**Hidden is not zero.** If a player hides their stats or characters at Wynncraft, the picture says so. After the number of characters it says \"shown\" when the player may have more in the game mode Hunted. It says \"Unknown\", or \"?\" beside a raid, where Wynncraft gives no number.\n\n**Give the picture a description** for people who can't see it. `/players/v1/{uuid}` and `/players/v1/{uuid}/characters` have what is in it. Say that guild raids are those with every guild, and that world events and caves count different ones.\n\n**Wynncraft's raids include guild raids.** So \"Party finder\" in the picture is `raids` minus `raidsWithAnyGuild`, and never below 0. It also has raids with friends or alone. Don't add the two fields up.\n\nIt needs a key in the header `Authorization`, so the address doesn't work as the source of an image on a web page.\n\n**The art in it belongs to Wynncraft**, such as the icons and the letters of the name. The skin belongs to whoever made it. Minecraft's own skins and the patterns of the banner belong to Mojang. Our licence doesn't cover it.\n\n**This is data about players,** so an owner of your project has to accept [the rules](/rules#players) first. You may keep it, but delete what a player hides later. Messages that are already in a chat may stay. If something is hidden, say that it is hidden. The MIT licence doesn't cover it.\n\n**Limits.** With a secret key, your project can look up 20 new players a minute and 300 an hour. With a public key, each IP address can look up 10 new players a minute and 60 an hour. New are those that nobody has asked us for in the last 2 minutes. All the others only count as a request. The player, their characters and their picture count as one. We don't store or log the picture. If we can't answer, [ask Wynncraft directly](/docs#description/when-to-ask-wynncraft-directly): `https://api.wynncraft.com/v3/player/{uuid}?fullResult` has what is in it, but no picture.\n\n**This needs an API key, secret or public,** of a project that can read `players`.\n\nAnswers may be cached for up to 120 seconds.",
         "security": [
           {
             "apiKey": []
@@ -7857,11 +8146,35 @@
             "description": "False when the time is the one at which we noticed, because Wynncraft gave none we could use."
           },
           "headquarters": {
-            "description": "Whether it is the headquarters of `guild` now. Null when we don't know, and always null for a past moment.",
+            "description": "Whether it is the headquarters of `guild`. Null when we don't know.",
             "type": [
               "boolean",
               "null"
             ]
+          },
+          "treasury": {
+            "description": "Wynncraft's own rating of its treasury. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "defences": {
+            "description": "Wynncraft's own rating of its defences. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resources": {
+            "description": "What it makes and has in store. Wynncraft shows this with a delay, so that nobody has an unfair advantage. Null when we don't know.",
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TerritoryResource"
+            }
           },
           "location": {
             "$ref": "#/components/schemas/TerritoryLocation"
@@ -7881,6 +8194,9 @@
           "acquiredAt",
           "exact",
           "headquarters",
+          "treasury",
+          "defences",
+          "resources",
           "location",
           "links"
         ]
@@ -7913,6 +8229,39 @@
           "name",
           "prefix",
           "color"
+        ]
+      },
+      "TerritoryResource": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "`EMERALD`, `ORE`, `WOOD`, `FISH` or `CROP`, and new ones can appear."
+          },
+          "perHour": {
+            "type": "integer",
+            "description": "How much it makes in an hour, with the upgrades of its guild. 0 for what it does not make. What it makes without upgrades is in `territories.json` of our data files.",
+            "format": "int64"
+          },
+          "stored": {
+            "description": "How much is in store. Null when we don't know.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "The most that fits in.",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "type",
+          "perHour",
+          "stored",
+          "limit"
         ]
       },
       "TerritoryLocation": {
@@ -8127,6 +8476,93 @@
         "required": [
           "startedAt",
           "endedAt"
+        ]
+      },
+      "TerritoryStatePage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TerritoryState"
+            }
+          },
+          "next": {
+            "description": "Send this as `after` to get the next page. Null on the last one.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recorded": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Period"
+            },
+            "description": "The times within the period you asked for in which we read the list at least once a minute. Anything outside these times was not recorded. This can have more gaps than `recorded` in `/territories/v1/changes`, because these values change much faster."
+          },
+          "recordingStartedAt": {
+            "description": "When our recording began. There is nothing from before then. Null when nothing has been recorded yet.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "data",
+          "next",
+          "recorded",
+          "recordingStartedAt"
+        ]
+      },
+      "TerritoryState": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The time of Wynncraft's list that said this. It goes for the time until the next entry, or until the end of the period in `recorded`."
+          },
+          "headquarters": {
+            "description": "Whether it was the headquarters of the guild that held it. Null when we don't know.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "treasury": {
+            "description": "Wynncraft's own rating of its treasury. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "defences": {
+            "description": "Wynncraft's own rating of its defences. It is `VERY_LOW`, `LOW`, `MEDIUM`, `HIGH` or `VERY_HIGH`, and new ones can appear. Null when we don't know.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resources": {
+            "description": "What it makes and has in store. Wynncraft shows this with a delay, so that nobody has an unfair advantage. Null when we don't know.",
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TerritoryResource"
+            }
+          }
+        },
+        "required": [
+          "at",
+          "headquarters",
+          "treasury",
+          "defences",
+          "resources"
         ]
       },
       "GuildList": {
@@ -9778,7 +10214,7 @@
                 "type": "null"
               }
             ],
-            "description": "Raids completed, alone or in any group. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."
+            "description": "Raids completed, alone or in any group. Guild raids are in here too, so take away `raidsWithAnyGuild` for those without. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."
           },
           "raidsWithAnyGuild": {
             "anyOf": [
@@ -10158,7 +10594,7 @@
                 "type": "null"
               }
             ],
-            "description": "Raids completed, alone or in any group. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."
+            "description": "Raids completed, alone or in any group. Guild raids are in here too, so take away `raidsWithAnyGuild` for those without. `total` can be higher than the sum when the game has a new raid. A single raid is null when Wynncraft's own total is higher than what it lists."
           },
           "raidsWithAnyGuild": {
             "anyOf": [

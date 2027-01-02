@@ -1,0 +1,220 @@
+{
+  "about": "Treasury, defences and resources of one territory in a period, from two pages. One entry is from a list that didn't have the territory, and in another we don't know what is in store.",
+  "requests": [
+    {
+      "path": "/territories/v1/states",
+      "query": {
+        "territory": "Ragni",
+        "from": "2027-01-03T00:00:00Z",
+        "to": "2027-01-04T00:00:00Z",
+        "limit": "1000"
+      },
+      "answer": {
+        "body": {
+          "data": [
+            {
+              "at": "2027-01-03T18:33:12.000Z",
+              "headquarters": false,
+              "treasury": "LOW",
+              "defences": "HIGH",
+              "resources": [
+                {
+                  "type": "EMERALD",
+                  "perHour": 9359,
+                  "stored": 565,
+                  "limit": 3000
+                },
+                {
+                  "type": "ORE",
+                  "perHour": 0,
+                  "stored": 0,
+                  "limit": 300
+                }
+              ]
+            },
+            {
+              "at": "2027-01-03T18:32:11.000Z",
+              "headquarters": null,
+              "treasury": null,
+              "defences": null,
+              "resources": null
+            }
+          ],
+          "next": "2027-01-03T18:32:11.000Z",
+          "recorded": [
+            {
+              "startedAt": "2027-01-03T00:00:00.000Z",
+              "endedAt": "2027-01-03T18:33:40.000Z"
+            }
+          ],
+          "recordingStartedAt": "2027-01-02T19:24:46.000Z"
+        }
+      }
+    },
+    {
+      "path": "/territories/v1/states",
+      "query": {
+        "territory": "Ragni",
+        "from": "2027-01-03T00:00:00Z",
+        "to": "2027-01-04T00:00:00Z",
+        "limit": "1000",
+        "after": "2027-01-03T18:32:11.000Z"
+      },
+      "answer": {
+        "body": {
+          "data": [
+            {
+              "at": "2027-01-03T18:31:10.000Z",
+              "headquarters": false,
+              "treasury": "LOW",
+              "defences": "HIGH",
+              "resources": [
+                {
+                  "type": "EMERALD",
+                  "perHour": 9359,
+                  "stored": null,
+                  "limit": 3000
+                }
+              ]
+            }
+          ],
+          "next": null,
+          "recorded": [
+            {
+              "startedAt": "2027-01-03T00:00:00.000Z",
+              "endedAt": "2027-01-03T18:33:40.000Z"
+            }
+          ],
+          "recordingStartedAt": "2027-01-02T19:24:46.000Z"
+        }
+      }
+    },
+    {
+      "path": "/territories/v1/states",
+      "query": {
+        "territory": "Ragni",
+        "limit": "1"
+      },
+      "answer": {
+        "body": {
+          "data": [
+            {
+              "at": "2027-01-03T18:33:12.000Z",
+              "headquarters": false,
+              "treasury": "LOW",
+              "defences": "HIGH",
+              "resources": [
+                {
+                  "type": "EMERALD",
+                  "perHour": 9359,
+                  "stored": 565,
+                  "limit": 3000
+                },
+                {
+                  "type": "ORE",
+                  "perHour": 0,
+                  "stored": 0,
+                  "limit": 300
+                }
+              ]
+            }
+          ],
+          "next": "2027-01-03T18:33:12.000Z",
+          "recorded": [
+            {
+              "startedAt": "2027-01-03T00:00:00.000Z",
+              "endedAt": "2027-01-03T18:33:40.000Z"
+            }
+          ],
+          "recordingStartedAt": "2027-01-02T19:24:46.000Z"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "call": "territories.states",
+      "with": [
+        "Ragni",
+        {
+          "from": "2027-01-03T00:00:00Z",
+          "to": "2027-01-04T00:00:00Z"
+        }
+      ],
+      "gives": [
+        {
+          "at": "2027-01-03T18:33:12.000Z",
+          "headquarters": false,
+          "treasury": "LOW",
+          "defences": "HIGH",
+          "resources": [
+            {
+              "type": "EMERALD",
+              "perHour": 9359,
+              "stored": 565,
+              "limit": 3000
+            },
+            {
+              "type": "ORE",
+              "perHour": 0,
+              "stored": 0,
+              "limit": 300
+            }
+          ]
+        },
+        {
+          "at": "2027-01-03T18:32:11.000Z",
+          "headquarters": null,
+          "treasury": null,
+          "defences": null,
+          "resources": null
+        },
+        {
+          "at": "2027-01-03T18:31:10.000Z",
+          "headquarters": false,
+          "treasury": "LOW",
+          "defences": "HIGH",
+          "resources": [
+            {
+              "type": "EMERALD",
+              "perHour": 9359,
+              "stored": null,
+              "limit": 3000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "call": "territories.states",
+      "with": [
+        "Ragni",
+        {
+          "limit": 1
+        }
+      ],
+      "gives": [
+        {
+          "at": "2027-01-03T18:33:12.000Z",
+          "headquarters": false,
+          "treasury": "LOW",
+          "defences": "HIGH",
+          "resources": [
+            {
+              "type": "EMERALD",
+              "perHour": 9359,
+              "stored": 565,
+              "limit": 3000
+            },
+            {
+              "type": "ORE",
+              "perHour": 0,
+              "stored": 0,
+              "limit": 300
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

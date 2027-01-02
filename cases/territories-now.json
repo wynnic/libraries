@@ -35,6 +35,23 @@
                   "z": -1748
                 }
               },
+              "headquarters": false,
+              "treasury": "LOW",
+              "defences": "HIGH",
+              "resources": [
+                {
+                  "type": "EMERALD",
+                  "perHour": 9359,
+                  "stored": 565,
+                  "limit": 3000
+                },
+                {
+                  "type": "ORE",
+                  "perHour": 0,
+                  "stored": 0,
+                  "limit": 300
+                }
+              ],
               "links": [
                 "Ragni Main Entrance",
                 "Ragni North Entrance"
@@ -76,6 +93,23 @@
                 "z": -1748
               }
             },
+            "headquarters": false,
+            "treasury": "LOW",
+            "defences": "HIGH",
+            "resources": [
+              {
+                "type": "EMERALD",
+                "perHour": 9359,
+                "stored": 565,
+                "limit": 3000
+              },
+              {
+                "type": "ORE",
+                "perHour": 0,
+                "stored": 0,
+                "limit": 300
+              }
+            ],
             "links": [
               "Ragni Main Entrance",
               "Ragni North Entrance"

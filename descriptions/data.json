@@ -1285,6 +1285,67 @@
         }
       }
     },
+    "/months/v1/{month}/{revision}/{file}": {
+      "get": {
+        "operationId": "getMonthsV1MonthRevisionFile",
+        "summary": "A file of a month",
+        "description": "One file of a month. The [docs of the live API](https://api.wynnic.com/docs?api=api#tag/monthly-files) explain each file and its columns",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "description": "A month in the list",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "path",
+            "required": true,
+            "description": "Its revision in the list",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "description": "The name of a file of that month, or `manifest.json`",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/gzip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/index.json": {
       "get": {
         "operationId": "getIndex",

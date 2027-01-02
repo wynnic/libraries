@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.1.6 - 2027-01-02
 
 - New fields from the API: `treasury`, `defences` and `resources` of a territory. Each resource has how much the territory makes in an hour, how much is in store and how much fits in. They are null for times before 2 January 2027.
 - `territories().states` gives these values of one territory over time, newest first and in pages. A day has about 1,440 entries, so give it a time or a limit.
